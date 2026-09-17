@@ -10,8 +10,10 @@ from typing import Any, TYPE_CHECKING
 import addonHandler
 import api
 import config
+import gui
 import NVDAObjects
 import ui
+import wx
 from contentRecog import (
 	RecogImageInfo,
 	RecognitionResult,
@@ -25,11 +27,13 @@ from ._screenCapture import captureNvdaPixels, imageFromNvdaPixels, isScreenCurt
 from .exceptions import ApiError, AuthenticationError, CancellationError, NetworkError
 from . import recogHistory
 from .markdownRenderer import showMarkdownBrowseableMessage
+from .mouseCapture import ScreenCaptureDialog
 from .recogHandler import StreamFinished, StreamText
 
 addonHandler.initTranslation()
 
 if TYPE_CHECKING:
+	import inputCore
 	from ._taskCues import TaskCueManager
 	from .streamingSpeech import StreamingSpeechPresenter
 
@@ -72,6 +76,9 @@ class RecognitionRuntime:
 		self._recognitionCue: Any | None = None
 		self._terminated = False
 		self._onFinished: Callable[[RecognitionResult | None], None] | None = None
+		self._isMouseCaptureRunning: bool = False
+		self._mouseCaptureSimpleText: bool = True
+		self._mouseCaptureAreaImage: tuple[RecogImageInfo, Image.Image] | None = None
 
 	def setHandlers(self, ocrHandler: Any, descHandler: Any) -> None:
 		self._ocrHandler = ocrHandler
@@ -189,6 +196,76 @@ class RecognitionRuntime:
 		imageInfo = RecogImageInfo(0, 0, recognizeImage.width, recognizeImage.height, 1)
 		return imageInfo, recognizeImage
 
+	def handleMouseCaptureGesture(
+		self,
+		gesture: "inputCore.InputGesture",
+		engineType: str,
+		simpleText: bool = True,
+	) -> None:
+		"""Open the capture dialog, or switch the result type of an open one.
+
+		The first press opens the dialog with the requested result type.
+		Pressing the gesture again while the dialog is open toggles between a
+		simple text result and a rich result document.
+
+		:param gesture: The input gesture that triggered the command.
+		:param engineType: The engine type to use for recognition.
+		:param simpleText: Whether the initial capture should return a simple text result.
+		"""
+		if self._isMouseCaptureRunning:
+			self._mouseCaptureSimpleText = not self._mouseCaptureSimpleText
+			if self._mouseCaptureSimpleText:
+				# Translators: Reported when the mouse capture result is switched to a simple text result.
+				ui.message(_("Simple text result"))
+			else:
+				# Translators: Reported when the mouse capture result is switched to a rich result document.
+				ui.message(_("Rich result document"))
+			return
+		self._isMouseCaptureRunning = True
+		self._mouseCaptureSimpleText = simpleText
+		wx.CallAfter(self._runMouseCaptureRecognition, gesture, engineType)
+
+	def _runMouseCaptureRecognition(self, gesture: "inputCore.InputGesture", engineType: str) -> None:
+		"""Show the capture dialog and recognize the selected area on the main thread.
+
+		The result type can still be switched while the dialog is open, so it is
+		read only after the dialog has been dismissed.
+		"""
+		try:
+			gui.mainFrame.prePopup()
+			try:
+				dlg = ScreenCaptureDialog(gui.mainFrame)
+				try:
+					confirmed = dlg.ShowModal() == wx.ID_OK
+					capturedImage = dlg.getCapturedImage() if confirmed else None
+				finally:
+					dlg.Destroy()
+			finally:
+				gui.mainFrame.postPopup()
+			if capturedImage is not None:
+				self._mouseCaptureAreaImage = capturedImage
+				self.execute(
+					gesture,
+					"mouseCaptureArea",
+					engineType,
+					self._mouseCaptureSimpleText,
+				)
+		except Exception:
+			log.error("Failed to capture and recognize the mouse selection area.", exc_info=True)
+			# Translators: Reported when the mouse capture area command fails.
+			ui.message(_("Failed to capture the mouse selection area."))
+		finally:
+			self._mouseCaptureAreaImage = None
+			self._isMouseCaptureRunning = False
+
+	def _getImageFromMouseCaptureArea(self) -> tuple[RecogImageInfo, Image.Image] | None:
+		"""Return the most recently captured mouse-area image.
+
+		:returns: A ``(RecogImageInfo, PIL.Image.Image)`` tuple, or ``None`` when
+			no capture is available.
+		"""
+		return self._mouseCaptureAreaImage
+
 	def getImageFromSource(
 		self,
 		currentSource: str,
@@ -196,6 +273,7 @@ class RecognitionRuntime:
 	) -> tuple[RecogImageInfo, Image.Image] | None:
 		sourceHandlers = {
 			"clipboardImage": self._getImageFromClipboardSource,
+			"mouseCaptureArea": self._getImageFromMouseCaptureArea,
 			"navigatorObject": functools.partial(
 				self._prepareImageFromObject,
 				api.getNavigatorObject,
