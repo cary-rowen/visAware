@@ -259,6 +259,7 @@ class TaskCuesTestCase(unittest.TestCase):
 				"_makeRecognitionCallback",
 				"executeRecognition",
 				"_cancelCurrentRecognition",
+				"_cancelRecognitionOutsideRuntime",
 				"script_recognizeAccordingToSettings",
 			},
 			{
@@ -294,13 +295,39 @@ class TaskCuesTestCase(unittest.TestCase):
 		runtime._onFinished = None
 		runtime._cancelOtherTasks = lambda _isUserInitiated: False
 		plugin._recognitionRuntime = runtime
-		plugin._cancelRecognitionOutsideRuntime = lambda _isUserInitiated: False
 		plugin._stopAgent = lambda **_kwargs: False
 		plugin._autoRecognitionController = None
+		plugin._videoAccessController = None
 		runtime._streamingSpeechPresenter = Mock(isActive=False)
 		runtime._onRecognitionResult = Mock()
 		runtime._onStreamingRecognitionResult = Mock()
 		return plugin, streamText
+
+	def test_cancel_stops_video_before_other_pending_recognition(self):
+		plugin, _ = self.makePlugin()
+		plugin._videoAccessController = Mock()
+		plugin._videoAccessController.stop.return_value = True
+		plugin._autoRecognitionController = Mock()
+		plugin._autoRecognitionController.cancel.return_value = True
+		runtime = plugin._recognitionRuntime
+		engine = Mock(name="engine", _recognitionThread=None)
+		runtime._activeEngine = engine
+		self.assertTrue(plugin._cancelCurrentRecognition(isUserInitiated=False))
+		plugin._videoAccessController.stop.assert_called_once_with(isUserInitiated=False)
+		plugin._autoRecognitionController.cancel.assert_not_called()
+		engine.cancel.assert_not_called()
+
+	def test_cancel_preserves_agent_priority_and_user_notification(self):
+		plugin, _ = self.makePlugin()
+		plugin._stopAgent = Mock(return_value=True)
+		plugin._videoAccessController = Mock()
+		plugin._autoRecognitionController = Mock()
+		plugin._recognitionRuntime.cancel = Mock()
+		self.assertTrue(plugin._cancelCurrentRecognition())
+		plugin._stopAgent.assert_called_once_with(isUserInitiated=True)
+		plugin._videoAccessController.stop.assert_not_called()
+		plugin._autoRecognitionController.cancel.assert_not_called()
+		plugin._recognitionRuntime.cancel.assert_not_called()
 
 	def test_single_and_double_press_share_start_sound(self):
 		plugin, _ = self.makePlugin()

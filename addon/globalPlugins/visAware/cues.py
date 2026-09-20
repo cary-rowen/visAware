@@ -15,6 +15,7 @@ import nvwave
 import queueHandler
 import tones
 import ui
+from logHandler import log
 
 
 addonHandler.initTranslation()
@@ -46,23 +47,32 @@ def _getSoundPath(name: str) -> str:
 _stopEvent = threading.Event()
 
 
-def _startPeriodicCueInternal(cueFunction: Callable[[], None], intervalMs: int, delayMs: int) -> None:
+def _startPeriodicCueInternal(
+	cueFunction: Callable[[], None], intervalMs: int, delayMs: int
+) -> threading.Event:
 	"""Start a periodic cue in a background thread."""
+	global _stopEvent
 	stopPeriodicCue()  # Stop any existing cue first
-	_stopEvent.clear()
+	# 每次独立取消，避免快速重新启动时唤醒旧循环。
+	_stopEvent = stopEvent = threading.Event()
 
 	def loopTarget():
 		intervalSec = intervalMs / 1000.0
 		delaySec = delayMs / 1000.0
 		if delaySec > 0:
-			if _stopEvent.wait(delaySec):
+			if stopEvent.wait(delaySec):
 				return
-		while not _stopEvent.is_set():
+		while not stopEvent.is_set():
 			cueFunction()
-			if _stopEvent.wait(intervalSec):
+			if stopEvent.wait(intervalSec):
 				break
 
-	threading.Thread(target=loopTarget, daemon=True).start()
+	try:
+		threading.Thread(target=loopTarget, daemon=True).start()
+	except Exception:
+		stopEvent.set()
+		log.debugWarning("Could not start Vis Aware periodic cue.", exc_info=True)
+	return stopEvent
 
 
 def stopPeriodicCue() -> None:
@@ -113,16 +123,32 @@ class Beep:
 	def play(eventName: str) -> None:
 		"""Play a predefined beep pattern."""
 		freq, dur = Beep._BEEPS.get(eventName, (200, 50))
-		tones.beep(freq, dur)
+		try:
+			tones.beep(freq, dur)
+		except Exception:
+			log.debugWarning(f"Could not play Vis Aware beep {eventName!r}.", exc_info=True)
 
 	@staticmethod
-	def startPeriodic(eventName: str, intervalMs: int, delayMs: int) -> None:
+	def playRising(stopEvent: threading.Event) -> None:
+		# 在工作线程播放一次上扬短音；间隔避免后一个 tones.beep 截断前一个。
+		try:
+			for frequency in (440, 550, 660, 880):
+				if stopEvent.is_set():
+					return
+				tones.beep(frequency, 60)
+				if stopEvent.wait(0.18):
+					return
+		except Exception:
+			log.debugWarning("Could not play Vis Aware rising beep.", exc_info=True)
+
+	@staticmethod
+	def startPeriodic(eventName: str, intervalMs: int, delayMs: int) -> threading.Event:
 		"""Start a periodic beep cue."""
 
 		def cueFunction():
 			Beep.play(eventName)
 
-		_startPeriodicCueInternal(cueFunction, intervalMs, delayMs)
+		return _startPeriodicCueInternal(cueFunction, intervalMs, delayMs)
 
 	_lastBeepPct: int = -100
 	_lastSpeechPct: int = -100

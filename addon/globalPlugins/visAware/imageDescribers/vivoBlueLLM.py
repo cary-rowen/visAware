@@ -297,27 +297,19 @@ class CustomContentRecognizer(BaseDescriber):
 			log.error("Failed to decode or parse VIVO API response.", exc_info=True)
 			# Translators: An error message for an invalid server response.
 			raise ApiError(_("Invalid response from server.")) from e
+		if not isinstance(responseJson, dict):
+			raise ApiError(_("Invalid response from server."))
 
 		errorMessage = vivoCompletions.getApiErrorMessage(responseJson)
 		if errorMessage:
 			log.error(f"VIVO API returned an error: {errorMessage}")
 			return errorMessage
 
-		responseData = responseJson.get("data")
-		if not isinstance(responseData, dict):
-			responseData = {}
-		content = responseData.get("content")
-		if not content:
-			log.warning("VIVO API response successful, but 'data.content' is missing or empty.")
+		if not self.extractText(responseJson).strip():
 			# Translators: An error message for an empty but successful server response.
 			return _("Server returned a successful but empty response.")
-		log.debug(
-			"VIVO BlueLLM response received: "
-			f"model={responseData.get('model')!r}, contentChars={len(str(content))}, "
-			f"hasReasoning={bool(responseData.get('reasoningContent'))}",
-		)
 
-		return False  # Indicates success
+		return False
 
 	def extractText(self, apiResult: dict) -> str:
 		return vivoCompletions.extractText(apiResult)

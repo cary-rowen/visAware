@@ -347,6 +347,23 @@ class RapidOCRRuntimeTestCase(unittest.TestCase):
 			result,
 		)
 
+	def test_only_automatic_coordinate_results_allow_empty_text(self) -> None:
+		engineModule, _ = loadEngineModule()
+		engineModule.getRapidOCRRuntime = lambda: types.SimpleNamespace(recognizeText=lambda *_args: [])
+		engineModule.LinesWordsResult = lambda data, imageInfo: types.SimpleNamespace(
+			data=data, imageInfo=imageInfo, text=""
+		)
+		engine = engineModule.CustomContentRecognizer()
+		imageInfo = types.SimpleNamespace(recogWidth=100, recogHeight=100, resizeFactor=1)
+		request = types.SimpleNamespace(textResult=False, isAutomaticRecognition=True)
+		result = engine._recognizeText(b"png", imageInfo, None, request)
+		self.assertEqual([], result.data)
+		self.assertEqual("", result.text)
+		for textResult, automatic in ((False, False), (True, False), (True, True)):
+			request = types.SimpleNamespace(textResult=textResult, isAutomaticRecognition=automatic)
+			with self.assertRaises(engineModule.ApiError):
+				engine._recognizeText(b"png", imageInfo, None, request)
+
 	def test_table_validation_rejects_partial_or_single_cell_results(self) -> None:
 		engineModule, runtimeModule = loadEngineModule()
 		resultType = runtimeModule.RapidOCRTableResult

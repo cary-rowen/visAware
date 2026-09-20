@@ -19,21 +19,24 @@ def vivo(monkeypatch):
 		setattr(sys.modules["logHandler"].log, method, lambda *args, **kwargs: None)
 	_load_module("addon.globalPlugins.visAware.exceptions", "addon/globalPlugins/visAware/exceptions.py")
 	_load_module(
-		"addon.globalPlugins.visAware.agent.decision", "addon/globalPlugins/visAware/agent/decision.py",
+		"addon.globalPlugins.visAware.agent.decision",
+		"addon/globalPlugins/visAware/agent/decision.py",
 	)
 	sys.modules["addon.globalPlugins.visAware.engineSettings"].NumericEngineSetting = sys.modules[
 		"addon.globalPlugins.visAware.engineSettings"
 	].ChoiceEngineSetting
 	sys.modules["addon.globalPlugins.visAware.conversation"].QuestionStreamEvent = object
 	protocol = _load_module(
-		"addon.globalPlugins.visAware.vivoCompletions", "addon/globalPlugins/visAware/vivoCompletions.py",
+		"addon.globalPlugins.visAware.vivoCompletions",
+		"addon/globalPlugins/visAware/vivoCompletions.py",
 	)
 	image = _load_module(
 		"addon.globalPlugins.visAware.imageDescribers.vivoBlueLLM",
 		"addon/globalPlugins/visAware/imageDescribers/vivoBlueLLM.py",
 	)
 	agent = _load_module(
-		"addon.globalPlugins.visAware.agent.vivo", "addon/globalPlugins/visAware/agent/vivo.py",
+		"addon.globalPlugins.visAware.agent.vivo",
+		"addon/globalPlugins/visAware/agent/vivo.py",
 	)
 	monkeypatch.setattr(auth, "getNvdacnCredentials", lambda: ("user", "password"))
 	signed = []
@@ -44,7 +47,11 @@ def vivo(monkeypatch):
 
 	monkeypatch.setattr(auth, "genSignHeaders", sign)
 	return SimpleNamespace(
-		protocol=protocol, image=image, agent=agent, request=imageBase.RecognitionRequest, signed=signed,
+		protocol=protocol,
+		image=image,
+		agent=agent,
+		request=imageBase.RecognitionRequest,
+		signed=signed,
 	)
 
 
@@ -160,7 +167,6 @@ def test_stream_keeps_text_thinking_replacement_and_api_error(vivo):
 		("plain answer", "plain answer"),
 		('"JSON string"', "JSON string"),
 		('[{"text":"list answer"}]', "list answer"),
-		("[]", ""),
 	],
 )
 def test_image_response_keeps_vivo_content_formats(vivo, content, expected):
@@ -168,6 +174,16 @@ def test_image_response_keeps_vivo_content_formats(vivo, content, expected):
 	result = {"code": 0, "data": {"content": content}}
 	assert engine.processApiResult(json.dumps(result).encode()) is False
 	assert engine.extractText(result) == expected
+
+
+def test_image_response_reports_empty_content(vivo):
+	engine = vivo.image.CustomContentRecognizer()
+	result = {"code": 0, "data": {"content": "[]"}}
+	assert (
+		engine.processApiResult(json.dumps(result).encode())
+		== "Server returned a successful but empty response."
+	)
+	assert engine.extractText(result) == ""
 
 
 @pytest.mark.parametrize("result", [{"code": 403, "msg": "Denied"}, {}])

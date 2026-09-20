@@ -3530,3 +3530,92 @@ msgstr ""
 
 #~ msgid "API &Key:"
 #~ msgstr "API 密钥(&K):"
+
+#. Translators: Video Access is beginning to locate subtitles in the screenshot.
+msgid "Looking for subtitle area."
+msgstr "正在寻找字幕区域。"
+
+#. Translators: Subtitle coordinates are ready for continuous reading.
+msgid "Subtitle area locked."
+msgstr "字幕区域已锁定。"
+
+#. Translators: No subtitle area was found; followed by a short description of the screenshot.
+msgid "No subtitles found."
+msgstr "未找到字幕。"
+
+#. Translators: Subtitle location succeeded. Count is the number of available languages.
+#, python-brace-format
+msgid "Subtitle area locked. Detected {count} subtitle language. Please choose which to read."
+msgid_plural "Subtitle area locked. Detected {count} subtitle languages. Please choose which to read."
+msgstr[0] "字幕区域已锁定。识别到 {count} 种字幕语言，请选择要朗读的语言。"
+
+#. Translators: Announces the language selected for subtitle reading.
+#, python-brace-format
+msgid "Reading subtitles: {language}."
+msgstr "正在朗读字幕：{language}。"
+
+#. Translators: Read all subtitle languages, without filtering.
+msgid "All subtitles"
+msgstr "全部字幕"
+
+#. Translators: Title of the subtitle language selection dialog.
+msgid "Video Access subtitle language"
+msgstr "Video Access 字幕语言"
+
+#. Translators: The language choices returned by subtitle location.
+msgid "Subtitle &language:"
+msgstr "字幕语言(&L)："
+
+#. Translators: Save a preferred subtitle language for future Video Access sessions.
+msgid "&Remember this language choice"
+msgstr "记住此语言选择(&R)"
+
+#. Translators: Describes the command to start or stop Video Access subtitle recognition.
+msgid "Starts or stops Video Access subtitle recognition"
+msgstr "启动或停止 Video Access 字幕识别"
+
+msgid "Video Access stopped."
+msgstr "字幕识别已停止。"
+
+#. Translators: A previous subtitle request is still returning after cancellation.
+msgid "Video Access is stopping. Try again shortly."
+msgstr "正在停止字幕识别，请稍后重试。"
+
+msgid "Video Access requires the selected subtitle locator and RapidOCR."
+msgstr "字幕识别需要所选的字幕定位引擎和 RapidOCR，请检查引擎设置。"
+
+#. Translators: A failure that prevents subtitle recognition from starting or continuing.
+#, python-brace-format
+msgid "Video Access stopped: {error}"
+msgstr "字幕识别已停止：{error}"
+
+#. Translators: Saved subtitle coordinates are invalid after a screen size change.
+msgid "Screen size changed. Start Video Access again."
+msgstr "屏幕尺寸已改变，请重新启动字幕识别。"
+
+#. Translators: A temporary failure during continuous subtitle recognition.
+msgid "Subtitle recognition failed. Retrying."
+msgstr "字幕识别失败，正在重试。"
+
+#. Translators: Subtitle reading cannot start because its language dialog failed.
+msgid "Could not select a subtitle language. Video Access stopped."
+msgstr "无法选择字幕语言，字幕识别已停止。"
+
+#. Translators: A saved engine that is disabled, missing, or cannot accept a location prompt.
+#, python-brace-format
+msgid "Unavailable engine: {engine}"
+msgstr "不可用的引擎：{engine}"
+
+msgid "Subtitle location &engine:"
+msgstr "字幕定位引擎(&E)："
+
+#. Translators: Ask which detected subtitle language to read whenever Video Access starts.
+msgid "Ask at startup"
+msgstr "启动时询问"
+
+#. Translators: The saved subtitle preference; changes apply next time Video Access starts.
+msgid "Subtitle language (next start):"
+msgstr "字幕语言（下次启动时生效）："
+
+msgid "Video Access uses the selected engine to locate subtitles and bundled RapidOCR to read them. The locator uses the model and credentials from that engine's settings."
+msgstr "Video Access 使用所选引擎定位字幕，由内置 RapidOCR 识别并朗读。定位时沿用该引擎设置中的模型和凭据。"

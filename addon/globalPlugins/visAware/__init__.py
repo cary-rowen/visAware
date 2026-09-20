@@ -55,6 +55,8 @@ from .recogHandler import (
 	ENGINE_TYPES,
 )
 from .recognitionSettings import AutomaticRecognitionPanel, CustomOCRPanel, ImageDescriberPanel, OCRPanel
+from .videoAccess import VideoAccessController
+from ._videoAccessGui import VideoAccessPanel
 from .streamingSpeech import StreamingSpeechPresenter
 
 if TYPE_CHECKING:
@@ -74,6 +76,8 @@ GENERAL_CONFIG_SPEC = {
 	"autoRecognitionOCREngine": "string(default='current')",
 	"preferScreenshotForWebImages": "boolean(default=False)",
 	"verboseDebugLogging": "boolean(default=False)",
+	"videoAccessLocatorEngine": 'string(default="current")',
+	"videoAccessSubtitleLanguage": 'string(default="")',
 	"engineType": 'option("OCR", "ImageDescriber", "Agent", default="OCR")',
 	"sourceType": 'option("navigatorObject", "clipboardImage", "wholeDesktop", "foreGroundWindow", default="navigatorObject")',
 	"excludedSourceTypes": "list(default=list())",
@@ -135,7 +139,12 @@ class OCRMultiCategorySettingsDialog(NVDASettingsDialog):
 
 		:param parent: The parent window for this dialog.
 		"""
-		categoryList: list[type[SettingsPanel]] = [CustomOCRPanel, AutomaticRecognitionPanel, AgentPanel]
+		categoryList: list[type[SettingsPanel]] = [
+			CustomOCRPanel,
+			VideoAccessPanel,
+			AutomaticRecognitionPanel,
+			AgentPanel,
+		]
 		if CustomOCRHandler.getConfigurableEngineList():
 			categoryList.append(OCRPanel)
 		if ImageDescriberHandler.getConfigurableEngineList():
@@ -163,6 +172,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		self._agentController = AgentController(self._taskCues, self._isScreenCurtainRunning)
 		self._streamingSpeechPresenter = StreamingSpeechPresenter()
 		self._autoRecognitionController: AutoRecognitionController | None = None
+		self._videoAccessController: VideoAccessController | None = None
 		self._autoRecognitionExtensionPoints: Any | None = None
 		self._autoRecognitionBrowseModeMoveRegistered = False
 		self._autoRecognitionReviewMoveRegistered = False
@@ -190,6 +200,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		self._recognitionRuntime.setHandlers(self.ocrHandler, self.descHandler)
 		AgentHandler.initialize()
 		self._autoRecognitionController = AutoRecognitionController(self._taskCues)
+		self._videoAccessController = VideoAccessController()
 		self._registerAutoRecognitionEventHandlers()
 		config.post_configProfileSwitch.register(self._handleAutoRecognitionConfigProfileSwitch)
 		self._autoRecognitionConfigProfileSwitchRegistered = True
@@ -235,6 +246,9 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		if self._autoRecognitionController:
 			self._autoRecognitionController.terminate()
 			self._autoRecognitionController = None
+		if self._videoAccessController:
+			self._videoAccessController.terminate()
+			self._videoAccessController = None
 		self._agentController.terminate()
 		self._recognitionRuntime.terminate()
 		self._taskCues.terminate()
@@ -312,7 +326,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		if not self._autoRecognitionController:
 			return
 		try:
-			if not isAutomaticRecognitionEnabled():
+			if not self._shouldAutomaticallyRecognize():
 				self._autoRecognitionController.cancel()
 				return
 			self._autoRecognitionController.handleFocus(obj)
@@ -323,7 +337,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		if not self._autoRecognitionController:
 			return
 		try:
-			if not isAutomaticRecognitionEnabled():
+			if not self._shouldAutomaticallyRecognize():
 				self._autoRecognitionBrowseModeMoveSerial += 1
 				self._autoRecognitionController.cancel()
 				return
@@ -336,7 +350,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		if serial != self._autoRecognitionBrowseModeMoveSerial or not self._autoRecognitionController:
 			return
 		try:
-			if not isAutomaticRecognitionEnabled():
+			if not self._shouldAutomaticallyRecognize():
 				self._autoRecognitionController.cancel()
 				return
 			self._autoRecognitionController.handleBrowseModeMove(obj)
@@ -352,7 +366,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		try:
 			if context != vision.constants.Context.NAVIGATOR:
 				return
-			if not isAutomaticRecognitionEnabled():
+			if not self._shouldAutomaticallyRecognize():
 				self._autoRecognitionReviewMoveSerial += 1
 				self._autoRecognitionController.cancel()
 				return
@@ -365,7 +379,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		if serial != self._autoRecognitionReviewMoveSerial or not self._autoRecognitionController:
 			return
 		try:
-			if not isAutomaticRecognitionEnabled():
+			if not self._shouldAutomaticallyRecognize():
 				self._autoRecognitionController.cancel()
 				return
 			self._autoRecognitionController.handleNavigatorObject(api.getNavigatorObject())
@@ -374,6 +388,11 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 				"Vis Aware automatic recognition delayed navigator handler failed.",
 				exc_info=True,
 			)
+
+	def _shouldAutomaticallyRecognize(self) -> bool:
+		return isAutomaticRecognitionEnabled() and not (
+			self._videoAccessController and self._videoAccessController.isRunning
+		)
 
 	@script(
 		# Translators: Describes a command in the Input Gestures dialog for the Vis Aware add-on.
@@ -632,6 +651,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		self._agentController.promptAndStart()
 
 	def _startAgent(self, goal: str) -> None:
+		self._cancelCurrentRecognition(isUserInitiated=False)
 		self._agentController.start(goal)
 
 	def _stopAgent(self, isUserInitiated: bool = True) -> bool:
@@ -645,6 +665,8 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 
 	def _cancelRecognitionOutsideRuntime(self, isUserInitiated: bool) -> bool:
 		if self._stopAgent(isUserInitiated=isUserInitiated):
+			return True
+		if self._videoAccessController and self._videoAccessController.stop(isUserInitiated=isUserInitiated):
 			return True
 		if self._autoRecognitionController and self._autoRecognitionController.cancel():
 			if isUserInitiated:
@@ -734,6 +756,21 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		:param pressCount: The number of times the gesture was pressed.
 		"""
 		self.startRecognition(gesture=gesture, simpleText=pressCount != 1)
+
+	@script(
+		# Translators: Describes the command to start or stop Video Access subtitle recognition.
+		description=_("Starts or stops Video Access subtitle recognition"),
+		category=CATEGORY_NAME,
+		gestures=[],
+	)
+	def script_toggleVideoAccess(self, gesture: "inputCore.InputGesture") -> None:
+		if not self._videoAccessController:
+			return
+		if self._videoAccessController.isRunning:
+			self._videoAccessController.stop()
+		else:
+			self._cancelCurrentRecognition(isUserInitiated=False)
+			self._videoAccessController.start()
 
 	@script(
 		# Translators: Describes a command in the Input Gestures dialog for the Vis Aware add-on.

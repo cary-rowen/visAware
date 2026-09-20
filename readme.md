@@ -160,6 +160,63 @@ falls back to the URL if a screenshot cannot be captured.
 
 ---
 
+## Video Access
+
+Assign a gesture to **Starts or stops Video Access subtitle recognition** in
+NVDA's Input Gestures dialog; no gesture is assigned by default. Start on a
+frame with subtitles. In Video Access settings, choose an enabled image description
+engine that accepts prompts, or follow the current image description engine.
+The locator uses that engine's saved model and credentials. Four rising short beeps,
+with distinct pauses between them, and a spoken message announce the subtitle search.
+A waiting beep sounds once per second while the model locates subtitles or describes
+the screenshot. It stops when the request completes or is cancelled. Video Access sends
+a desktop screenshot to that engine to locate subtitles once, then uses bundled RapidOCR locally, with
+a target interval of 0.5 seconds. If location fails, it announces that no subtitles
+were found, briefly describes the screenshot, and stops. Restart on a frame with
+subtitles. Restart after changing the
+player's position, size, or subtitle layout. A screen size change stops recognition
+and asks you to restart. Starting manual recognition or the AI Agent stops Video Access;
+automatic image description and OCR pause while Video Access is running.
+Screen Curtain capture uses NVDA's compatible capture backend when available.
+If capture is unavailable with Screen Curtain enabled, Video Access stops and asks
+you to disable Screen Curtain before restarting recognition.
+
+A confirmation beep and message announce that the subtitle area is locked.
+When a choice is needed, the NVDA dialog announces the number of detected languages;
+choose a subtitle language or **All subtitles**. A single language is read directly.
+**Remember this language choice** saves the language, not its screen position.
+If that language is unavailable and multiple choices remain, you are asked again; an unchecked choice applies
+only to this session. Choose **Ask at startup** in the Video Access settings to
+clear the saved preference. Existing Chinese, English, or bilingual preferences
+are retained. Language selection does not change NVDA's voice or speech language.
+For multiple languages, the startup transcription must match separate OCR lines
+before individual languages are offered. Otherwise, all subtitles are read without
+opening a dialog. Automatic selection does not overwrite your saved preference.
+Recognition quality for each language still depends on the bundled OCR model.
+
+Repeated lines and minor spacing or punctuation variations are suppressed,
+including spaces between Chinese characters. English word spacing, numbers,
+and actual text changes remain distinct;
+a unique line that remains visible is not read again when it moves to another
+row. Overlapping duplicate OCR boxes are merged before matching across frames;
+identical text in separate positions remains separate. Subtitles touching the crop's
+top edge are retained even when they occupy most of its height.
+New lines are read immediately, without waiting for a second frame.
+Two successful OCR results without a line end its current occurrence, so it can
+be read again later. A single missing or misread result does not make the original
+line repeat when it returns. This also suppresses genuine repeats separated by
+only one sample; the single misread version itself may still be spoken. OCR failures do not count
+as missing subtitles. Full screenshots, crops, recognized text, language selection,
+and deduplication decisions are saved in a separate session folder under
+`addons/visAware/videoAccess-observations` in NVDA's configuration directory.
+Timestamped images and `observations.jsonl` share a cycle ID. Records distinguish
+text queued for reading from text submitted to NVDA; they do not confirm that speech finished.
+NVDA's log reports the observation directory and errors; per-frame details stay in
+that directory. Removing the temporary `_videoAccessDebug.py` module disables observation
+after restarting the add-on, including the construction of diagnostic records.
+
+---
+
 ## Supported engines
 
 ### Be My AI

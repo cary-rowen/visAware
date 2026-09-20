@@ -106,23 +106,34 @@ def extractText(apiResult: dict) -> str:
 	if streamedText:
 		return str(streamedText)
 
-	contentString = apiResult.get("data", {}).get("content", "")
+	data = apiResult.get("data", {})
+	if not isinstance(data, dict):
+		data = {}
+	contentString = (
+		data.get("content")
+		or data.get("message")
+		or data.get("reply")
+		or apiResult.get("content")
+		or apiResult.get("message")
+		or apiResult.get("reply")
+		or ""
+	)
 	if not contentString:
 		return ""
 
-	try:
-		contentList = json.loads(contentString)
-		if isinstance(contentList, list):
-			if not contentList:
-				return ""
-			firstItem = contentList[0]
-			if isinstance(firstItem, dict):
-				return str(firstItem.get("text") or "")
-			return str(firstItem)
+	contentList = contentString
+	if isinstance(contentString, str):
+		try:
+			contentList = json.loads(contentString)
+		except json.JSONDecodeError:
+			return contentString
 		if isinstance(contentList, str):
 			return contentList
-	except json.JSONDecodeError:
-		log.warning(f"Could not parse 'data.content' as JSON: {contentString}")
+	if isinstance(contentList, list) and all(
+		isinstance(item, dict) and set(item) == {"text"} and isinstance(item["text"], str)
+		for item in contentList
+	):
+		return "".join(item["text"] for item in contentList)
+	if isinstance(contentString, str):
 		return contentString
-
-	return contentString
+	return json.dumps(contentString, ensure_ascii=False)

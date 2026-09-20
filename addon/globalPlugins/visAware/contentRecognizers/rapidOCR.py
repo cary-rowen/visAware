@@ -181,7 +181,7 @@ class _RapidOCRRecognizer(BaseRecognizer):
 				raise ApiError(_("Recognition result is blank."))
 			return recogHistory.attachEntry(SimpleTextResult(text), historyEntry)
 		lineResult = self._convertToLineResultFormat(response)
-		if not lineResult:
+		if not lineResult and not request.isAutomaticRecognition:
 			# Translators: An error message for a blank recognition result.
 			raise ApiError(_("Recognition result is blank."))
 		return recogHistory.attachEntry(LinesWordsResult(lineResult, imageInfo), historyEntry)
