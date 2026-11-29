@@ -427,6 +427,7 @@ class SpecificEnginePanel(SettingsPanel):
 				labelText,
 				wx.TextCtrl,
 				size=(self.scaleSize(250), -1),
+				style=wx.TE_PASSWORD if setting.isPassword else 0,
 			)
 			textCtrl = labeledControl.control
 			sizer = labeledControl.sizer

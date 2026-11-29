@@ -35,6 +35,8 @@ from .askDialog import AskQuestionFrame
 from .agent.engine import AgentHandler
 from .agent.settings import AgentPanel
 from .agent.controller import AgentController
+from .decision.engine import DecisionHandler
+from .decision.settings import DecisionPanel
 from .exceptions import ApiError
 from . import recogHistory
 from .conversation import ConversationContext, makeConversationContext
@@ -144,6 +146,7 @@ class OCRMultiCategorySettingsDialog(NVDASettingsDialog):
 			VideoAccessPanel,
 			AutomaticRecognitionPanel,
 			AgentPanel,
+			DecisionPanel,
 		]
 		if CustomOCRHandler.getConfigurableEngineList():
 			categoryList.append(OCRPanel)
@@ -199,6 +202,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		self.descHandler = ImageDescriberHandler
 		self._recognitionRuntime.setHandlers(self.ocrHandler, self.descHandler)
 		AgentHandler.initialize()
+		DecisionHandler.initialize()
 		self._autoRecognitionController = AutoRecognitionController(self._taskCues)
 		self._videoAccessController = VideoAccessController()
 		self._registerAutoRecognitionEventHandlers()
@@ -231,6 +235,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		if self._terminated:
 			return
 		self._terminated = True
+		self._terminateHandlerIfInitialized(DecisionHandler)
 		self._stopMultiPressTimers()
 		if self._autoRecognitionConfigProfileSwitchRegistered:
 			try:

@@ -73,10 +73,27 @@ The settings dialog contains these panels:
   fetching, and the web-image screenshot preference.
 * **OCR**, **Image description**, and **AI Agent**: the current engine, engine
   enablement, and settings provided by each engine.
+* **AI decisions**: credentials and a connection test for the shared Gemini
+  Decision service. This is an internal capability for recognition features,
+  not an additional recognition mode.
 
 You can disable engines you do not use. Disabled engines are skipped during
 normal use and engine cycling. At least one engine must remain enabled for
 each mode.
+
+### AI decisions
+
+Enter a Gemini API key in **AI decisions** and click **OK** to save it. The key
+is protected with Windows DPAPI for the current Windows account. If the key
+cannot be read after moving your configuration to another computer or account,
+enter it again. Decision settings are independent of the Gemini OCR, image
+description, and Agent settings; the same API key can be entered in each.
+
+**Test connection** sends a fixed text question to `gemini-decision-1` using
+the key currently entered in the panel. This uses the service's quota and may
+incur a charge; it does not capture or upload your screen. Opening or saving
+settings does not send a request. Configuring the service does not enable
+automatic decisions in Video Access or other recognition features.
 
 ## Commands and gestures
 
