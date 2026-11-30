@@ -12,7 +12,7 @@ import unicodedata
 from collections import Counter
 from dataclasses import dataclass
 from functools import cached_property
-from typing import Any
+from typing import Any, cast
 
 
 def _subtitleComparisonKey(text: str) -> str:
@@ -108,14 +108,34 @@ class SubtitleDeduplicator:
 		return "\n".join(spoken)
 
 
+def _chineseEnglishLanguage(text: str) -> str | None:
+	# shortcut: 纯数字、标点行暂不分配语言；支持这类字幕时需结合上下文。
+	language = None
+	for character in unicodedata.normalize("NFKC", text):
+		if not character.isalpha():
+			continue
+		name = unicodedata.name(character, "")
+		if name.startswith(("CJK UNIFIED IDEOGRAPH-", "CJK COMPATIBILITY IDEOGRAPH-")) or character == "〇":
+			language = "zh"
+		elif name.startswith("LATIN "):
+			language = language or "en"
+		else:
+			return None
+	return language
+
+
 def selectSubtitleLines(
 	value: Any,
 	preference: str,
-	imageHeight: int,
+	*,
+	regions: list[SubtitleRegion] | None = None,
 	cropTop: int = 0,
-	languageTops: dict[str, int] | None = None,
+	cropLeft: int = 0,
 ) -> list[SubtitleLine]:
-	if preference != "both" and (not languageTops or preference not in languageTops):
+	languages = {region.language for region in regions or ()}
+	# 已确认的中英字幕按当前文字区分；滚动、换行后不能再把旧位置当作语言。
+	useTextLanguage = bool(languages and preference in ("zh", "en") and languages <= {"zh", "en"})
+	if preference != "both" and not useTextLanguage and preference not in languages:
 		return []
 	try:
 		resizeFactor = float(getattr(getattr(value, "imageInfo", None), "resizeFactor", 1.0))
@@ -140,32 +160,69 @@ def selectSubtitleLines(
 			if lineRight <= lineLeft or lineBottom <= lineTop:
 				box = None
 		except (KeyError, TypeError, ValueError, OverflowError):
-			lineTop = lineBottom = 0
 			box = None
-		if preference != "both" and languageTops:
+		if regions is not None:
 			if box is None:
 				continue
-			targetTop = languageTops[preference]
-			nextTop = min(
-				(top for language, top in languageTops.items() if language != preference and top > targetTop),
-				default=cropTop + imageHeight,
-			)
-			lineScreenTop = cropTop + lineTop
-			# 按顶边分区，避免 OCR 框的下沿越界导致整行被丢弃。
-			if lineScreenTop < targetTop or lineScreenTop >= nextTop:
+			screenBox = (box[0] + cropLeft, box[1] + cropTop, box[2] + cropLeft, box[3] + cropTop)
+			matching = [region for region in regions if _overlap(screenBox, region.box) >= 0.5]
+			if not matching or (
+				preference != "both"
+				and not useTextLanguage
+				and not any(region.language == preference for region in matching)
+			):
 				continue
+		if useTextLanguage and _chineseEnglishLanguage(lineText) != preference:
+			continue
 		selected.append(SubtitleLine(lineText, box))
 	return selected
+
+
+@dataclass
+class SubtitleRegion:
+	box: tuple[int, int, int, int]
+	language: str
 
 
 @dataclass
 class SubtitleLocation:
 	box: tuple[int, int, int, int]
 	languageTops: dict[str, int]
-	languageTexts: dict[str, str]
+	regions: list[SubtitleRegion]
 
 
-def parseLocation(value: str, width: int, height: int) -> SubtitleLocation | None:
+def subtitleCandidates(lines: list[SubtitleLine], width: int, height: int) -> str:
+	candidates: list[dict[str, Any]] = []
+	for index, line in enumerate(lines):
+		if line.box is None:
+			continue
+		left, top, right, bottom = line.box
+		candidates.append(
+			{
+				"id": index,
+				"box_2d": [
+					max(0, min(1000, round(value * 1000 / size)))
+					for value, size in ((top, height), (left, width), (bottom, height), (right, width))
+				],
+				"text": line.text,
+			}
+		)
+	return json.dumps(candidates, ensure_ascii=False, separators=(",", ":"))
+
+
+def _overlap(first: tuple[float, ...], second: tuple[float, ...]) -> float:
+	# 小号按钮可能落在大字幕框内；字号变化超过一倍时需要重新定位。
+	if first[3] - first[1] < (second[3] - second[1]) / 2:
+		return 0
+	intersection = max(0, min(first[2], second[2]) - max(first[0], second[0])) * max(
+		0, min(first[3], second[3]) - max(first[1], second[1])
+	)
+	# 允许后续句子变长；贯穿多行的背景误检仍须有半高落在一个已确认区域内。
+	area = min(first[2] - first[0], second[2] - second[0]) * (first[3] - first[1])
+	return intersection / area if area > 0 else 0
+
+
+def parseLocation(value: str, width: int, height: int, lines: list[SubtitleLine]) -> SubtitleLocation | None:
 	if width <= 0 or height <= 0:
 		return None
 	try:
@@ -178,90 +235,65 @@ def parseLocation(value: str, width: int, height: int) -> SubtitleLocation | Non
 			result = json.loads(match.group())
 		except json.JSONDecodeError:
 			return None
-	if not isinstance(result, dict) or result.get("found") is not True:
+	if not isinstance(result, dict):
 		return None
-	top = _pixelRow(result.get("top"), height)
-	if top is None:
+	result = cast(dict[str, Any], result)
+	groups = result.get("regions")
+	if not isinstance(groups, list) or not groups:
 		return None
-	tops = _parseLanguageTops(result, height)
-	texts: dict[str, str] = {}
-	if isinstance(result.get("languageTexts"), dict):
-		for language, text in result["languageTexts"].items():
-			code = _languageCode(language)
-			if isinstance(text, list) and all(isinstance(line, str) for line in text):
-				text = "\n".join(text)
-			if code and code in tops and isinstance(text, str) and text.strip():
-				texts[code] = text.strip()
-	return SubtitleLocation((0, min(top, *tops.values()) if tops else top, width, height), tops, texts)
-
-
-def _pixelRow(value: Any, height: int) -> int | None:
-	if isinstance(value, str) and value.isascii() and value.isdigit():
-		try:
-			value = int(value)
-		except ValueError:
-			return None
-	if isinstance(value, int) and not isinstance(value, bool) and 0 <= value < height:
-		return value
-	return None
-
-
-def _parseLanguageTops(result: dict[str, Any], height: int) -> dict[str, int]:
-	value = result.get("languageTops")
-	if not isinstance(value, dict):
-		return {}
+	regions: list[SubtitleRegion] = []
 	tops: dict[str, int] = {}
-	for language, top in value.items():
-		language = _languageCode(language)
-		top = _pixelRow(top, height)
-		if language and top is not None:
-			tops[language] = min(top, tops.get(language, top))
-	return tops
+	used: set[int] = set()
+	for group in cast(list[Any], groups):
+		if not isinstance(group, dict):
+			return None
+		group = cast(dict[str, Any], group)
+		language = _languageCode(group.get("language"))
+		indices = group.get("line_ids")
+		if language is None or not isinstance(indices, list) or not indices:
+			return None
+		for index in cast(list[Any], indices):
+			if type(index) is not int or index < 0 or index >= len(lines) or index in used:
+				return None
+			used.add(index)
+			box = lines[index].box
+			if box is None or not all(math.isfinite(value) for value in box):
+				return None
+			if not (0 <= box[0] < box[2] <= width and 0 <= box[1] < box[3] <= height):
+				return None
+			textLanguage = _chineseEnglishLanguage(lines[index].text)
+			if (
+				language == "en"
+				and textLanguage == "zh"
+				and any(unicodedata.name(char, "").startswith("LATIN ") for char in lines[index].text)
+			):
+				# 英文字幕与中文界面叠层合并后，不能将混合行重新解释成中文字幕。
+				continue
+			margin = max(1, math.ceil((box[3] - box[1]) / 8))
+			regionBox = (
+				max(0, math.floor(box[0]) - margin),
+				max(0, math.floor(box[1]) - margin),
+				min(width, math.ceil(box[2]) + margin),
+				min(height, math.ceil(box[3]) + margin),
+			)
+			# 保留独立字框，避免模型把多段字幕之间的无关文字合并进阅读区。
+			lineLanguage = (textLanguage or language) if language in ("zh", "en") else language
+			regions.append(SubtitleRegion(regionBox, lineLanguage))
+			tops[lineLanguage] = min(tops.get(lineLanguage, regionBox[1]), regionBox[1])
+	if not regions:
+		return None
+	box = (
+		min(region.box[0] for region in regions),
+		min(region.box[1] for region in regions),
+		max(region.box[2] for region in regions),
+		max(region.box[3] for region in regions),
+	)
+	return SubtitleLocation(box, tops, regions)
 
 
 def _languageCode(value: Any) -> str | None:
 	if not isinstance(value, str) or not re.fullmatch(r"[a-zA-Z]{2,3}(?:[-_][a-zA-Z0-9]{2,8})*", value):
 		return None
 	code = value.replace("_", "-").split("-")[0].lower()
+	code = {"eng": "en", "zho": "zh", "chi": "zh"}.get(code, code)
 	return code if code not in ("und", "mul", "zxx") else None
-
-
-def alignLanguageTops(
-	lines: list[SubtitleLine],
-	tops: dict[str, int],
-	texts: dict[str, str],
-	cropTop: int,
-) -> dict[str, int]:
-	if len(tops) <= 1:
-		return dict.fromkeys(tops, cropTop)
-	positioned = sorted(
-		((line.box, line.text) for line in lines if line.box is not None),
-		key=lambda item: item[0][1],
-	)
-	keys = ["".join(_subtitleComparisonKey(text).split()) for _, text in positioned]
-	groups: list[tuple[int, int, str]] = []
-	for language in tops:
-		key = "".join(_subtitleComparisonKey(texts.get(language, "")).split())
-		if not key:
-			return {}
-		matches = [
-			(start, end, language)
-			for start in range(len(positioned))
-			for end in range(start, len(positioned))
-			if "".join(keys[start : end + 1]) == key
-		]
-		if len(matches) != 1:
-			return {}
-		groups.append(matches[0])
-	groups.sort()
-	boundaries: dict[str, int] = {groups[0][2]: cropTop}
-	for previous, current in zip(groups, groups[1:]):
-		if previous[1] >= current[0]:
-			return {}
-		previousTop = positioned[previous[1]][0][1]
-		currentTop = positioned[current[0]][0][1]
-		if previousTop >= currentTop:
-			return {}
-		# 以已核对的相邻 OCR 行顶边中点分区，容纳检测框抖动，不猜固定像素边距。
-		boundaries[current[2]] = cropTop + int((previousTop + currentTop) / 2)
-	return boundaries

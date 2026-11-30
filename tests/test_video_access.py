@@ -11,6 +11,8 @@ from types import ModuleType, SimpleNamespace
 import unittest
 from unittest.mock import Mock, patch
 
+import pytest
+
 
 def loadVideoAccessModules(*, withDebug=False, configDir="unused"):
 	package = "addon.globalPlugins.visAware"
@@ -38,9 +40,11 @@ def loadVideoAccessModules(*, withDebug=False, configDir="unused"):
 		f"{package}.cues",
 		f"{package}.recogHandler",
 		f"{package}._screenCapture",
+		f"{package}.decision.client",
 	):
 		stubs[name] = ModuleType(name)
-	stubs[package].__path__ = []
+	stubs[package].__path__ = [str(Path(__file__).resolve().parents[1] / "addon/globalPlugins/visAware")]
+	stubs[f"{package}.decision.client"].createDecisionClient = Mock()
 	stubs[f"{package}._videoAccessDebug"] = None
 	stubs["addonHandler"].initTranslation = lambda: None
 	stubs["config"].conf = {"visAwareGeneral": {"videoAccessSubtitleLanguage": "both"}}
@@ -58,9 +62,18 @@ def loadVideoAccessModules(*, withDebug=False, configDir="unused"):
 	stubs["winAPI.winUser.constants"].SystemMetrics = SimpleNamespace(
 		X_VIRTUAL_SCREEN=76, Y_VIRTUAL_SCREEN=77, CX_VIRTUAL_SCREEN=78, CY_VIRTUAL_SCREEN=79
 	)
+
+	def getWindowRect(window, pointer):
+		pointer._obj.left, pointer._obj.top, pointer._obj.right, pointer._obj.bottom = 0, 0, 500, 1000
+		return True
+
 	stubs["winBindings"].user32 = SimpleNamespace(
-		GetSystemMetrics=Mock(side_effect={76: 0, 77: 0, 78: 500, 79: 1000}.__getitem__)
+		GetForegroundWindow=Mock(return_value=1), GetWindowRect=Mock(side_effect=getWindowRect)
 	)
+	stubs["wx"].Display = Mock(
+		return_value=SimpleNamespace(GetGeometry=lambda: SimpleNamespace(x=0, y=0, width=500, height=1000))
+	)
+	stubs["wx"].Display.GetCount.return_value = 1
 	stubs["ui"].message = Mock()
 	stubs["wx"].CallAfter = lambda callback, *args: callback(*args)
 	stubs["gui.guiHelper"].BoxSizerHelper = object
@@ -113,6 +126,7 @@ def loadVideoAccessModules(*, withDebug=False, configDir="unused"):
 		for name in (
 			"_videoAccessSubtitles",
 			"_videoAccessGui",
+			"_videoAccessDecision",
 			*(["recogHistory", "_videoAccessDebug"] if withDebug else []),
 			"videoAccess",
 		):
@@ -125,12 +139,15 @@ def loadVideoAccessModules(*, withDebug=False, configDir="unused"):
 			sys.modules[spec.name] = module
 			spec.loader.exec_module(module)
 			modules[name] = module
+		api = sys.modules[f"{package}.decision"]
 	return SimpleNamespace(
 		runtime=modules["videoAccess"],
 		subtitles=modules["_videoAccessSubtitles"],
 		gui=modules["_videoAccessGui"],
 		debug=modules.get("_videoAccessDebug"),
 		handler=handler,
+		decision=modules["_videoAccessDecision"],
+		api=api,
 	)
 
 
@@ -271,10 +288,12 @@ class VideoAccessTestCase(unittest.TestCase):
 				for scale in (0.5, 1, 2):
 					with self.subTest(cropHeight=cropHeight, y=y, scale=scale):
 						controller = self.module.VideoAccessController()
+						controller._selectCaptureWindow()
 						controller._box = (0, 1080 - cropHeight, 1920, 1080)
 						controller._languageTops = {"zh": 1080 - cropHeight}
-						crop = SimpleNamespace(width=1920, height=cropHeight)
-						image = SimpleNamespace(crop=lambda box: crop)
+						controller._regions = [self.subtitles.SubtitleRegion(controller._box, "zh")]
+						crop = SimpleNamespace(width=1920, height=cropHeight * 2)
+						image = SimpleNamespace(width=1920, height=1080, crop=lambda box: crop)
 						result = SimpleNamespace(
 							text="有效字幕",
 							imageInfo=SimpleNamespace(resizeFactor=scale),
@@ -283,7 +302,7 @@ class VideoAccessTestCase(unittest.TestCase):
 									{
 										"text": "有效字幕",
 										"x": 10 * scale,
-										"y": y * scale,
+										"y": (y + cropHeight) * scale,
 										"width": 200 * scale,
 										"height": lineHeight * scale,
 									}
@@ -310,7 +329,15 @@ class VideoAccessTestCase(unittest.TestCase):
 				[{"text": "English", "x": 10, "y": 60, "width": 100, "height": 20}],
 			],
 		)
-		lines = self.subtitles.selectSubtitleLines(result, "zh", 300, 700, {"zh": 750, "en": 810})
+		lines = self.subtitles.selectSubtitleLines(
+			result,
+			"zh",
+			cropTop=700,
+			regions=[
+				self.subtitles.SubtitleRegion((10, 750, 230, 800), "zh"),
+				self.subtitles.SubtitleRegion((10, 810, 230, 870), "en"),
+			],
+		)
 		self.assertEqual([self.subtitles.SubtitleLine("中文", (20, 60, 220, 100))], lines)
 
 	def test_controller_records_decisions_and_errors_do_not_end_subtitles(self):
@@ -322,6 +349,7 @@ class VideoAccessTestCase(unittest.TestCase):
 		controller._subtitleLanguage = "both"
 		controller._stopEvent = Event()
 		controller._box = (0, 0, 500, 300)
+		controller._regions = [modules.subtitles.SubtitleRegion((5, 75, 115, 115), "en")]
 		image = Mock(width=500, height=300, size=(500, 300))
 		image.crop.return_value = image
 		image.save.side_effect = lambda path, **kwargs: Path(path).write_bytes(b"screenshot")
@@ -363,25 +391,32 @@ class VideoAccessTestCase(unittest.TestCase):
 		self.assertEqual("", records[-1]["speechText"])
 		self.assertEqual("same-line", records[-1]["deduplication"][0]["reason"])
 
-	def test_queued_speech_is_discarded_after_stop_or_new_session(self):
+	def test_queued_speech_is_discarded_after_stop_new_session_or_region_change(self):
 		controller = self.module.VideoAccessController()
+		controller._selectCaptureWindow()
 		queued = []
 		self.module.wx.CallAfter = lambda callback: queued.append(callback)
-		for change in ("stop", "new-session"):
+		for change in ("stop", "new-session", "new-region", "rejected-region"):
 			controller._stopEvent = Event()
-			controller._notify("old", cue="success")
+			controller._regionValid = True
+			controller._notify("old", cycle=1, cue="success")
 			if change == "stop":
 				controller.stop(False)
-			else:
+			elif change == "new-session":
 				controller._stopEvent = Event()
+			elif change == "new-region":
+				controller._regionVersion += 1
+			else:
+				controller._regionValid = False
 			queued.pop()()
 		self.module.ui.message.assert_not_called()
 		self.module.Beep.play.assert_not_called()
 
-	def test_language_bands_do_not_treat_other_languages_as_english(self):
-		response = '{"found":true,"top":700,"languageTops":{"ja":700,"fr":810}}'
-		tops = self.subtitles.parseLocation(response, 500, 1000).languageTops
-		self.assertEqual({"ja": 700, "fr": 810}, tops)
+	def test_language_regions_do_not_treat_other_languages_as_english(self):
+		regions = [
+			self.subtitles.SubtitleRegion((0, 700, 120, 760), "ja"),
+			self.subtitles.SubtitleRegion((0, 810, 120, 870), "fr"),
+		]
 		result = SimpleNamespace(
 			text="日本語\nBonjour",
 			data=[
@@ -390,13 +425,14 @@ class VideoAccessTestCase(unittest.TestCase):
 			],
 		)
 		for language, expected in (("ja", ["日本語"]), ("fr", ["Bonjour"]), ("en", [])):
-			lines = self.subtitles.selectSubtitleLines(result, language, 300, 700, tops)
+			lines = self.subtitles.selectSubtitleLines(result, language, cropTop=700, regions=regions)
 			self.assertEqual(expected, [line.text for line in lines])
 		result.data = result.data[1:]
-		self.assertEqual([], self.subtitles.selectSubtitleLines(result, "ja", 300, 700, tops))
+		self.assertEqual([], self.subtitles.selectSubtitleLines(result, "ja", cropTop=700, regions=regions))
 
 	def test_ocr_requires_coordinates_but_accepts_an_empty_coordinate_result(self):
 		controller = self.module.VideoAccessController()
+		controller._selectCaptureWindow()
 		for result in (SimpleNamespace(text="Hello"), SimpleNamespace(text="Hello", data=None)):
 			engine = SimpleNamespace(recognizeImage=lambda image, callback, **kwargs: callback(result))
 			with self.assertRaisesRegex(self.module.ApiError, "Recognition returned an unknown result type"):
@@ -405,74 +441,16 @@ class VideoAccessTestCase(unittest.TestCase):
 		engine = SimpleNamespace(recognizeImage=lambda image, callback, **kwargs: callback(result))
 		self.assertIs(result, controller._request(engine, object(), "ocr"))
 
-	def test_language_rows_validate_model_output(self):
-		value = {
-			"languageTops": {
-				"ZH-cn": 700,
-				"zh-TW": "690",
-				"ja": True,
-				"en": 300.1,
-				"ko": -1,
-				"fr": 1000,
-				"de": "nan",
-				"und": 800,
-				"English": 900,
-				"es": 850,
-			}
-		}
-		self.assertEqual({"zh": 690, "es": 850}, self.subtitles._parseLanguageTops(value, 1000))
-		for value in ({}, {"languageTops": []}, {"languageTops": None}):
-			self.assertEqual({}, self.subtitles._parseLanguageTops(value, 1000))
-
-	def test_startup_transcription_aligns_offset_coordinates_and_tolerates_box_jitter(self):
-		lines = [
-			self.line("data structure is the most fundamental", 53),
-			self.line("数据结构是最基本的", 108),
-		]
-		texts = {"en": lines[0].text, "zh": lines[1].text}
-		bands = self.subtitles.alignLanguageTops(lines, {"en": 743, "zh": 789}, texts, 743)
-		self.assertEqual({"en": 743, "zh": 823}, bands)
-		for shift in (-3, 0, 3):
-			result = SimpleNamespace(
-				text="",
-				data=[
-					[{"text": line.text, "x": 10, "y": line.box[1] + shift, "width": 300, "height": 74}]
-					for line in lines
-				],
-			)
-			for language, expected in texts.items():
-				selected = self.subtitles.selectSubtitleLines(result, language, 337, 743, bands)
-				self.assertEqual([expected], [line.text for line in selected])
-
-	def test_alignment_requires_unique_complete_separate_language_groups(self):
-		lines = [self.line("First", 20), self.line("second", 80), self.line("Bonjour", 140)]
-		tops = {"en": 700, "fr": 750}
-		self.assertEqual(
-			{"en": 700, "fr": 810},
-			self.subtitles.alignLanguageTops(lines, tops, {"en": "First\nsecond", "fr": "Bonjour"}, 700),
-		)
-		for texts in ({}, {"en": "First", "fr": "different"}, {"en": "First", "fr": "First"}):
-			self.assertEqual({}, self.subtitles.alignLanguageTops(lines, tops, texts, 700))
-		self.assertEqual(
-			{},
-			self.subtitles.alignLanguageTops(
-				[self.line("Yes", 20), self.line("Yes", 80)],
-				tops,
-				{"en": "Yes", "fr": "Yes"},
-				700,
-			),
-		)
-
 	def test_language_dialog_remembers_only_on_confirmation_and_when_checked(self):
 		for saved, chosen, remember, expectedSaved in (
 			("", "ja", False, ""),
 			("", "fr", True, "fr"),
-			("zh", "ja", False, "zh"),
-			("zh", "both", True, "both"),
+			("", "both", True, "both"),
 		):
 			with self.subTest(saved=saved, chosen=chosen):
 				self.module.config.conf["visAwareGeneral"]["videoAccessSubtitleLanguage"] = saved
 				controller = self.module.VideoAccessController()
+				controller._selectCaptureWindow()
 				controller._stopEvent = Event()
 				controller._languageTops = {"fr": 850, "ja": 700}
 				records = []
@@ -495,6 +473,7 @@ class VideoAccessTestCase(unittest.TestCase):
 	def test_remembered_language_follows_its_new_position_without_a_dialog(self):
 		self.module.config.conf["visAwareGeneral"]["videoAccessSubtitleLanguage"] = "ja"
 		controller = self.module.VideoAccessController()
+		controller._selectCaptureWindow()
 		controller._stopEvent = Event()
 		controller._languageTops = {"fr": 700, "ja": 850}
 		with patch.object(self.module, "SubtitleLanguageDialog") as create:
@@ -504,6 +483,32 @@ class VideoAccessTestCase(unittest.TestCase):
 		self.assertEqual({"fr": 700, "ja": 850}, controller._languageTops)
 		self.module.ui.message.assert_called_once_with("Subtitle area locked.\nReading subtitles: ja.")
 		self.module.Beep.play.assert_called_once_with("success")
+
+	def test_crop_transcription_mismatch_keeps_verified_languages_and_saved_choice(self):
+		self.module.config.conf["visAwareGeneral"]["videoAccessSubtitleLanguage"] = "zh"
+		controller = self.module.VideoAccessController()
+		controller._selectCaptureWindow()
+		controller._box = (0, 200, 500, 800)
+		controller._languageTops = {"en": 200, "zh": 500}
+		controller._regions = [
+			self.subtitles.SubtitleRegion((0, 200, 500, 280), "en"),
+			self.subtitles.SubtitleRegion((0, 500, 500, 580), "zh"),
+		]
+		image = Mock(width=500, height=1000)
+		image.crop.return_value = image
+		controller._request = Mock(
+			return_value=SimpleNamespace(
+				text="中文在上\nEnglish below",
+				data=[
+					[{"text": "中文在上", "x": 10, "y": 220, "width": 400, "height": 40}],
+					[{"text": "English below", "x": 10, "y": 520, "width": 400, "height": 40}],
+				],
+			)
+		)
+		assert controller._recognize(image, 1)
+		assert controller._subtitleLanguage == "zh"
+		assert controller._languageTops == {"en": 200, "zh": 500}
+		self.module.ui.message.assert_called_with("中文在上")
 
 	def test_language_dialog_announces_lock_and_actual_language_count(self):
 		dialog = self.gui.SubtitleLanguageDialog(["ja", "fr"])
@@ -518,6 +523,7 @@ class VideoAccessTestCase(unittest.TestCase):
 		for stopped in (False, True):
 			self.module.config.conf["visAwareGeneral"]["videoAccessSubtitleLanguage"] = ""
 			controller = self.module.VideoAccessController()
+			controller._selectCaptureWindow()
 			controller._stopEvent = Event()
 			controller._languageTops = {"ja": 700, "fr": 850}
 			dialog = SimpleNamespace(selection=("ja", True))
@@ -536,73 +542,30 @@ class VideoAccessTestCase(unittest.TestCase):
 					self.assertFalse(controller._chooseSubtitleLanguage())
 			self.assertEqual("", self.module.config.conf["visAwareGeneral"]["videoAccessSubtitleLanguage"])
 
-	def test_unknown_or_overlapping_language_areas_read_all_without_a_dialog(self):
+	def test_unknown_or_overlapping_language_areas_preserve_saved_choice(self):
 		for tops in ({}, {"ja": 700, "fr": 700}):
 			self.module.config.conf["visAwareGeneral"]["videoAccessSubtitleLanguage"] = "ja"
 			controller = self.module.VideoAccessController()
+			controller._selectCaptureWindow()
 			controller._stopEvent = Event()
 			controller._languageTops = tops
 			with patch.object(self.module, "SubtitleLanguageDialog") as create:
 				self.assertTrue(controller._chooseSubtitleLanguage())
 				create.assert_not_called()
-			self.assertEqual("both", controller._subtitleLanguage)
+			self.assertEqual("ja", controller._subtitleLanguage)
 			self.assertEqual("ja", self.module.config.conf["visAwareGeneral"]["videoAccessSubtitleLanguage"])
 
 	def test_one_language_is_selected_without_changing_remembered_preference(self):
 		for saved in ("", "fr", "both"):
 			self.module.config.conf["visAwareGeneral"]["videoAccessSubtitleLanguage"] = saved
 			controller = self.module.VideoAccessController()
+			controller._selectCaptureWindow()
 			controller._languageTops = {"ja": 700}
 			with patch.object(self.module, "SubtitleLanguageDialog") as create:
 				self.assertTrue(controller._chooseSubtitleLanguage())
 				create.assert_not_called()
-			self.assertEqual("ja", controller._subtitleLanguage)
+			self.assertEqual(saved or "ja", controller._subtitleLanguage)
 			self.assertEqual(saved, self.module.config.conf["visAwareGeneral"]["videoAccessSubtitleLanguage"])
-
-	def test_startup_reuses_ocr_to_align_choose_and_read_the_selected_language(self):
-		self.module.config.conf["visAwareGeneral"]["videoAccessSubtitleLanguage"] = "fr"
-		controller = self.module.VideoAccessController()
-		controller._stopEvent = Event()
-		records = []
-		controller._observe = lambda kind, **fields: records.append({"kind": kind, **fields})
-		response = SimpleNamespace(
-			text='{"found":true,"top":700,"languageTops":{"ja":700,"fr":760},'
-			'"languageTexts":{"ja":["日本語"],"fr":"Bonjour"}}'
-		)
-		controller._locator = SimpleNamespace(
-			name="test",
-			model="user-model",
-			textResult=True,
-			streamResult=False,
-			recognizeImage=lambda image, callback, **kwargs: callback(response),
-		)
-		result = SimpleNamespace(
-			text="日本語\nBonjour",
-			data=[
-				[{"text": "日本語", "x": 10, "y": 53, "width": 100, "height": 50}],
-				[{"text": "Bonjour", "x": 10, "y": 108, "width": 100, "height": 50}],
-			],
-		)
-		controller._ocr = SimpleNamespace(
-			textResult=False,
-			streamResult=False,
-			recognizeImage=Mock(side_effect=lambda image, callback, **kwargs: callback(result)),
-		)
-		image = SimpleNamespace(
-			width=500, height=1000, crop=lambda box: SimpleNamespace(width=500, height=300)
-		)
-		self.assertTrue(controller._locate(image))
-		self.assertEqual({"ja": "日本語", "fr": "Bonjour"}, controller._languageTexts)
-		controller._recognize(image, 1)
-		controller._ocr.recognizeImage.assert_called_once()
-		self.assertEqual({"ja": 700, "fr": 780}, controller._languageTops)
-		self.assertEqual("fr", controller._subtitleLanguage)
-		self.module.ui.message.assert_called_with("Bonjour")
-		ocrRecord = next(record for record in records if record["kind"] == "ocr" and record["status"] == "ok")
-		self.assertEqual("日本語\nBonjour", ocrRecord["rawText"])
-		self.assertEqual("Bonjour", ocrRecord["speechText"])
-		self.assertIn("500 by 1000", controller._locator.prompt)
-		self.assertEqual("user-model", controller._locator.model)
 
 	def test_engine_selection_reuses_enabled_engines_and_saved_models(self):
 		shared = SimpleNamespace(
@@ -616,16 +579,19 @@ class VideoAccessTestCase(unittest.TestCase):
 				locator = SimpleNamespace(**{**vars(shared), "name": name}, terminate=Mock())
 				locator.recognizeImage = Mock(
 					side_effect=lambda image, callback, **kwargs: callback(
-						SimpleNamespace(text='{"found":true,"top":700}')
+						SimpleNamespace(
+							text='{"found":true,"surroundingInterface":false,"left":0,"top":700,"right":1000,"bottom":1000}'
+						)
 					)
 				)
 				ocr = SimpleNamespace(name="rapidOCR", textResult=True, streamResult=True, terminate=Mock())
 				self.handler.ImageDescriberHandler.getEngineInstance.return_value = locator
 				self.handler.CustomOCRHandler.getEngineInstance.return_value = ocr
 				controller = self.module.VideoAccessController()
+				controller._selectCaptureWindow()
 				with patch.object(self.module, "Thread") as thread:
 					self.assertTrue(controller.start())
-					self.assertTrue(controller._locate(SimpleNamespace(width=500, height=1000)))
+					controller._request(locator, SimpleNamespace(width=500, height=1000), "location")
 					self.assertTrue(controller.stop(False))
 					thread.return_value.join.assert_not_called()
 				self.handler.ImageDescriberHandler.getEngineInstance.assert_called_with(name)
@@ -674,32 +640,47 @@ class VideoAccessTestCase(unittest.TestCase):
 
 		self.gui.wx.Choice = object
 		self.gui.wx.StaticText = Mock()
+		self.gui.wx.CheckBox = Mock()
 		panel = self.gui.VideoAccessPanel()
 		panel.scaleSize = lambda value: value
-		with patch.object(self.gui, "BoxSizerHelper", return_value=Mock(addLabeledControl=addControl)):
+		with patch.object(
+			self.gui,
+			"BoxSizerHelper",
+			return_value=Mock(addLabeledControl=addControl, addItem=lambda item: item),
+		):
 			panel.makeSettings(object())
+		panel.decisionChecks.SetValue.assert_called_once_with(False)
+		panel.decisionChecks.IsChecked.return_value = True
 		panel.onSave()
+		self.assertTrue(conf["videoAccessDecisionChecks"])
 		self.assertEqual("removed-engine", conf["videoAccessLocatorEngine"])
 		self.assertIn("new-provider", panel.locatorValues)
 		self.assertNotIn("caption", panel.locatorValues)
+		self.assertTrue({"", "zh", "en", "both"}.issubset(panel.languageValues))
+		panel.languageChoice.SetSelection(panel.languageValues.index("en"))
 		controls[0][1].SetSelection(panel.locatorValues.index("new-provider"))
 		panel.onSave()
 		self.assertEqual("new-provider", conf["videoAccessLocatorEngine"])
+		self.assertEqual("en", conf["videoAccessSubtitleLanguage"])
 
-	def test_capture_uses_nvda_for_full_virtual_desktop_without_resizing(self):
+	def test_capture_uses_only_the_fullscreen_monitor_without_resizing(self):
 		controller = self.module.VideoAccessController()
-		self.module.user32.GetSystemMetrics.side_effect = {
-			76: -1920,
-			77: -200,
-			78: 4480,
-			79: 1640,
-		}.__getitem__
+		controller._selectCaptureWindow()
+		controller._captureBox = controller._windowBox = (-1920, -200, 0, 880)
+
+		def getWindowRect(window, pointer):
+			pointer._obj.left, pointer._obj.top, pointer._obj.right, pointer._obj.bottom = (
+				controller._captureBox
+			)
+			return True
+
+		self.module.user32.GetWindowRect.side_effect = getWindowRect
 		self.module.captureNvdaPixels.return_value = b"pixels"
 		self.module.ImageGrab.grab = Mock()
 		image = controller._capture()
-		self.module.RecogImageInfo.assert_called_once_with(-1920, -200, 4480, 1640, 1)
+		self.module.RecogImageInfo.assert_called_once_with(-1920, -200, 1920, 1080, 1)
 		imageInfo = self.module.captureNvdaPixels.call_args.args[0]
-		self.assertEqual((4480, 1640), (imageInfo.recogWidth, imageInfo.recogHeight))
+		self.assertEqual((1920, 1080), (imageInfo.recogWidth, imageInfo.recogHeight))
 		self.module.imageFromNvdaPixels.assert_called_once_with(b"pixels", imageInfo)
 		self.assertIs(image, self.module.imageFromNvdaPixels.return_value)
 		self.module.ImageGrab.grab.assert_not_called()
@@ -708,6 +689,7 @@ class VideoAccessTestCase(unittest.TestCase):
 		for failAtStartup in (True, False):
 			with self.subTest(failAtStartup=failAtStartup):
 				controller = self.module.VideoAccessController()
+				controller._selectCaptureWindow()
 				controller._stopEvent = Mock(
 					is_set=Mock(return_value=False), wait=Mock(side_effect=[False, True])
 				)
@@ -739,13 +721,14 @@ class VideoAccessTestCase(unittest.TestCase):
 				ocr.terminate.assert_called_once()
 				self.assertFalse(controller.isRunning)
 
-	def test_location_failure_describes_startup_frame_without_starting_ocr(self):
+	def test_location_failure_describes_startup_frame_without_reading_page_text(self):
 		self.assertIsNone(self.module.VideoAccessDebug)
 		controller = self.module.VideoAccessController()
+		controller._selectCaptureWindow()
 		image = Mock(size=(500, 1000), width=500, height=1000)
 		image.convert.return_value = image
 		self.module.ImageGrab.grab = Mock(return_value=image)
-		responses = iter(['{"found":false}', "The screenshot shows a video without subtitles."])
+		responses = iter(['{"regions":[]}', "The screenshot shows a video without subtitles."])
 		locator = SimpleNamespace(
 			recognizeImage=Mock(
 				side_effect=lambda image, callback, **kwargs: callback(SimpleNamespace(text=next(responses)))
@@ -753,15 +736,20 @@ class VideoAccessTestCase(unittest.TestCase):
 			terminate=controller._requestEvent.set,
 		)
 		ocr = Mock()
+		ocr.recognizeImage.side_effect = lambda image, callback, **kwargs: callback(
+			SimpleNamespace(
+				text="Page ad", data=[[{"text": "Page ad", "x": 10, "y": 10, "width": 100, "height": 30}]]
+			)
+		)
 		controller._locator, controller._ocr = locator, ocr
 		queued = []
 		self.module.wx.CallAfter = lambda callback: queued.append(callback)
 		controller._run()
 		self.module.captureNvdaPixels.assert_called_once()
-		self.module.ImageGrab.grab.assert_called_once_with(all_screens=True)
+		self.module.ImageGrab.grab.assert_called_once_with(bbox=(0, 0, 500, 1000), all_screens=True)
 		for callback in queued:
 			callback()
-		ocr.recognizeImage.assert_not_called()
+		ocr.recognizeImage.assert_called_once()
 		ocr.terminate.assert_called_once()
 		self.assertFalse(controller.isRunning)
 		self.assertEqual(2, self.module.ui.message.call_count)
@@ -776,6 +764,7 @@ class VideoAccessTestCase(unittest.TestCase):
 
 	def test_stop_releases_callback_wait_without_waiting_for_main_thread(self):
 		controller = self.module.VideoAccessController()
+		controller._selectCaptureWindow()
 		requested = Event()
 		finished = Event()
 		errors = []
@@ -809,6 +798,7 @@ class VideoAccessTestCase(unittest.TestCase):
 			for fail in (False, True):
 				with self.subTest(kind=kind, fail=fail):
 					controller = self.module.VideoAccessController()
+					controller._selectCaptureWindow()
 					waiting = Event()
 					self.module.Beep.startPeriodic.reset_mock()
 					self.module.Beep.startPeriodic.side_effect = lambda *args: waiting
@@ -840,23 +830,33 @@ class VideoAccessTestCase(unittest.TestCase):
 
 	def test_worker_locates_once_and_transient_ocr_error_does_not_repeat_speech(self):
 		controller = self.module.VideoAccessController()
+		controller._selectCaptureWindow()
 		controller._stopEvent = Mock(
 			is_set=Mock(return_value=False), wait=Mock(side_effect=[False, False, True])
 		)
-		crop = SimpleNamespace(width=500, height=300)
+		crop = SimpleNamespace(width=500, height=114)
 		image = SimpleNamespace(width=500, height=1000, size=(500, 1000), crop=Mock(return_value=crop))
 		self.module.captureNvdaPixels.return_value = b"pixels"
 		self.module.imageFromNvdaPixels.return_value = image
 		self.module.ImageGrab.grab = Mock()
-		location = SimpleNamespace(text='{"found":true,"top":700}')
+		location = SimpleNamespace(text='{"regions":[{"language":"en","line_ids":[0]}]}')
 		locator = SimpleNamespace(
 			recognizeImage=Mock(side_effect=lambda image, callback, **kwargs: callback(location)),
 			terminate=Mock(),
 		)
 		result = SimpleNamespace(
-			text="Hello", data=[[{"text": "Hello", "x": 10, "y": 80, "width": 100, "height": 30}]]
+			text="Hello", data=[[{"text": "Hello", "x": 10, "y": 42, "width": 100, "height": 30}]]
 		)
-		responses = iter([result, RuntimeError("temporary OCR error"), result])
+		responses = iter(
+			[
+				SimpleNamespace(
+					text="Hello", data=[[{"text": "Hello", "x": 10, "y": 780, "width": 100, "height": 30}]]
+				),
+				result,
+				RuntimeError("temporary OCR error"),
+				result,
+			]
+		)
 		ocr = SimpleNamespace(
 			recognizeImage=Mock(side_effect=lambda image, callback, **kwargs: callback(next(responses))),
 			terminate=Mock(),
@@ -869,9 +869,9 @@ class VideoAccessTestCase(unittest.TestCase):
 		locator.recognizeImage.assert_called_once()
 		self.module.Beep.playRising.assert_called_once_with(controller._stopEvent)
 		self.module.Beep.play.assert_called_once_with("success")
-		self.assertEqual(3, ocr.recognizeImage.call_count)
+		self.assertEqual(4, ocr.recognizeImage.call_count)
 		self.assertTrue(all(call.args[1] is None for call in controller._deduplicator.select.call_args_list))
-		image.crop.assert_called_with((0, 700, 500, 1000))
+		image.crop.assert_called_with((0, 738, 500, 852))
 		self.assertEqual(1, sum(call.args == ("Hello",) for call in self.module.ui.message.call_args_list))
 		self.assertTrue(all(0 <= call.args[0] <= 0.5 for call in controller._stopEvent.wait.call_args_list))
 		locator.terminate.assert_called_once()
@@ -901,6 +901,7 @@ class VideoAccessTestCase(unittest.TestCase):
 			self.assertEqual(0.5, records[1]["resizeFactor"])
 			self.assertEqual("submitted", records[2]["status"])
 		controller = self.module.VideoAccessController()
+		controller._selectCaptureWindow()
 		controller._debug = Mock(record=Mock(side_effect=OSError("disk full")))
 		controller._notify("Reading continues")
 		self.assertIsNone(controller._debug)
@@ -946,18 +947,278 @@ class VideoAccessTestCase(unittest.TestCase):
 			self.assertEqual("expire", records[6]["deduplication"][0]["action"])
 			self.assertTrue(all("trace" not in record and "lines" not in record for record in records))
 
-	def test_model_coordinates_are_validated_without_resolution_constants(self):
-		fenced = '```json\n{"found":true,"top":300}\n```'
-		self.assertEqual((0, 300, 800, 600), self.subtitles.parseLocation(fenced, 800, 600).box)
-		for width, height in ((800, 600), (3840, 2160), (7680, 4320)):
-			top = height - 50
-			location = self.subtitles.parseLocation(json.dumps({"found": True, "top": top}), width, height)
-			self.assertEqual((0, top, width, height), location.box)
-			for value in (-1, height, True, 0.5, "nan", None):
-				self.assertIsNone(
-					self.subtitles.parseLocation(json.dumps({"found": True, "top": value}), width, height)
-				)
-
 
 if __name__ == "__main__":
 	unittest.main()
+
+
+def test_windowed_capture_allowed_but_focus_loss_discards_speech_and_stops_capture():
+	m = loadVideoAccessModules().runtime
+	controller = m.VideoAccessController()
+	m.wx.Display.return_value.GetGeometry = lambda: SimpleNamespace(x=0, y=0, width=500, height=1100)
+	assert controller._selectCaptureWindow()
+	assert controller._captureBox == (0, 0, 500, 1000)
+	m.ImageDescriberHandler.getEngineInstance.assert_not_called()
+	m.createDecisionClient.assert_not_called()
+	m.captureNvdaPixels.assert_not_called()
+	m.wx.Display.return_value.GetGeometry = lambda: SimpleNamespace(x=0, y=0, width=500, height=1000)
+	assert controller._selectCaptureWindow()
+	queued = []
+	m.wx.CallAfter = lambda callback: queued.append(callback)
+	controller._notify("subtitle", cycle=2)
+	m.user32.GetForegroundWindow.return_value = 2
+	queued.pop()()
+	assert ("subtitle",) not in [call.args for call in m.ui.message.call_args_list]
+	try:
+		controller._capture()
+	except m.CaptureWindowChangedError:
+		pass
+	else:
+		raise AssertionError("Focus loss must stop capture")
+	assert not controller._regionValid
+	m.captureNvdaPixels.assert_not_called()
+
+
+def test_fullscreen_selection_supports_negative_monitor_coordinates_and_rejects_resize():
+	m = loadVideoAccessModules().runtime
+	controller = m.VideoAccessController()
+	m.wx.Display.GetCount.return_value = 2
+	m.wx.Display.side_effect = lambda index: SimpleNamespace(
+		GetGeometry=lambda: SimpleNamespace(x=-1920 if index else 0, y=-200, width=1920, height=1080)
+	)
+	bounds = [-1920, -200, 0, 880]
+
+	def getRect(window, pointer):
+		pointer._obj.left, pointer._obj.top, pointer._obj.right, pointer._obj.bottom = bounds
+		return True
+
+	m.user32.GetWindowRect.side_effect = getRect
+	assert controller._selectCaptureWindow()
+	assert controller._captureBox == tuple(bounds)
+	m.ImageGrab.grab = Mock()
+	controller._capture()
+	m.ImageGrab.grab.assert_called_once_with(bbox=tuple(bounds), all_screens=True)
+	bounds[3] -= 40
+	assert not controller._isCaptureCurrent()
+	m.user32.GetWindowRect.return_value = 0
+	m.user32.GetWindowRect.side_effect = None
+	assert not controller._isCaptureCurrent()
+
+
+def test_chinese_english_selection_follows_scrolling_text_not_old_bands():
+	m = loadVideoAccessModules().subtitles
+	regions = [m.SubtitleRegion((20, 110, 220, 170), "en"), m.SubtitleRegion((20, 270, 220, 330), "zh")]
+	for rows in (
+		[("English first", 120), ("中文使用 NVDA 2026", 280)],
+		[("中文使用 NVDA 2026", 120), ("English first", 280)],
+		[("English first", 280)],
+		[("中文使用 NVDA 2026", 280)],
+	):
+		value = SimpleNamespace(
+			data=[[{"text": text, "x": 20, "y": top, "width": 200, "height": 40}] for text, top in rows]
+		)
+		for preference, prefix in (("zh", "中文"), ("en", "English"), ("both", "")):
+			lines = m.selectSubtitleLines(value, preference, regions=regions)
+			assert [line.text for line in lines] == [text for text, _top in rows if text.startswith(prefix)]
+	value.data = [
+		[{"text": text, "x": 20, "y": top, "width": 200, "height": 40}]
+		for text, top in [("字幕区外中文", 0), ("English first", 280), ("2026", 300), ("日本語です", 310)]
+	]
+	assert not m.selectSubtitleLines(
+		value, "zh", regions=[m.SubtitleRegion(region.box, "en") for region in regions]
+	)
+	assert [line.text for line in m.selectSubtitleLines(value, "en", regions=regions)] == ["English first"]
+
+
+def test_context_crop_rejects_background_boxes_but_preserves_real_subtitles():
+	m = loadVideoAccessModules().subtitles
+	value = SimpleNamespace(
+		data=[
+			[{"text": "KAR-", "x": 0, "y": 0, "width": 1716, "height": 303}],
+			[{"text": "L", "x": 0, "y": 0, "width": 442, "height": 277}],
+			[{"text": "行了行了行了", "x": 595, "y": 113, "width": 313, "height": 78}],
+			[{"text": "咱们", "x": 699, "y": 115, "width": 113, "height": 74}],
+			[{"text": "Subtitle above the old area", "x": 100, "y": 12, "width": 600, "height": 60}],
+		]
+	)
+	lines = m.selectSubtitleLines(
+		value, "both", cropTop=705, regions=[m.SubtitleRegion((580, 806, 930, 907), "zh")]
+	)
+	assert [line.text for line in lines] == ["行了行了行了", "咱们"]
+
+
+def test_first_language_keeps_a_wrapped_line_that_moves_above_its_original_top():
+	m = loadVideoAccessModules().subtitles
+	value = SimpleNamespace(
+		data=[
+			[{"text": "viewer comment", "x": 0, "y": 0, "width": 400, "height": 60}],
+			[{"text": "for you sir I would", "x": 343, "y": 7, "width": 1197, "height": 208}],
+			[{"text": "recommend spaghetti", "x": 211, "y": 171, "width": 1463, "height": 201}],
+			[{"text": "and meatballs", "x": 480, "y": 333, "width": 958, "height": 179}],
+			[{"text": "先生，我向您推荐意大利面条", "x": 211, "y": 632, "width": 1488, "height": 190}],
+		]
+	)
+	lines = m.selectSubtitleLines(
+		value,
+		"en",
+		regions=[
+			m.SubtitleRegion((211, 93, 1674, 275), "en"),
+			m.SubtitleRegion((211, 333, 1674, 512), "en"),
+			m.SubtitleRegion((211, 620, 1699, 830), "zh"),
+		],
+	)
+	assert [line.text for line in lines] == ["for you sir I would", "recommend spaghetti", "and meatballs"]
+
+
+def test_ai_selection_uses_measured_boxes_and_keeps_separate_regions():
+	m = loadVideoAccessModules().subtitles
+	lines = [
+		m.SubtitleLine("unpositioned"),
+		m.SubtitleLine("OCR spelllng differs", (100.2, 80.2, 600.4, 120.4)),
+		m.SubtitleLine("Channel watermark", (200, 180, 500, 220)),
+		m.SubtitleLine("中文翻译", (100, 280, 600, 320)),
+		m.SubtitleLine("界面标题 merged with English", (10, 10, 900, 50)),
+	]
+	candidates = json.loads(m.subtitleCandidates(lines, 1200, 400))
+	assert [item["id"] for item in candidates] == [1, 2, 3, 4]
+	assert candidates[0]["box_2d"] == [200, 84, 301, 500]
+	# 模型的语言分组失误不能把中文当英文；不要求模型再次转写 OCR 文字。
+	location = m.parseLocation(
+		'```json\n{"regions":[{"language":"eng","line_ids":[1,3,4]}]}\n```', 1200, 400, lines
+	)
+	assert location.box == (94, 74, 607, 325)
+	assert [(region.box, region.language) for region in location.regions] == [
+		((94, 74, 607, 127), "en"),
+		((95, 275, 605, 325), "zh"),
+	]
+	assert location.languageTops == {"en": 74, "zh": 275}
+
+
+@pytest.mark.parametrize(
+	"response",
+	[
+		'{"regions":[]}',
+		'{"regions":[{"language":"en","line_ids":[]}]}',
+		'{"regions":[{"language":"und","line_ids":[0]}]}',
+		'{"regions":[{"language":"en","line_ids":[true]}]}',
+		'{"regions":[{"language":"en","line_ids":[-1]}]}',
+		'{"regions":[{"language":"en","line_ids":[1]}]}',
+		'{"regions":[{"language":"en","line_ids":[0,0]}]}',
+		'{"regions":[{"language":"en","line_ids":[0]},{"language":"zh","line_ids":[0]}]}',
+	],
+)
+def test_locator_rejects_empty_and_untraceable_model_selections(response):
+	m = loadVideoAccessModules().subtitles
+	assert m.parseLocation(response, 1200, 400, [m.SubtitleLine("Caption", (100, 100, 600, 140))]) is None
+
+
+def test_disjoint_reading_regions_preserve_resize_and_crop_offsets_without_reading_gaps():
+	m = loadVideoAccessModules().subtitles
+	regions = [m.SubtitleRegion((200, 300, 400, 340), "zh"), m.SubtitleRegion((600, 300, 800, 340), "en")]
+	value = SimpleNamespace(
+		imageInfo=SimpleNamespace(resizeFactor=2),
+		data=[
+			[
+				{
+					"text": text,
+					"x": (left - 100) * 2,
+					"y": (top - 250) * 2,
+					"width": width * 2,
+					"height": height * 2,
+				}
+			]
+			for text, left, top, width, height in [
+				("中文变长了", 150, 300, 300, 40),
+				("关注", 200, 300, 60, 15),
+				("name badge", 460, 300, 100, 40),
+				("English", 600, 300, 240, 40),
+				("Background noise", 100, 250, 900, 180),
+			]
+		],
+	)
+	kwargs = dict(cropTop=250, cropLeft=100, regions=regions)
+	assert [line.text for line in m.selectSubtitleLines(value, "zh", **kwargs)] == ["中文变长了"]
+	assert [line.text for line in m.selectSubtitleLines(value, "en", **kwargs)] == ["English"]
+	assert [line.text for line in m.selectSubtitleLines(value, "both", **kwargs)] == [
+		"中文变长了",
+		"English",
+	]
+
+
+def test_empty_reading_regions_do_not_fall_back_to_unfiltered_candidates():
+	m = loadVideoAccessModules().subtitles
+	value = SimpleNamespace(
+		data=[
+			[{"text": "Caption", "x": 100, "y": 100, "width": 200, "height": 40}],
+			[{"text": "Unpositioned"}],
+		]
+	)
+	assert len(m.selectSubtitleLines(value, "both")) == 2
+	assert not m.selectSubtitleLines(value, "both", regions=[])
+	assert [
+		line.text
+		for line in m.selectSubtitleLines(value, "both", regions=[m.SubtitleRegion((95, 95, 305, 145), "en")])
+	] == ["Caption"]
+
+
+def test_startup_grounds_ai_in_same_frame_and_preserves_saved_language():
+	modules = loadVideoAccessModules()
+	m = modules.runtime
+	c = m.VideoAccessController()
+	c._selectCaptureWindow()
+	c._locator, c._ocr = SimpleNamespace(), object()
+	c._subtitleLanguage = "zh"
+	frame = SimpleNamespace(width=1200, height=400)
+	value = SimpleNamespace(
+		text="Hello", data=[[{"text": "Hello", "x": 100, "y": 200, "width": 200, "height": 40}]]
+	)
+	c._request = Mock(
+		side_effect=[value, SimpleNamespace(text='{"regions":[{"language":"en","line_ids":[0]}]}')]
+	)
+	assert c._locate(frame)
+	assert [call.args for call in c._request.call_args_list] == [
+		(c._ocr, frame, "ocr"),
+		(c._locator, frame, "location"),
+	]
+	assert '"box_2d":[500,83,600,250]' in c._locator.prompt
+	assert c._box == (95, 195, 305, 245)
+	assert c._subtitleLanguage == "zh"
+	assert c._regionVersion == 1
+
+
+def test_missing_selected_language_relocates_with_cooldown_and_bounded_requests():
+	modules = loadVideoAccessModules()
+	m = modules.runtime
+	c = m.VideoAccessController()
+	c._selectCaptureWindow()
+	c._box = (0, 100, 500, 200)
+	c._languageTops = {"zh": 100, "en": 150}
+	c._regions = [
+		modules.subtitles.SubtitleRegion((0, 100, 500, 140), "zh"),
+		modules.subtitles.SubtitleRegion((0, 150, 500, 190), "en"),
+	]
+	c._subtitleLanguage = "zh"
+	value = SimpleNamespace(
+		text="English", data=[[{"text": "English", "x": 100, "y": 150, "width": 200, "height": 40}]]
+	)
+	c._request = Mock(return_value=value)
+	c._locate = Mock(return_value=False)
+	image = SimpleNamespace(width=500, height=1000, crop=lambda box: SimpleNamespace(height=300))
+	with patch.object(m.time, "monotonic", return_value=0) as now:
+		for cycle in range(1, 10):
+			assert c._recognize(image, cycle)
+		assert c._locate.call_count == 1
+		now.return_value = 31
+		c._recognize(image, 10)
+		now.return_value = 1000
+		c._recognize(image, 11)
+		assert c._locate.call_count == 2
+		value.text = value.data[0][0]["text"] = "中文"
+		c._recognize(image, 12)
+		assert c._missingLocationAttempts == 0
+		value.text = value.data[0][0]["text"] = "English"
+		c._locate.return_value = True
+		for cycle in range(13, 17):
+			c._recognize(image, cycle)
+		assert c._locate.call_count == 3
+	assert [call.args for call in m.ui.message.call_args_list] == [("中文",)]

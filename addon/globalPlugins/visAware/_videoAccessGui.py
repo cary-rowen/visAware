@@ -5,6 +5,8 @@
 
 from __future__ import annotations
 
+from typing import Any, cast
+
 import addonHandler
 import config
 import languageHandler
@@ -85,12 +87,9 @@ class VideoAccessPanel(SettingsPanel):
 
 	def makeSettings(self, sizer: wx.BoxSizer) -> None:
 		helper = BoxSizerHelper(self, sizer=sizer)
+		general = cast(Any, config.conf)["visAwareGeneral"]
 		choices = getLocatorEngineChoices()
-		configuredLocator = str(
-			config.conf["visAwareGeneral"].get(
-				"videoAccessLocatorEngine", AUTO_RECOGNITION_CURRENT_ENGINE_NAME
-			)
-		)
+		configuredLocator = str(general.get("videoAccessLocatorEngine", AUTO_RECOGNITION_CURRENT_ENGINE_NAME))
 		if configuredLocator not in dict(choices):
 			# Translators: A saved engine that is disabled, missing, or cannot accept a location prompt.
 			choices.append(
@@ -104,9 +103,14 @@ class VideoAccessPanel(SettingsPanel):
 		)
 		self.locatorChoice = control
 		control.SetSelection(self.locatorValues.index(configuredLocator))
-		preference = str(config.conf["visAwareGeneral"].get("videoAccessSubtitleLanguage", ""))
+		preference = str(general.get("videoAccessSubtitleLanguage", ""))
 		# Translators: Ask which detected subtitle language to read whenever Video Access starts.
-		languageLabels = {"": _("Ask at startup"), "both": languageLabel("both")}
+		languageLabels = {
+			"": _("Ask at startup"),
+			"zh": languageLabel("zh"),
+			"en": languageLabel("en"),
+			"both": languageLabel("both"),
+		}
 		if preference and preference not in languageLabels:
 			languageLabels[preference] = languageLabel(preference)
 		self.languageValues = list(languageLabels)
@@ -118,20 +122,32 @@ class VideoAccessPanel(SettingsPanel):
 		)
 		self.languageChoice = language
 		language.SetSelection(self.languageValues.index(preference))
+		self.decisionChecks = helper.addItem(
+			wx.CheckBox(
+				self,
+				# Translators: Optional checks and relocation; changes apply next time Video Access starts.
+				label=_("AI subtitle area checking (experimental, next start)"),
+			),
+		)
+		self.decisionChecks.SetValue(bool(general.get("videoAccessDecisionChecks", False)))
 		notice = wx.StaticText(
 			self,
 			label=_(
-				"Video Access uses the selected engine to locate subtitles and bundled RapidOCR to read them."
+				"Focus the video window with subtitles visible before starting Video Access."
+				" Windowed and fullscreen players are supported."
+				" The selected engine locates subtitles and bundled RapidOCR reads them."
 				" The locator uses the model and credentials from that engine's settings."
+				" Optional AI checks send screenshots of the video window to the service configured in AI decisions."
+				" They can relocate subtitles after a layout change and pause reading if the area cannot be confirmed."
 			),
 		)
 		notice.Wrap(self.scaleSize(420))
 		helper.addItem(notice)
 
 	def onSave(self) -> None:
+		general = cast(Any, config.conf)["visAwareGeneral"]
 		locatorSelection = self.locatorChoice.GetSelection()
-		config.conf["visAwareGeneral"]["videoAccessLocatorEngine"] = self.locatorValues[
-			max(0, locatorSelection)
-		]
+		general["videoAccessLocatorEngine"] = self.locatorValues[max(0, locatorSelection)]
 		selection = self.languageChoice.GetSelection()
-		config.conf["visAwareGeneral"]["videoAccessSubtitleLanguage"] = self.languageValues[max(0, selection)]
+		general["videoAccessSubtitleLanguage"] = self.languageValues[max(0, selection)]
+		general["videoAccessDecisionChecks"] = self.decisionChecks.IsChecked()

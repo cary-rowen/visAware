@@ -92,8 +92,8 @@ description, and Agent settings; the same API key can be entered in each.
 **Test connection** sends a fixed text question to `gemini-decision-1` using
 the key currently entered in the panel. This uses the service's quota and may
 incur a charge; it does not capture or upload your screen. Opening or saving
-settings does not send a request. Configuring the service does not enable
-automatic decisions in Video Access or other recognition features.
+settings does not send a request. Video Access has a separate, optional pilot
+switch described below; configuring the service alone does not enable it.
 
 ## Commands and gestures
 
@@ -180,36 +180,100 @@ falls back to the URL if a screenshot cannot be captured.
 ## Video Access
 
 Assign a gesture to **Starts or stops Video Access subtitle recognition** in
-NVDA's Input Gestures dialog; no gesture is assigned by default. Start on a
-frame with subtitles. In Video Access settings, choose an enabled image description
+NVDA's Input Gestures dialog; no gesture is assigned by default. Focus the video
+window and start on a frame with visible subtitles. Both windowed and fullscreen
+players are supported. In Video Access settings, choose an enabled image description
 engine that accepts prompts, or follow the current image description engine.
-The locator uses that engine's saved model and credentials. Four rising short beeps,
-with distinct pauses between them, and a spoken message announce the subtitle search.
-A waiting beep sounds once per second while the model locates subtitles or describes
-the screenshot. It stops when the request completes or is cancelled. Video Access sends
-a desktop screenshot to that engine to locate subtitles once, then uses bundled RapidOCR locally, with
-a target interval of 0.5 seconds. If location fails, it announces that no subtitles
-were found, briefly describes the screenshot, and stops. Restart on a frame with
-subtitles. Restart after changing the
-player's position, size, or subtitle layout. A screen size change stops recognition
-and asks you to restart. Starting manual recognition or the AI Agent stops Video Access;
-automatic image description and OCR pause while Video Access is running.
+The locator uses that engine's saved model and credentials.
+
+RapidOCR first detects text locally in the foreground window. The selected AI engine
+receives the same screenshot together with OCR text, numbered text boxes and their
+normalized positions. It selects the lines belonging to dialogue or narration;
+it does not have to transcribe the text again or estimate crop coordinates.
+The application draws separate reading regions around the selected OCR boxes,
+adding a small margin based on text height. Invalid or repeated line IDs are rejected.
+AI can still select the wrong text, and text missed entirely by OCR cannot be selected.
+
+Four rising short beeps and a spoken message announce the search. A waiting beep
+sounds once per second during model requests and stops on completion or cancellation.
+Normal playback uses local cropped OCR, targeting a 0.5-second interval. The OCR
+crop includes horizontal and vertical context, but only text overlapping the confirmed
+reading regions with comparable text height is eligible for speech. Small interface
+labels inside a larger subtitle box are filtered out. Gaps between separate regions
+are excluded. Candidates mixing subtitles with overlaid controls or titles are
+excluded by the locator; covered text may remain unreadable until the overlay clears.
+Later lines can become longer without widening the reading region to the whole screen.
+
+If location fails, Video Access announces that no subtitles were found, briefly
+describes the screenshot, and stops. Restart on a clear subtitle frame. Switching
+applications or moving/resizing the captured window stops reading to avoid using
+stale screen coordinates. Capture is clipped to the visible desktop and supports
+negative monitor coordinates. With optional AI checking disabled, four consecutive
+results missing the selected language can trigger a fresh location, at least 30
+seconds after the previous location attempt. Each empty episode allows at most two
+attempts; reading the selected language again resets that allowance. These attempts
+send another screenshot and OCR candidates to the selected locator. Partial layout
+changes that still return some text may require a restart or optional AI checking.
+Starting manual recognition or the AI Agent stops Video Access; automatic image
+description and OCR pause while Video Access is running.
 Screen Curtain capture uses NVDA's compatible capture backend when available.
 If capture is unavailable with Screen Curtain enabled, Video Access stops and asks
 you to disable Screen Curtain before restarting recognition.
 
 A confirmation beep and message announce that the subtitle area is locked.
 When a choice is needed, the NVDA dialog announces the number of detected languages;
-choose a subtitle language or **All subtitles**. A single language is read directly.
+choose a subtitle language or **All subtitles**. Without a saved preference, a single
+language is read directly.
 **Remember this language choice** saves the language, not its screen position.
-If that language is unavailable and multiple choices remain, you are asked again; an unchecked choice applies
+The saved preference takes priority even if another language is the only one currently
+visible. A language chosen for the session is retained after relocation; missing text
+in that language does not switch reading to another language. An unchecked choice applies
 only to this session. Choose **Ask at startup** in the Video Access settings to
-clear the saved preference. Existing Chinese, English, or bilingual preferences
-are retained. Language selection does not change NVDA's voice or speech language.
-For multiple languages, the startup transcription must match separate OCR lines
-before individual languages are offered. Otherwise, all subtitles are read without
-opening a dialog. Automatic selection does not overwrite your saved preference.
+clear the saved preference. Chinese, English, and All subtitles are always available
+in settings, alongside any other saved language. Existing preferences are retained. Language selection does not change NVDA's voice or speech language.
+AI assigns languages to the selected text boxes. Chinese and English codes are
+normalized, and their lines are checked against the writing system of the actual
+OCR text. During playback, Chinese/English selection follows the current text
+instead of old vertical positions. Chinese lines retain embedded English names;
+English selection excludes Chinese lines. Lines containing only numbers or
+punctuation are omitted in this mode because their language is ambiguous. Other
+language combinations use the language of the matching region. **All subtitles**
+does not apply language filtering.
 Recognition quality for each language still depends on the bundled OCR model.
+
+**AI subtitle area checking (experimental, next start)** is off by default in
+Video Access settings. Configure the key in **AI decisions**, enable this option,
+then restart Video Access. Each check sends the captured window screenshot,
+a crop of each saved reading region, its coordinates, and the requested subtitle
+language to Gemini Decision.
+These additional requests use the service's quota and may incur charges.
+
+The checker asks whether dialogue subtitles are visible, whether the saved area
+covers them, and whether it contains unrelated text. It runs after the first OCR
+result and every 30 seconds, including when OCR keeps returning text. Four OCR results missing the selected language can trigger an earlier check, at least five seconds after the previous
+start, once per empty episode. Checks run in the background, one at a time, with
+a fifteen-second API budget and no automatic retry.
+
+A confident region failure, or four results missing the selected language while
+AI sees that language in the full frame, pauses subtitle speech and triggers a new location on
+the current frame. The locator must select valid same-frame OCR line IDs,
+and Decision must accept the measured reading regions before they replace
+the saved regions. Only two relocation attempts are allowed until a later check
+confirms a good region. A genuine blank subtitle interval does not trigger relocation.
+If recovery fails, restart Video Access on a frame with subtitles. Existing language
+selection is preserved even when that language is temporarily absent. Frames used for startup
+and relocation are not spoken after the potentially slow model request or language dialog.
+
+If the Decision service fails, checking stops for the session. Reading continues
+unless the region was already rejected; in that case restart Video Access to locate
+it again. Stopping cancels local waiting and discards late results, but cannot undo
+an upload or service charge. Checks and corrections use the same screen-based path
+for windowed and fullscreen web and desktop players; no website-specific rules are used.
+
+Decision scores, source cycle and region, trigger, model, input token count and API
+time are recorded in NVDA's log and optional session diagnostics. Errors are never
+converted into negative answers. These thresholds are experimental: Decision can
+miss clipped glyphs, so OCR geometry is also required for automatic relocation.
 
 Repeated lines and minor spacing or punctuation variations are suppressed,
 including spaces between Chinese characters. English word spacing, numbers,
@@ -228,9 +292,11 @@ and deduplication decisions are saved in a separate session folder under
 `addons/visAware/videoAccess-observations` in NVDA's configuration directory.
 Timestamped images and `observations.jsonl` share a cycle ID. Records distinguish
 text queued for reading from text submitted to NVDA; they do not confirm that speech finished.
-NVDA's log reports the observation directory and errors; per-frame details stay in
-that directory. Removing the temporary `_videoAccessDebug.py` module disables observation
-after restarting the add-on, including the construction of diagnostic records.
+NVDA's log reports the observation directory, errors, and optional AI check results;
+per-frame OCR details stay in that directory. Removing the temporary
+`_videoAccessDebug.py` module disables these files after restarting the add-on.
+It does not disable the optional AI checks or their metadata in NVDA's log;
+turn off the Video Access setting to stop those checks on the next start.
 
 ---
 
