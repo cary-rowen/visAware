@@ -235,6 +235,27 @@ using this engine. For continuous operation, follow the upstream project's
 instructions for enabling iOS Guided Access. The upstream project also
 documents app usage and the server API.
 
+### ChatGPT plan
+
+Choose the **ChatGPT plan** engine in the **OCR**, **Image Description**, or
+**AI Agent** panel to use your ChatGPT plan without an API key. Automatic
+recognition can also use the OCR and image description engines.
+
+1. Choose **ChatGPT account...** in the engine settings, and then choose
+   **Continue with ChatGPT**.
+2. Sign in and allow ChatGPT plan usage in your web browser, and then return to
+   NVDA. Vis Aware loads the models available to your account.
+
+You only need to sign in once for all three panels. You can save several
+accounts and switch between them.
+
+OpenAI's developer documentation lists this preview feature for eligible Plus
+and Pro plans. Availability can depend on your account, workspace, and region.
+Requests count toward your ChatGPT plan limits, and automatic recognition can
+use your allowance quickly. In the ChatGPT account dialog, choose **Manage
+usage** to review usage or set a limit for Vis Aware. A ChatGPT plan is separate
+from OpenAI API billing.
+
 ### Recommended offline setup: local models with Ollama
 
 For an offline, self-hosted setup, we recommend using [Ollama](https://ollama.org/)
