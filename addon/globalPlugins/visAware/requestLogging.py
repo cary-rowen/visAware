@@ -10,6 +10,7 @@ import config
 
 
 SENSITIVE_LOG_KEYS = {
+	"access_token",
 	"authorization",
 	"app_id",
 	"app_key",
@@ -20,7 +21,12 @@ SENSITIVE_LOG_KEYS = {
 	"apisecret",
 	"client_id",
 	"client_secret",
+	"code_verifier",
+	"id_token",
+	"id_token_hint",
+	"login_hint",
 	"password",
+	"refresh_token",
 	"src",
 	"signature",
 	"token",
@@ -36,7 +42,10 @@ SENSITIVE_QUERY_KEYS = {
 	"apikey",
 	"app_key",
 	"client_secret",
+	"code",
+	"id_token_hint",
 	"key",
+	"login_hint",
 	"token",
 }
 

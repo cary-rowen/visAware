@@ -289,10 +289,21 @@ def _sendRequestCancellable(
 		return response
 
 
+def _checkStreamingStatus(
+	response: requests.Response,
+	errorHandler: Callable[[requests.Response], None] | None,
+) -> None:
+	"""Lets a provider read an error body before the streaming connection closes."""
+	if errorHandler is not None and response.status_code >= 400:
+		errorHandler(response)
+	response.raise_for_status()
+
+
 def _iterResponseLinesCancellable(
 	method: str,
 	url: str,
 	cancelCheck: Callable[[], None],
+	errorHandler: Callable[[requests.Response], None] | None = None,
 	**kwargs: Any,
 ) -> Iterator[bytes]:
 	result = Queue()
@@ -320,7 +331,7 @@ def _iterResponseLinesCancellable(
 				responseHolder["response"] = response
 				if stopEvent.is_set():
 					return
-				response.raise_for_status()
+				_checkStreamingStatus(response, errorHandler)
 				for chunk in response.iter_lines():
 					if stopEvent.is_set():
 						return
@@ -397,12 +408,15 @@ def sendStreamingRequest(method: str, url: str, **kwargs: Any) -> Iterator[bytes
 	:param method: The HTTP method.
 	:param url: The URL for the request.
 	:param kwargs: Other arguments passed to `requests.request`.
+	:param errorHandler: An optional keyword called with an HTTP error response while its
+		body is still readable. An exception it raises is final and prevents a retry.
 	:raises NetworkError: For connection or timeout errors.
 	:raises AuthenticationError: For 401 or 403 HTTP errors.
 	:raises ApiError: For other non-retryable client or server HTTP errors.
 	:yields: Raw byte chunks of the response content.
 	"""
 	cancelCheck = kwargs.pop("cancelCheck", None)
+	errorHandler = kwargs.pop("errorHandler", None)
 
 	def checkCancelled() -> None:
 		if callable(cancelCheck):
@@ -422,11 +436,17 @@ def sendStreamingRequest(method: str, url: str, **kwargs: Any) -> Iterator[bytes
 		try:
 			checkCancelled()
 			if callable(cancelCheck):
-				lines = _iterResponseLinesCancellable(method, url, cancelCheck, **kwargs)
+				lines = _iterResponseLinesCancellable(
+					method,
+					url,
+					cancelCheck,
+					errorHandler,
+					**kwargs,
+				)
 			else:
 				with requests.request(method=method, url=url, **kwargs) as response:
 					# This will raise an HTTPError for 4xx/5xx responses.
-					response.raise_for_status()
+					_checkStreamingStatus(response, errorHandler)
 					lines = response.iter_lines()
 					for chunk in lines:
 						if chunk:
