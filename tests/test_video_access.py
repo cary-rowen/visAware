@@ -1186,7 +1186,8 @@ def test_startup_grounds_ai_in_same_frame_and_preserves_saved_language():
 	assert c._regionVersion == 1
 
 
-def test_missing_selected_language_relocates_with_cooldown_and_bounded_requests():
+@pytest.mark.parametrize("decisionEnabled", [False, True])
+def test_missing_selected_language_relocates_with_cooldown_and_bounded_requests(decisionEnabled):
 	modules = loadVideoAccessModules()
 	m = modules.runtime
 	c = m.VideoAccessController()
@@ -1198,6 +1199,8 @@ def test_missing_selected_language_relocates_with_cooldown_and_bounded_requests(
 		modules.subtitles.SubtitleRegion((0, 150, 500, 190), "en"),
 	]
 	c._subtitleLanguage = "zh"
+	if decisionEnabled:
+		c._decisionObserver = Mock()
 	value = SimpleNamespace(
 		text="English", data=[[{"text": "English", "x": 100, "y": 150, "width": 200, "height": 40}]]
 	)
@@ -1218,7 +1221,9 @@ def test_missing_selected_language_relocates_with_cooldown_and_bounded_requests(
 		assert c._missingLocationAttempts == 0
 		value.text = value.data[0][0]["text"] = "English"
 		c._locate.return_value = True
-		for cycle in range(13, 17):
+		for cycle in range(13, 16):
 			c._recognize(image, cycle)
+		now.return_value = 1030
+		c._recognize(image, 16)
 		assert c._locate.call_count == 3
 	assert [call.args for call in m.ui.message.call_args_list] == [("中文",)]

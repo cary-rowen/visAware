@@ -371,3 +371,133 @@ def test_empty_ocr_evidence_overrides_a_positive_area_score(pilot):
 	assert not controller._applyDecision(p.image, 3)
 	controller._locate.assert_called_once_with(p.image, validate=True)
 	assert not controller._regionValid
+
+
+def test_missing_text_fallback_waits_for_sustained_gap_and_preserves_rejected_region(pilot):
+	p = pilot
+	c = p.modules.runtime.VideoAccessController()
+	c._selectCaptureWindow()
+	c._box = p.box
+	c._regions = [p.modules.subtitles.SubtitleRegion((0, 700, 500, 750), "zh")]
+	c._subtitleLanguage = "zh"
+	c._decisionObserver = Mock()
+	c._locate = Mock(return_value=False)
+	value = SimpleNamespace(
+		text="字幕", data=[[{"text": "字幕", "x": 100, "y": 310, "width": 100, "height": 40}]]
+	)
+	c._request = Mock(return_value=value)
+	with patch.object(p.modules.runtime.time, "monotonic", return_value=100) as now:
+		assert c._recognize(p.image, 1)
+		p.modules.runtime.ui.message.assert_called_once_with("字幕")
+		value.text, value.data = "", []
+		for cycle in range(2, 8):
+			now.return_value = 100 + cycle
+			assert c._recognize(p.image, cycle)
+		c._locate.assert_not_called()
+		now.return_value = 130
+		assert c._recognize(p.image, 8)
+		c._locate.assert_called_once_with(p.image, validate=True)
+		c._regionValid = False
+		now.return_value = 200
+		assert c._recognize(p.image, 9)
+		assert c._locate.call_count == 1
+		assert not c._regionValid
+	p.modules.runtime.ui.message.assert_called_once_with("字幕")
+
+
+@pytest.mark.parametrize("outcome", ["accepted", "rejected", "failed", "stopped"])
+def test_low_decision_score_does_not_block_validated_missing_text_recovery(pilot, outcome):
+	p = pilot
+	m = p.modules.runtime
+	c = m.VideoAccessController()
+	c._selectCaptureWindow()
+	c._box = p.box
+	c._regions = [p.modules.subtitles.SubtitleRegion(p.box, "zh")]
+	c._languageTops = {"zh": 700}
+	c._subtitleLanguage = "zh"
+	c._locator = SimpleNamespace()
+	c._missingResults = 3
+	c._nextLocationAt = 30
+	oldRegions = c._regions
+	empty = SimpleNamespace(text="", data=[])
+	candidate = SimpleNamespace(
+		text="新字幕", data=[[{"text": "新字幕", "x": 100, "y": 450, "width": 300, "height": 40}]]
+	)
+	selection = SimpleNamespace(text='{"regions":[{"language":"zh","line_ids":[0]}]}')
+	c._request = Mock(side_effect=[empty, candidate, selection])
+	observer = c._decisionObserver = m.SubtitleAreaObserver(p.client, c._stopEvent, Mock())
+	observer.observe = Mock()
+	# 视频号换视频后的实测分数：旧框外有字幕，但不足以触发 Decision 重定位。
+	c._recordDecision(
+		c._stopEvent,
+		{
+			"status": "ok",
+			"box": p.box,
+			"regionVersion": 0,
+			"missingText": True,
+			"probabilities": {
+				"subtitles_present": 0.4283,
+				"region_covers_subtitles": 0.2935,
+				"unrelated_text_in_region": 0.1742,
+			},
+		},
+	)
+	assert not c._applyDecision(p.image, 4)
+	c._request.assert_not_called()
+
+	def evaluate(request, **kwargs):
+		if outcome == "failed":
+			raise TimeoutError("candidate check failed")
+		if outcome == "stopped":
+			c.stop(False)
+		probabilities = {
+			"subtitles_present": 0.9,
+			"region_covers_subtitles": 0.9 if outcome != "rejected" else 0.1,
+			"unrelated_text_in_region": 0.1,
+		}
+		return p.modules.api.DecisionResult(
+			{key: p.modules.api.YesNoAnswer(value, 1 - value) for key, value in probabilities.items()},
+			"gemini-decision-1",
+			p.modules.api.DecisionUsage(100, {}),
+			1.2,
+		)
+
+	p.client.evaluate.side_effect = evaluate
+	with patch.object(m.time, "monotonic", return_value=30) as now:
+		if outcome == "stopped":
+			with pytest.raises(m.CancellationError):
+				c._recognize(p.image, 4)
+		else:
+			assert c._recognize(p.image, 4)
+		p.client.evaluate.assert_called_once()
+		assert c._missingLocationAttempts == 1
+		assert c._subtitleLanguage == "zh"
+		if outcome == "accepted":
+			assert c._box == (95, 445, 405, 495)
+			assert c._regionVersion == 1
+			m.ui.message.assert_not_called()  # 定位使用的旧帧不朗读。
+			# 旧框的延迟检查不能使已接受的新框失效。
+			c._decisionResults.put({"box": p.box, "regionVersion": 0})
+			assert not c._applyDecision(p.image, 5)
+			assert c._regionValid
+			c._request.side_effect = [
+				SimpleNamespace(
+					text="恢复后的字幕",
+					data=[[{"text": "恢复后的字幕", "x": 100, "y": 55, "width": 300, "height": 40}]],
+				)
+			]
+			assert c._recognize(p.image, 5)
+			m.ui.message.assert_called_once_with("恢复后的字幕")
+			assert c._missingLocationAttempts == 0
+		else:
+			assert c._box == p.box and c._regions is oldRegions
+			assert c._languageTops == {"zh": 700} and c._regionVersion == 0
+		if outcome == "failed":
+			# 检查服务停用后再次兜底，不应把它的取消当成整个会话被停止。
+			c._request.side_effect = [empty, candidate, selection]
+			now.return_value = 60
+			assert c._recognize(p.image, 5)
+			assert not c._stopEvent.is_set()
+			assert c._box == p.box
+			p.client.evaluate.assert_called_once()
+		assert not any("新字幕" in call.args[0] for call in m.ui.message.call_args_list)

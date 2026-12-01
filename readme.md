@@ -210,8 +210,13 @@ applications or moving/resizing the captured window stops reading to avoid using
 stale screen coordinates. Capture is clipped to the visible desktop and supports
 negative monitor coordinates. With optional AI checking disabled, four consecutive
 results missing the selected language can trigger a fresh location, at least 30
-seconds after the previous location attempt. Each empty episode allows at most two
-attempts; reading the selected language again resets that allowance. These attempts
+seconds after the previous location attempt. With checking enabled, this fallback
+also runs when Decision is uncertain, after at least 30 seconds without recognized
+subtitles and four empty results. New regions must pass Decision checking before
+they replace the saved regions; failed checks leave the saved regions intact.
+This fallback does not resume a region already rejected by the background checker.
+Each empty episode allows at most two fallback attempts; reading the selected language
+again resets that allowance. These attempts
 send another screenshot and OCR candidates to the selected locator. Partial layout
 changes that still return some text may require a restart or optional AI checking.
 Starting manual recognition or the AI Agent stops Video Access; automatic image
@@ -258,8 +263,9 @@ A confident region failure, or four results missing the selected language while
 AI sees that language in the full frame, pauses subtitle speech and triggers a new location on
 the current frame. The locator must select valid same-frame OCR line IDs,
 and Decision must accept the measured reading regions before they replace
-the saved regions. Only two relocation attempts are allowed until a later check
-confirms a good region. A genuine blank subtitle interval does not trigger relocation.
+the saved regions. This background-check path allows two relocation attempts until
+a later check confirms a good region. A low subtitle-presence score alone does not trigger this correction;
+prolonged empty results can still trigger the bounded fallback described above.
 If recovery fails, restart Video Access on a frame with subtitles. Existing language
 selection is preserved even when that language is temporarily absent. Frames used for startup
 and relocation are not spoken after the potentially slow model request or language dialog.

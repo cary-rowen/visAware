@@ -161,7 +161,7 @@ rejects old sessions and queues metadata; only the recognition worker changes th
 region. It rejects results for replaced regions. Presence >= 0.75 together with
 coverage <= 0.45, unrelated text >= 0.8, or four empty crop OCR results requests
 relocation. The empty-result evidence belongs to the checked frame and region; a
-high subtitle-presence score is still required, so genuine gaps do not relocate. Acceptance requires
+high subtitle-presence score is still required for this background-check trigger. Acceptance requires
 presence >= 0.75, coverage >= 0.65 and unrelated text <= 0.7. The gap deliberately
 leaves ambiguous results without action. These are Video Access thresholds, not
 shared service guarantees.
@@ -176,7 +176,13 @@ in [top, left, bottom, right] order as evidence; internal reading regions use or
 image pixels. No site names, video IDs or fixed pixel offsets are used.
 
 Without Decision, a missing-language episode permits two locator attempts, at least
-30 seconds apart. This bounded fallback does not detect every partial layout change.
+30 seconds apart. With Decision, the same fallback remains available while the region
+has not been rejected, even when subtitle-presence scores stay low. Recognized text
+postpones this fallback for 30 seconds; it also requires four consecutive empty results.
+The candidate must pass Decision validation, and a disabled checker cannot approve it.
+Checker cancellation leaves the old region intact; session cancellation still propagates.
+The fallback budget resets only when the selected language is recognized again.
+This bounded fallback does not detect every partial layout change.
 A confirmed failure pauses speech while checks continue. At most two relocations
 are attempted until a good check resets the allowance; a low subtitle-presence score
 does not spend it. Candidate failure leaves the previous coordinates intact.

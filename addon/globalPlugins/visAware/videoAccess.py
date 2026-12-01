@@ -496,7 +496,9 @@ class VideoAccessController:
 				if not acceptsLocation(fields["probabilities"]):
 					return False
 			except CancellationError:
-				raise
+				# 检查服务停用不等于用户停止；保留旧区域，不采用未经检查的候选。
+				self._checkStopped()
+				return False
 			except Exception as error:
 				self._decisionObserver.stop()
 				log.warning("Video Access candidate check unavailable: %s", type(error).__name__)
@@ -624,16 +626,18 @@ class VideoAccessController:
 			self._missingResults = 0 if lines else self._missingResults + 1
 			if lines:
 				self._missingLocationAttempts = 0
+				if self._decisionObserver:
+					self._nextLocationAt = time.monotonic() + 30
 			elif (
-				self._decisionObserver is None
+				self._regionValid
 				and self._missingResults >= 4
 				and self._missingLocationAttempts < 2
 				and time.monotonic() >= self._nextLocationAt
 			):
-				# 无 Decision 时也可找回移出旧区域的字幕；每次空白期最多尝试两次，避免持续上传。
+				# Decision 低分不能永久阻断空结果兜底；每次空白期仍最多尝试两次。
 				self._missingLocationAttempts += 1
 				self._nextLocationAt = time.monotonic() + 30
-				if self._locate(image):
+				if self._locate(image, validate=True):
 					return True  # 定位使用的旧帧不播报。
 		trace = [] if self._debug is not None else None
 		speechText = self._deduplicator.select(lines, trace) if allowSpeech and self._regionValid else ""
