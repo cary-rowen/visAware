@@ -270,8 +270,8 @@ class _Server:
 			signature = signature[:-1] + bytes([signature[-1] ^ 1])
 		return f"{signingInput}.{_encode(signature)}"
 
-	def signIn(self, clientId: str | None = None):
-		return self.auth.signIn(clientId, openBrowser=self.openBrowser)
+	def signIn(self):
+		return self.auth.signIn(openBrowser=self.openBrowser)
 
 
 @pytest.fixture
@@ -289,7 +289,15 @@ def server(chatgpt, rsaKey, monkeypatch):
 
 def _expireAccessToken(auth) -> None:
 	store = auth._loadStore()
-	store["accounts"][store["activeClientId"]]["expiresAt"] = 0
+	store["account"]["expiresAt"] = 0
+	auth._saveStore(store)
+
+
+def _expireSignIn(auth) -> None:
+	"""Leaves the account as a rejected refresh token does."""
+	store = auth._loadStore()
+	for field in ("accessToken", "refreshToken", "expiresAt"):
+		store["account"].pop(field)
 	auth._saveStore(store)
 
 
@@ -313,7 +321,8 @@ def test_first_sign_in_registers_client_and_saves_verified_account(chatgpt, serv
 	assert _encode(hashlib.sha256(exchange["code_verifier"].encode()).digest()) == request["code_challenge"]
 	assert account.clientId == "oaiapp_first"
 	assert account.email == "user@example.com"
-	assert account.isActive and account.isSignedIn and account.isPlanEnabled
+	assert account.isSignedIn
+	assert chatgpt.auth.getAccount() == account
 	assert chatgpt.auth.getAccessToken() == ("oaiapp_first", "access-1")
 	assert chatgpt.auth.consumeWelcome() is True
 	assert chatgpt.auth.consumeWelcome() is False
@@ -321,11 +330,13 @@ def test_first_sign_in_registers_client_and_saves_verified_account(chatgpt, serv
 	assert not any(secret in logs for secret in ("code-1", "access-1", "refresh-1", "user@example.com"))
 
 
-def test_returning_sign_in_reuses_client_and_host(chatgpt, server):
+def test_signing_in_again_after_expiry_reuses_client_and_host(chatgpt, server):
 	server.signIn()
+	_expireSignIn(chatgpt.auth)
+	assert not chatgpt.auth.getAccount().isSignedIn
 	# A returning callback can omit the client ID.
 	server.callback = {"client_id": None}
-	account = server.signIn("oaiapp_first")
+	account = server.signIn()
 
 	first, returning = server.authorizations
 	assert returning["client_id"] == "oaiapp_first"
@@ -336,7 +347,7 @@ def test_returning_sign_in_reuses_client_and_host(chatgpt, server):
 	assert returning["nonce"] != first["nonce"]
 	assert returning["state"] != first["state"]
 	assert account.clientId == "oaiapp_first"
-	assert len(chatgpt.auth.getAccounts()) == 1
+	assert account.isSignedIn
 
 
 def test_returning_sign_in_rejects_another_registration_or_identity(chatgpt, server):
@@ -344,15 +355,38 @@ def test_returning_sign_in_rejects_another_registration_or_identity(chatgpt, ser
 	saved = chatgpt.storePath.read_bytes()
 
 	server.callback = {"client_id": "oaiapp_other"}
-	with pytest.raises(chatgpt.exceptions.AuthenticationError):
-		server.signIn("oaiapp_first")
+	with pytest.raises(chatgpt.exceptions.AuthenticationError, match="different"):
+		server.signIn()
 	assert len(server.tokenRequests) == 1
 
 	server.callback = {}
 	server.subject = "subject-2"
-	with pytest.raises(chatgpt.exceptions.AuthenticationError):
-		server.signIn("oaiapp_first")
+	with pytest.raises(chatgpt.exceptions.AuthenticationError, match="different"):
+		server.signIn()
+	# The other account's session is not kept anywhere.
+	assert server.revocations[-1]["token"] == "refresh-2"
 	assert chatgpt.storePath.read_bytes() == saved
+
+
+def test_expired_sign_in_can_switch_to_another_account(chatgpt, server):
+	server.signIn()
+	chatgpt.auth.saveModels("oaiapp_first", [("a", "Model A")])
+	_expireSignIn(chatgpt.auth)
+	server.callback = {"client_id": "oaiapp_other"}
+	with pytest.raises(chatgpt.exceptions.AuthenticationError, match="different"):
+		server.signIn()
+	assert chatgpt.auth.getAccount() is None
+
+	server.callback = {}
+	server.clientId, server.subject = "oaiapp_second", "subject-2"
+	account = server.signIn()
+	assert server.authorizations[-1]["client_id"] == "dynamic_agent_client"
+	assert account.clientId == "oaiapp_second"
+	assert chatgpt.auth.getAccessToken()[0] == "oaiapp_second"
+	assert chatgpt.auth.getModels() == []
+	# A model list fetched for the previous account must not be saved for this one.
+	chatgpt.auth.saveModels("oaiapp_first", [("a", "Model A")])
+	assert chatgpt.auth.getModels() == []
 
 
 def test_declined_or_unregistered_sign_in_does_not_exchange_code(chatgpt, server):
@@ -366,7 +400,7 @@ def test_declined_or_unregistered_sign_in_does_not_exchange_code(chatgpt, server
 		with pytest.raises(chatgpt.exceptions.AuthenticationError):
 			server.signIn()
 	assert server.tokenRequests == []
-	assert chatgpt.auth.getAccounts() == []
+	assert chatgpt.auth.getAccount() is None
 
 
 @pytest.mark.parametrize(
@@ -387,26 +421,36 @@ def test_invalid_id_tokens_are_not_saved(claims, chatgpt, server):
 	server.breakSignature = claims is None
 	with pytest.raises(chatgpt.exceptions.AuthenticationError):
 		server.signIn()
-	assert chatgpt.auth.getAccounts() == []
+	assert chatgpt.auth.getAccount() is None
 
 
 def test_invalid_code_is_retried_once_with_issued_client(chatgpt, server):
 	server.tokenErrors = [(400, {"error": "invalid_grant"})]
 	account = server.signIn()
 	assert [item["client_id"] for item in server.authorizations] == ["dynamic_agent_client", "oaiapp_first"]
-	assert account.isPlanEnabled
+	assert account.isSignedIn
 
 
-def test_sign_in_without_plan_permission_cannot_make_requests(chatgpt, server):
+def test_sign_in_without_plan_permission_is_revoked_and_not_saved(chatgpt, server):
 	server.scope = "openid profile email"
-	account = server.signIn()
-	assert account.isSignedIn and not account.isPlanEnabled
-	with pytest.raises(chatgpt.exceptions.AuthenticationError, match="not enabled"):
-		chatgpt.auth.getAccessToken()
+	with pytest.raises(chatgpt.exceptions.AuthenticationError, match="not allowed"):
+		server.signIn()
+	assert server.revocations[-1]["token"] == "refresh-1"
+	assert chatgpt.auth.getAccount() is None
 
 	server.scope = PLAN_SCOPES
-	assert server.signIn(account.clientId).isPlanEnabled
+	server.signIn()
+	_expireSignIn(chatgpt.auth)
+	server.scope = "openid profile email"
+	with pytest.raises(chatgpt.exceptions.AuthenticationError, match="not allowed"):
+		server.signIn()
+	account = chatgpt.auth.getAccount()
+	assert account.clientId == "oaiapp_first" and not account.isSignedIn
+
+	server.scope = PLAN_SCOPES
+	assert server.signIn().isSignedIn
 	assert server.authorizations[-1]["prompt"] == "consent"
+	assert "needsConsent" not in chatgpt.auth._loadStore()["account"]
 
 
 def test_refresh_replaces_rotating_credentials(chatgpt, server):
@@ -419,9 +463,9 @@ def test_refresh_replaces_rotating_credentials(chatgpt, server):
 		"refresh_token": "refresh-1",
 		"resource": "https://api.openai.com/v1",
 	}
-	record = chatgpt.auth._loadStore()["accounts"]["oaiapp_first"]
+	record = chatgpt.auth._loadStore()["account"]
 	assert record["refreshToken"] == "refresh-2"
-	# The ID token is kept for later account selection.
+	# The ID token is kept as a hint for signing in again.
 	assert record["idToken"]
 	assert chatgpt.auth.getAccessToken() == ("oaiapp_first", "access-2")
 	assert len(server.tokenRequests) == 2
@@ -434,13 +478,15 @@ def test_only_terminal_refresh_errors_clear_credentials(chatgpt, server):
 		server.tokenErrors = [error]
 		with pytest.raises(chatgpt.exceptions.ApiError, match="Could not renew"):
 			chatgpt.auth.getAccessToken()
-		assert chatgpt.auth.getActiveAccount() is not None
+		assert chatgpt.auth.getAccount().isSignedIn
 
 	server.tokenErrors = [(400, {"error": {"code": "refresh_token_reused"}})]
-	with pytest.raises(chatgpt.exceptions.AuthenticationError, match="not signed in"):
+	with pytest.raises(chatgpt.exceptions.AuthenticationError, match="expired"):
 		chatgpt.auth.getAccessToken()
-	assert chatgpt.auth.getActiveAccount() is None
-	assert [account.clientId for account in chatgpt.auth.getAccounts()] == ["oaiapp_first"]
+	account = chatgpt.auth.getAccount()
+	assert account.clientId == "oaiapp_first" and not account.isSignedIn
+	with pytest.raises(chatgpt.exceptions.AuthenticationError, match="expired"):
+		chatgpt.auth.getAccessToken()
 
 
 def test_renewed_credentials_stay_available_when_saving_fails(chatgpt, server, monkeypatch):
@@ -454,9 +500,10 @@ def test_renewed_credentials_stay_available_when_saving_fails(chatgpt, server, m
 		context.setattr(chatgpt.auth, "FaultTolerantFile", fail)
 		assert chatgpt.auth.getAccessToken()[1] == "access-2"
 	assert chatgpt.auth.getAccessToken()[1] == "access-2"
-	chatgpt.auth.setActiveAccount("oaiapp_first")
+	# Any later save writes the renewed credentials.
+	chatgpt.auth.consumeWelcome()
 	assert chatgpt.auth._unsavedStore is None
-	assert chatgpt.auth._loadStore()["accounts"]["oaiapp_first"]["refreshToken"] == "refresh-2"
+	assert chatgpt.auth._loadStore()["account"]["refreshToken"] == "refresh-2"
 
 
 def test_unreadable_credentials_are_never_replaced(chatgpt, server, monkeypatch):
@@ -468,18 +515,19 @@ def test_unreadable_credentials_are_never_replaced(chatgpt, server, monkeypatch)
 
 	with monkeypatch.context() as context:
 		context.setattr(chatgpt.auth, "open", fail, raising=False)
-		assert chatgpt.auth.getAccounts() == []
+		assert chatgpt.auth.getAccount() is None
 		with pytest.raises(chatgpt.exceptions.AuthenticationError):
 			server.signIn()
 	assert chatgpt.storePath.read_bytes() == saved
 
 
 @pytest.mark.parametrize("status", [200, 503])
-def test_sign_out_clears_tokens_but_keeps_registration(status, chatgpt, server):
+def test_sign_out_revokes_and_forgets_the_account(status, chatgpt, server):
 	server.signIn()
+	chatgpt.auth.consumeWelcome()
 	hostId = chatgpt.auth._loadStore()["hostId"]
 	server.revocationStatus = status
-	assert chatgpt.auth.signOut("oaiapp_first") is (status == 200)
+	assert chatgpt.auth.signOut() is (status == 200)
 	assert server.revocations[0] == {
 		"token": "refresh-1",
 		"token_type_hint": "refresh_token",
@@ -487,20 +535,16 @@ def test_sign_out_clears_tokens_but_keeps_registration(status, chatgpt, server):
 	}
 	store = chatgpt.auth._loadStore()
 	assert store["hostId"] == hostId
-	assert store["accounts"]["oaiapp_first"] == {"subject": "subject-1", "email": "user@example.com"}
+	assert store["welcomeShown"] is True
+	assert store["account"] == {}
+	assert chatgpt.auth.getAccount() is None
 	with pytest.raises(chatgpt.exceptions.AuthenticationError, match="not signed in"):
 		chatgpt.auth.getAccessToken()
 
-
-def test_accounts_keep_separate_credentials(chatgpt, server):
-	server.signIn()
+	# Any account can sign in next, with a new registration.
 	server.clientId, server.subject = "oaiapp_second", "subject-2"
-	server.signIn()
-	assert chatgpt.auth.getAccessToken() == ("oaiapp_second", "access-2")
-	chatgpt.auth.saveModels("oaiapp_second", [("model-b", "Model B")])
-	chatgpt.auth.setActiveAccount("oaiapp_first")
-	assert chatgpt.auth.getAccessToken() == ("oaiapp_first", "access-1")
-	assert chatgpt.auth.getModels() == []
+	assert server.signIn().clientId == "oaiapp_second"
+	assert server.authorizations[-1]["client_id"] == "dynamic_agent_client"
 
 
 def test_sign_in_can_be_cancelled(chatgpt, server):
@@ -508,8 +552,8 @@ def test_sign_in_can_be_cancelled(chatgpt, server):
 		raise chatgpt.exceptions.CancellationError("Cancelled")
 
 	with pytest.raises(chatgpt.exceptions.CancellationError):
-		chatgpt.auth.signIn(None, cancel, lambda url: None)
-	assert chatgpt.auth.getAccounts() == []
+		chatgpt.auth.signIn(cancel, lambda url: None)
+	assert chatgpt.auth.getAccount() is None
 
 
 def _event(eventType: str, **values) -> bytes:
@@ -802,3 +846,29 @@ def test_engine_models_follow_the_signed_in_account(engines, server):
 	engine.model = "custom"
 	assert engine.model == "custom"
 	assert engine.availableModels["custom"] == "custom"
+
+
+def test_account_button_follows_the_sign_in_state(engines, server):
+	module = importlib.import_module(f"{PACKAGE}._chatgptEngine")
+
+	class Base:
+		def isSupported(self, name):
+			return True
+
+	class Engine(module.ChatGPTEngineMixin, Base):
+		pass
+
+	engine = Engine()
+
+	def state():
+		return engine._accountActionLabel, [
+			name for name in ("manageUsage", "fetchModels", "model") if engine.isSupported(name)
+		]
+
+	assert state() == ("Sign in to ChatGPT...", ["model"])
+	server.signIn()
+	assert state() == ("Sign out of ChatGPT (user@example.com)", ["manageUsage", "fetchModels", "model"])
+	_expireSignIn(engines.auth)
+	assert state() == ("Sign in to ChatGPT again (user@example.com)...", ["model"])
+	engines.auth.signOut()
+	assert state() == ("Sign in to ChatGPT...", ["model"])

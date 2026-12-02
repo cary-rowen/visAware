@@ -3198,7 +3198,7 @@ msgstr ""
 "“已处于内容识别结果区域”，不再打开新的结果文档。"
 
 #. Translators: An error when ChatGPT sign-in details cannot be stored securely.
-#: addon\globalPlugins\visAware\_chatgptAuth.py:184
+#: addon\globalPlugins\visAware\_chatgptAuth.py:190
 msgid "Could not save the ChatGPT sign-in securely."
 msgstr "无法安全保存 ChatGPT 登录信息。"
 
@@ -3208,14 +3208,82 @@ msgid "ChatGPT sign-in timed out. Please try again."
 msgstr "ChatGPT 登录超时，请重试。"
 
 #. Translators: An error when the ChatGPT account identity cannot be verified.
-#: addon\globalPlugins\visAware\_chatgptAuth.py:592
+#: addon\globalPlugins\visAware\_chatgptAuth.py:633
 msgid "The ChatGPT account could not be verified."
 msgstr "无法验证 ChatGPT 账号。"
 
 #. Translators: An error when a ChatGPT engine is used without signing in.
-#: addon\globalPlugins\visAware\_chatgptAuth.py:733
+#: addon\globalPlugins\visAware\_chatgptAuth.py:778
 msgid "You are not signed in to ChatGPT. Please sign in from the ChatGPT engine settings."
 msgstr "您尚未登录 ChatGPT，请在 ChatGPT 订阅引擎的设置中登录。"
+
+#. Translators: An error when the saved ChatGPT sign-in can no longer be renewed.
+#: addon\globalPlugins\visAware\_chatgptAuth.py:774
+msgid "Your ChatGPT sign-in has expired. Please sign in again from the ChatGPT engine settings."
+msgstr "ChatGPT 登录已过期，请在 ChatGPT 订阅引擎的设置中重新登录。"
+
+#. Translators: An error when the saved ChatGPT sign-in does not allow plan usage.
+#: addon\globalPlugins\visAware\_chatgptAuth.py:801
+msgid "ChatGPT plan usage is not enabled for this account. Please sign in again from the ChatGPT engine settings and allow plan usage."
+msgstr "此账号未启用 ChatGPT 订阅额度。请在 ChatGPT 订阅引擎的设置中重新登录，并允许使用订阅额度。"
+
+#. Translators: An error when the user signed in without allowing ChatGPT plan usage.
+#: addon\globalPlugins\visAware\_chatgptAuth.py:457
+msgid "ChatGPT plan usage was not allowed. To use ChatGPT engines, sign in again and allow plan usage."
+msgstr "未允许使用 ChatGPT 订阅额度。要使用 ChatGPT 订阅引擎，请重新登录并允许使用订阅额度。"
+
+#. Translators: The button that opens the ChatGPT sign-in dialog.
+#: addon\globalPlugins\visAware\_chatgptEngine.py:81
+msgid "Sign in to ChatGPT..."
+msgstr "登录 ChatGPT..."
+
+#. Translators: The button that signs out of ChatGPT. {account} is the account's email address.
+#: addon\globalPlugins\visAware\_chatgptEngine.py:86
+#, python-brace-format
+msgid "Sign out of ChatGPT ({account})"
+msgstr "退出 ChatGPT（{account}）"
+
+#. Translators: The button for signing in again after the ChatGPT sign-in expired.
+#. {account} is the account's email address.
+#: addon\globalPlugins\visAware\_chatgptEngine.py:92
+#, python-brace-format
+msgid "Sign in to ChatGPT again ({account})..."
+msgstr "重新登录 ChatGPT（{account}）..."
+
+#. Translators: The button for signing in again after the ChatGPT sign-in expired.
+#: addon\globalPlugins\visAware\_chatgptEngine.py:94
+msgid "Sign in to ChatGPT again..."
+msgstr "重新登录 ChatGPT..."
+
+#. Translators: The button that opens ChatGPT usage settings in the web browser.
+#: addon\globalPlugins\visAware\_chatgptEngine.py:61
+msgid "Manage &usage"
+msgstr "管理用量(&U)"
+
+#. Translators: Title of the ChatGPT sign-in dialog.
+#: addon\globalPlugins\visAware\_chatgptGui.py:31
+msgid "Sign in to ChatGPT"
+msgstr "登录 ChatGPT"
+
+#. Translators: Explains how to finish signing in to ChatGPT.
+#: addon\globalPlugins\visAware\_chatgptGui.py:54
+msgid "Sign in and allow plan usage in your web browser, then return to Vis Aware."
+msgstr "请在浏览器中登录并允许使用订阅额度，然后返回 Vis Aware。"
+
+#. Translators: The button that opens the web browser to sign in to ChatGPT.
+#: addon\globalPlugins\visAware\_chatgptGui.py:60
+msgid "&Continue in browser"
+msgstr "在浏览器中继续(&C)"
+
+#. Translators: An unexpected error while signing in to ChatGPT.
+#: addon\globalPlugins\visAware\_chatgptGui.py:96
+msgid "ChatGPT sign-in failed unexpectedly."
+msgstr "ChatGPT 登录意外失败。"
+
+#. Translators: Title of the ChatGPT sign-in error dialog.
+#: addon\globalPlugins\visAware\_chatgptGui.py:167
+msgid "ChatGPT Sign-in Failed"
+msgstr "ChatGPT 登录失败"
 
 #. Translators: Shown in the browser after ChatGPT returns to Vis Aware.
 #: addon\globalPlugins\visAware\_chatgptAuth.py:324
@@ -3227,32 +3295,25 @@ msgstr "您可以关闭此页面，返回 NVDA 完成登录。"
 msgid "Sign-in was not completed. You can close this page and return to NVDA."
 msgstr "登录未完成。您可以关闭此页面并返回 NVDA。"
 
-#. Translators: An error when the browser signed in to a different ChatGPT account than selected.
-#: addon\globalPlugins\visAware\_chatgptAuth.py:484
-#: addon\globalPlugins\visAware\_chatgptAuth.py:511
+#. Translators: An error when the browser signed in to a different ChatGPT account than before.
+#: addon\globalPlugins\visAware\_chatgptAuth.py:112
 msgid "The browser signed in to a different ChatGPT account. Please try again."
 msgstr "浏览器中登录的是另一个 ChatGPT 账号，请重试。"
 
 #. Translators: Reported when the user declines access while signing in to ChatGPT.
-#: addon\globalPlugins\visAware\_chatgptAuth.py:495
+#: addon\globalPlugins\visAware\_chatgptAuth.py:539
 msgid "ChatGPT access was not approved."
 msgstr "未批准 ChatGPT 访问权限。"
 
 #. Translators: An error when ChatGPT returns an invalid sign-in response.
-#: addon\globalPlugins\visAware\_chatgptAuth.py:567
+#: addon\globalPlugins\visAware\_chatgptAuth.py:608
 msgid "ChatGPT returned an invalid sign-in response."
 msgstr "ChatGPT 返回的登录响应无效。"
 
 #. Translators: An error when saved ChatGPT sign-in details cannot be read.
-#: addon\globalPlugins\visAware\_chatgptAuth.py:159
+#: addon\globalPlugins\visAware\_chatgptAuth.py:165
 msgid "Could not read the saved ChatGPT sign-in."
 msgstr "无法读取已保存的 ChatGPT 登录信息。"
-
-#. Translators: An error when the selected ChatGPT account is no longer saved.
-#: addon\globalPlugins\visAware\_chatgptAuth.py:229
-#: addon\globalPlugins\visAware\_chatgptAuth.py:433
-msgid "The selected ChatGPT account was not found."
-msgstr "找不到所选的 ChatGPT 账号。"
 
 #. Translators: An error when the local ChatGPT sign-in listener cannot start.
 #: addon\globalPlugins\visAware\_chatgptAuth.py:360
@@ -3260,29 +3321,24 @@ msgid "Could not start the local ChatGPT sign-in listener."
 msgstr "无法启动用于 ChatGPT 登录的本地监听。"
 
 #. Translators: An error when ChatGPT does not finish registering Vis Aware.
-#: addon\globalPlugins\visAware\_chatgptAuth.py:505
+#: addon\globalPlugins\visAware\_chatgptAuth.py:549
 msgid "ChatGPT did not complete the app registration. Please try again."
 msgstr "ChatGPT 未完成应用注册，请重试。"
 
-#. Translators: An error when the user signed in without allowing ChatGPT plan usage.
-#: addon\globalPlugins\visAware\_chatgptAuth.py:755
-msgid "ChatGPT plan usage is not enabled for this account. Please continue with ChatGPT again from the engine settings and allow plan usage."
-msgstr "此账号未启用 ChatGPT 订阅额度。请在引擎设置中重新选择“使用 ChatGPT 继续”，并允许使用订阅额度。"
-
 #. Translators: An error when the browser cannot be opened for ChatGPT sign-in.
-#: addon\globalPlugins\visAware\_chatgptAuth.py:474
+#: addon\globalPlugins\visAware\_chatgptAuth.py:522
 msgid "Could not open the web browser."
 msgstr "无法打开浏览器。"
 
 #. Translators: A ChatGPT sign-in error. {error} is an error code.
-#: addon\globalPlugins\visAware\_chatgptAuth.py:499
-#: addon\globalPlugins\visAware\_chatgptAuth.py:539
+#: addon\globalPlugins\visAware\_chatgptAuth.py:543
+#: addon\globalPlugins\visAware\_chatgptAuth.py:580
 #, python-brace-format
 msgid "ChatGPT sign-in failed: {error}"
 msgstr "ChatGPT 登录失败：{error}"
 
 #. Translators: An error when the ChatGPT sign-in cannot be renewed. {error} is an error code.
-#: addon\globalPlugins\visAware\_chatgptAuth.py:789
+#: addon\globalPlugins\visAware\_chatgptAuth.py:833
 #, python-brace-format
 msgid "Could not renew the ChatGPT sign-in: {error}"
 msgstr "无法续期 ChatGPT 登录：{error}"
@@ -3349,152 +3405,74 @@ msgid "The ChatGPT response is incomplete: {reason}"
 msgstr "ChatGPT 的响应不完整：{reason}"
 
 #. Translators: An error when no model is available to the ChatGPT account.
-#: addon\globalPlugins\visAware\_chatgptEngine.py:73
+#: addon\globalPlugins\visAware\_chatgptEngine.py:109
 msgid "No models are available for this ChatGPT account."
 msgstr "此 ChatGPT 账号没有可用的模型。"
 
-#. Translators: The button that opens ChatGPT sign-in and account management.
-#: addon\globalPlugins\visAware\_chatgptEngine.py:50
-msgid "ChatGPT &account..."
-msgstr "ChatGPT 账号(&A)..."
-
 #. Translators: The model list for an engine that uses the user's ChatGPT plan.
-#: addon\globalPlugins\visAware\_chatgptEngine.py:60
+#: addon\globalPlugins\visAware\_chatgptEngine.py:71
 msgid "&Model (using ChatGPT plan)"
 msgstr "模型（使用 ChatGPT 订阅）(&M)"
 
-#. Translators: The list of saved ChatGPT accounts.
-#: addon\globalPlugins\visAware\_chatgptGui.py:64
-msgid "&Account:"
-msgstr "账号(&A)："
-
-#. Translators: A saved ChatGPT account that has no email address.
-#: addon\globalPlugins\visAware\_chatgptGui.py:94
-#: addon\globalPlugins\visAware\_chatgptGui.py:40
-msgid "ChatGPT account"
-msgstr "ChatGPT 账号"
-
-#. Translators: The choice for signing in to another ChatGPT account.
-#: addon\globalPlugins\visAware\_chatgptGui.py:114
-msgid "Add an account"
-msgstr "添加账号"
-
 #. Translators: Reported when the web browser opens for ChatGPT sign-in.
-#: addon\globalPlugins\visAware\_chatgptGui.py:183
+#: addon\globalPlugins\visAware\_chatgptGui.py:80
 msgid "Continue signing in to ChatGPT in your web browser"
 msgstr "请在浏览器中继续登录 ChatGPT"
 
 #. Translators: Reported after signing in to ChatGPT.
-#: addon\globalPlugins\visAware\_chatgptGui.py:225
+#: addon\globalPlugins\visAware\_chatgptGui.py:132
 msgid "Signed in to ChatGPT"
 msgstr "已登录 ChatGPT"
 
 #. Translators: Shown when local sign-out succeeded but OpenAI did not confirm it.
-#: addon\globalPlugins\visAware\_chatgptGui.py:286
+#: addon\globalPlugins\visAware\_chatgptEngine.py:156
 msgid "You are signed out on this computer, but OpenAI did not confirm it. You can disconnect Vis Aware in ChatGPT settings."
 msgstr "您已在此电脑上退出登录，但 OpenAI 未确认。您可以在 ChatGPT 设置中断开 Vis Aware 的连接。"
 
-#. Translators: Explains ChatGPT plan usage in the account dialog.
-#: addon\globalPlugins\visAware\_chatgptGui.py:55
+#. Translators: Explains ChatGPT plan usage in the ChatGPT sign-in dialog.
+#: addon\globalPlugins\visAware\_chatgptGui.py:45
 msgid "Complete eligible AI requests in Vis Aware with usage included in your ChatGPT plan or credits balance. This is separate from OpenAI API billing."
 msgstr "使用 ChatGPT 订阅包含的额度或点数余额，在 Vis Aware 中完成符合条件的 AI 请求。此用量与 OpenAI API 分开计费。"
 
-#. Translators: The button that starts ChatGPT sign-in in the web browser.
-#: addon\globalPlugins\visAware\_chatgptGui.py:68
-msgid "&Continue with ChatGPT"
-msgstr "使用 ChatGPT 继续(&C)"
-
-#. Translators: The button that uses the selected ChatGPT account for requests.
-#: addon\globalPlugins\visAware\_chatgptGui.py:71
-msgid "&Use this account"
-msgstr "使用此账号(&U)"
-
-#. Translators: The button that signs out of the selected ChatGPT account.
-#: addon\globalPlugins\visAware\_chatgptGui.py:74
-msgid "Sign &out"
-msgstr "退出登录(&O)"
-
-#. Translators: The button that opens ChatGPT usage settings in the web browser.
-#: addon\globalPlugins\visAware\_chatgptGui.py:77
-msgid "&Manage usage"
-msgstr "管理用量(&M)"
-
-#. Translators: The button that closes the ChatGPT account dialog and cancels a pending sign-in.
-#: addon\globalPlugins\visAware\_chatgptGui.py:82
-msgid "Close"
-msgstr "关闭"
-
-#. Translators: Shown when the user signed in without allowing ChatGPT plan usage.
-#: addon\globalPlugins\visAware\_chatgptGui.py:205
-msgid "You are signed in, but ChatGPT plan usage is not enabled. To use this engine, choose Continue with ChatGPT again and allow plan usage, or use another engine with your own API key."
-msgstr "您已登录，但未启用 ChatGPT 订阅额度。要使用此引擎，请重新选择“使用 ChatGPT 继续”并允许使用订阅额度，或改用其他引擎并填写自己的 API 密钥。"
-
 #. Translators: Shown once after the first ChatGPT sign-in.
-#: addon\globalPlugins\visAware\_chatgptGui.py:235
+#: addon\globalPlugins\visAware\_chatgptGui.py:148
 msgid "Eligible AI requests in Vis Aware will use your ChatGPT plan. You can manage usage in ChatGPT settings."
 msgstr "Vis Aware 中符合条件的 AI 请求将使用您的 ChatGPT 订阅。您可以在 ChatGPT 设置中管理用量。"
 
 #. Translators: Title of the message shown after the first ChatGPT sign-in.
-#: addon\globalPlugins\visAware\_chatgptGui.py:241
+#: addon\globalPlugins\visAware\_chatgptGui.py:152
 msgid "You're using your ChatGPT plan"
 msgstr "您正在使用 ChatGPT 订阅"
 
 #. Translators: The button that dismisses the first ChatGPT sign-in message.
-#: addon\globalPlugins\visAware\_chatgptGui.py:245
+#: addon\globalPlugins\visAware\_chatgptGui.py:156
 msgid "Got it"
 msgstr "知道了"
 
 #. Translators: Confirmation before signing out of a ChatGPT account.
-#: addon\globalPlugins\visAware\_chatgptGui.py:268
+#: addon\globalPlugins\visAware\_chatgptEngine.py:138
 msgid "Are you sure you want to sign out of this ChatGPT account?"
 msgstr "确定要退出此 ChatGPT 账号吗？"
 
 #. Translators: Title of the ChatGPT sign-out confirmation.
-#: addon\globalPlugins\visAware\_chatgptGui.py:270
+#: addon\globalPlugins\visAware\_chatgptEngine.py:88
+#: addon\globalPlugins\visAware\_chatgptEngine.py:140
 msgid "Sign out of ChatGPT"
 msgstr "退出 ChatGPT"
 
 #. Translators: Reported after signing out of ChatGPT.
-#: addon\globalPlugins\visAware\_chatgptGui.py:283
+#: addon\globalPlugins\visAware\_chatgptEngine.py:151
 msgid "Signed out of ChatGPT"
 msgstr "已退出 ChatGPT"
 
-#. Translators: A saved ChatGPT account that is signed out. {account} is its label.
-#: addon\globalPlugins\visAware\_chatgptGui.py:100
-#, python-brace-format
-msgid "{account}, signed out"
-msgstr "{account}，已退出登录"
-
-#. Translators: A ChatGPT account without permission to use its plan. {account} is its label.
-#: addon\globalPlugins\visAware\_chatgptGui.py:103
-#, python-brace-format
-msgid "{account}, plan usage not enabled"
-msgstr "{account}，未启用订阅额度"
-
-#. Translators: The ChatGPT account used for requests. {account} is its label.
-#: addon\globalPlugins\visAware\_chatgptGui.py:106
-#, python-brace-format
-msgid "{account}, using ChatGPT plan"
-msgstr "{account}，正在使用 ChatGPT 订阅"
-
-#. Translators: Reported after switching to another ChatGPT account.
-#: addon\globalPlugins\visAware\_chatgptGui.py:259
-msgid "ChatGPT account switched"
-msgstr "已切换 ChatGPT 账号"
-
-#. Translators: An unexpected error while managing a ChatGPT account.
-#: addon\globalPlugins\visAware\_chatgptGui.py:159
-msgid "The ChatGPT account action failed unexpectedly."
-msgstr "ChatGPT 账号操作意外失败。"
-
 #. Translators: Shown when sign-in succeeded but models could not be loaded.
-#: addon\globalPlugins\visAware\_chatgptGui.py:217
+#: addon\globalPlugins\visAware\_chatgptGui.py:122
 #, python-brace-format
 msgid "You are signed in, but the models could not be loaded: {message}"
 msgstr "您已登录，但无法加载模型：{message}"
 
 #. Translators: An error when the browser cannot be opened. {url} is a web address.
-#: addon\globalPlugins\visAware\_chatgptGui.py:300
+#: addon\globalPlugins\visAware\_chatgptEngine.py:186
 #, python-brace-format
 msgid "Could not open {url}"
 msgstr "无法打开 {url}"

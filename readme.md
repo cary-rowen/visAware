@@ -241,19 +241,20 @@ Choose the **ChatGPT plan** engine in the **OCR**, **Image Description**, or
 **AI Agent** panel to use your ChatGPT plan without an API key. Automatic
 recognition can also use the OCR and image description engines.
 
-1. Choose **ChatGPT account...** in the engine settings, and then choose
-   **Continue with ChatGPT**.
+1. Choose **Sign in to ChatGPT...** in the engine settings, and then choose
+   **Continue in browser**.
 2. Sign in and allow ChatGPT plan usage in your web browser, and then return to
    NVDA. Vis Aware loads the models available to your account.
 
-You only need to sign in once for all three panels. You can save several
-accounts and switch between them.
+You only need to sign in once for all three panels. While you are signed in,
+the same button shows your email address and signs you out. If your sign-in
+expires, it changes to **Sign in to ChatGPT again**.
 
 OpenAI's developer documentation lists this preview feature for eligible Plus
 and Pro plans. Availability can depend on your account, workspace, and region.
 Requests count toward your ChatGPT plan limits, and automatic recognition can
-use your allowance quickly. In the ChatGPT account dialog, choose **Manage
-usage** to review usage or set a limit for Vis Aware. A ChatGPT plan is separate
+use your allowance quickly. While you are signed in, choose **Manage usage** in
+the engine settings to review usage or set a limit for Vis Aware. A ChatGPT plan is separate
 from OpenAI API billing.
 
 ### Recommended offline setup: local models with Ollama
