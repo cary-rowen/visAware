@@ -75,7 +75,7 @@ GENERAL_CONFIG_SPEC = {
 	"preferScreenshotForWebImages": "boolean(default=False)",
 	"verboseDebugLogging": "boolean(default=False)",
 	"engineType": 'option("OCR", "ImageDescriber", "Agent", default="OCR")',
-	"sourceType": 'option("navigatorObject", "clipboardImage", "wholeDesktop", "foreGroundWindow", default="navigatorObject")',
+	"sourceType": 'option("navigatorObject", "clipboardImage", "wholeDesktop", "foreGroundWindow", "mouseCaptureArea", default="navigatorObject")',
 	"excludedSourceTypes": "list(default=list())",
 	"nvdacnUser": "string(default='')",
 	"nvdacnPass": "string(default='')",
@@ -435,6 +435,38 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			simpleText=False,
 		)
 
+	@script(
+		# Translators: Describes a command in the Input Gestures dialog for the Vis Aware add-on.
+		description=_("Recognizes the text in a mouse-selected screen area using OCR"),
+		category=CATEGORY_NAME,
+		gestures=[],
+	)
+	def script_recognizeMouseCaptureAreaWithOCREngine(self, gesture: inputCore.InputGesture) -> None:
+		"""Recognize the text in a screen region selected by dragging the mouse.
+
+		Pressing the gesture again while the capture dialog is open switches the
+		result type.
+
+		:param gesture: The input gesture that triggered the command.
+		"""
+		self._recognitionRuntime.handleMouseCaptureGesture(gesture, "OCR")
+
+	@script(
+		# Translators: Describes a command in the Input Gestures dialog for the Vis Aware add-on.
+		description=_("Describes the content of a mouse-selected screen area"),
+		category=CATEGORY_NAME,
+		gestures=[],
+	)
+	def script_describeMouseCaptureArea(self, gesture: inputCore.InputGesture) -> None:
+		"""Describe the content of a screen region selected by dragging the mouse.
+
+		Pressing the gesture again while the capture dialog is open switches the
+		result type.
+
+		:param gesture: The input gesture that triggered the command.
+		"""
+		self._recognitionRuntime.handleMouseCaptureGesture(gesture, "ImageDescriber")
+
 	def _makePreviousResultObject(self, historyEntry: dict[str, Any]) -> RecognitionResult | None:
 		"""Creates a display result from cached history data."""
 		resultObject = historyEntry.get("result")
@@ -706,6 +738,10 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		currentEngineType = getConfigChoiceValue(conf, "engineType", ENGINE_TYPES)
 		if currentEngineType == "Agent":
 			self._promptAndStartAgent()
+			return
+		if currentSource == "mouseCaptureArea":
+			# This source needs the capture dialog before recognition can start.
+			self._recognitionRuntime.handleMouseCaptureGesture(gesture, currentEngineType, simpleText=simpleText)
 			return
 		self.executeRecognition(
 			gesture=gesture,
