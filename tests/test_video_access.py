@@ -8,9 +8,146 @@ import sys
 from threading import Event, Thread
 from types import ModuleType, SimpleNamespace
 import unittest
-from unittest.mock import Mock, patch
+from unittest.mock import Mock, call, patch
 
 import pytest
+
+from tests.test_agent_controller import loadMultiPressAction
+from tests.test_request_log_redaction import load_recog_handler_module
+from tests.test_task_cues import loadMethods
+
+
+@pytest.fixture
+def recognitionPlugin():
+	with patch.dict(sys.modules), patch("builtins._", lambda text: text, create=True):
+		# 隔离旧加载器，避免它就地修改其他测试已导入的模块。
+		stubRoots = {
+			"addon",
+			"addonHandler",
+			"api",
+			"config",
+			"contentRecog",
+			"gui",
+			"logHandler",
+			"PIL",
+			"wx",
+		}
+		for name in tuple(sys.modules):
+			if name.split(".", 1)[0] in stubRoots:
+				del sys.modules[name]
+		handler = load_recog_handler_module()
+
+	class ConfigSection(dict):
+		def __getitem__(self, key, checkValidity=True):
+			return super().__getitem__(key)
+
+	conf = ConfigSection(engineType="Agent", sourceType="clipboardImage", videoAccessLocatorEngine="current")
+	ui = SimpleNamespace(message=Mock())
+	cls = loadMethods(
+		"__init__.py",
+		"GlobalPlugin",
+		{
+			"startRecognition",
+			"script_recognizeAccordingToSettings",
+			"script_toggleVideoAccess",
+			"script_cycleRecognitionEngineType",
+			"script_cycleRecognitionTarget",
+			"script_cycleActiveEngine",
+			"_cycleThroughSettings",
+		},
+		{
+			"config": SimpleNamespace(conf={"visAwareGeneral": conf}),
+			"ENGINE_TYPES": handler.ENGINE_TYPES,
+			"getConfigChoiceValue": handler.getConfigChoiceValue,
+			"getValidSourceType": handler.getValidSourceType,
+			"getCycleSourceTypes": handler.getCycleSourceTypes,
+			"getLocatorEngineChoices": lambda: [("current", "Current engine"), ("gemini", "Gemini")],
+			"ui": ui,
+			"_": lambda text: text,
+		},
+	)
+	# The shared test loader strips decorators, including staticmethod.
+	cls._cycleThroughSettings = staticmethod(cls._cycleThroughSettings)
+	multiPressAction, timers = loadMultiPressAction()
+	cls.script_recognizeAccordingToSettings = multiPressAction()(cls.script_recognizeAccordingToSettings)
+	plugin = cls()
+	plugin._cancelCurrentRecognition = Mock()
+	plugin._videoAccessController = Mock(isRunning=False)
+	plugin.executeRecognition = Mock()
+	plugin._promptAndStartAgent = Mock()
+	return SimpleNamespace(plugin=plugin, conf=conf, ui=ui, timers=timers)
+
+
+@pytest.mark.parametrize("presses", [1, 2])
+def test_shared_shortcut_selects_starts_and_stops_video_access_once(recognitionPlugin, presses):
+	f = recognitionPlugin
+	p = f.plugin
+	p.script_cycleRecognitionEngineType(None)
+	assert f.conf["engineType"] == "VideoAccess"
+	f.ui.message.assert_called_once_with("VideoAccess")
+	calls = Mock()
+	calls.attach_mock(p._cancelCurrentRecognition, "cancel")
+	calls.attach_mock(p._videoAccessController, "video")
+
+	for running in (False, True):
+		p._videoAccessController.isRunning = running
+		for _ in range(presses):
+			p.script_recognizeAccordingToSettings(None)
+		pending = [timer for timer in f.timers if timer.IsRunning()]
+		assert len(pending) == 1
+		pending[0].Stop()
+		pending[0].callback()
+
+	assert calls.mock_calls == [call.cancel(isUserInitiated=False), call.video.start(), call.video.stop()]
+	p.executeRecognition.assert_not_called()
+	p._promptAndStartAgent.assert_not_called()
+	assert f.conf["sourceType"] == "clipboardImage"
+	p.script_cycleRecognitionEngineType(None)
+	assert f.conf["engineType"] == "OCR"
+	p.script_toggleVideoAccess(None)
+	assert p._videoAccessController.stop.call_count == 2
+	assert f.conf["engineType"] == "OCR"
+
+
+@pytest.mark.parametrize("mode", ["OCR", "ImageDescriber", "Agent"])
+def test_shared_shortcut_preserves_existing_mode_dispatch(recognitionPlugin, mode):
+	f = recognitionPlugin
+	f.conf["engineType"] = mode
+	for simpleText in (False, True):
+		f.plugin.startRecognition(None, simpleText)
+		if mode == "Agent":
+			f.plugin._promptAndStartAgent.assert_called()
+			f.plugin.executeRecognition.assert_not_called()
+		else:
+			f.plugin.executeRecognition.assert_called_with(
+				gesture=None,
+				currentSource="clipboardImage",
+				currentEngineType=mode,
+				simpleText=simpleText,
+			)
+			f.plugin._promptAndStartAgent.assert_not_called()
+	f.plugin._videoAccessController.start.assert_not_called()
+	f.plugin._videoAccessController.stop.assert_not_called()
+
+
+def test_video_access_engine_and_source_shortcuts_preserve_other_modes(recognitionPlugin):
+	f = recognitionPlugin
+	f.conf["engineType"] = "VideoAccess"
+	f.plugin._cycleEngine = Mock()
+	f.plugin.script_cycleActiveEngine(None)
+	assert f.conf["videoAccessLocatorEngine"] == "gemini"
+	f.ui.message.assert_called_with("Gemini")
+	f.plugin._cycleEngine.assert_not_called()
+	f.plugin.script_cycleRecognitionTarget(None)
+	assert f.conf["sourceType"] == "clipboardImage"
+	f.ui.message.assert_called_with("VideoAccess uses the foreground window.")
+	f.plugin.script_cycleActiveEngine(None)
+	assert f.conf["videoAccessLocatorEngine"] == "current"
+	f.conf["engineType"] = "OCR"
+	f.plugin.script_cycleRecognitionTarget(None)
+	assert f.conf["sourceType"] == "navigatorObject"
+	f.plugin._videoAccessController.start.assert_not_called()
+	f.plugin._videoAccessController.stop.assert_not_called()
 
 
 def loadVideoAccessModules():

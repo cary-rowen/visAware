@@ -17,19 +17,19 @@ local models such as Google's open-source Gemma models.
       DeepSeek, or Gemini, configure it in the corresponding **OCR**, **Image
       description**, or **AI Agent** panel.
     - Click **OK** to save the settings.
-2. Press `NVDA+alt+1` to select a mode: **OCR**, **Image description**, or
-   **AI Agent**.
+2. Press `NVDA+alt+1` to select a mode: **OCR**, **Image description**,
+   **AI Agent**, or **VideoAccess**.
 3. Press `NVDA+alt+2` to select an engine for the current mode. Choose an
    engine configured in step 1. If you signed in to NVDACN, you can choose a
    Vivo engine.
-4. Press `NVDA+alt+3` to select a recognition source: **Navigator object** or
-   **Image or image file on the clipboard**.
+4. In OCR or image description mode, press `NVDA+alt+3` to select a recognition
+   source: **Navigator object** or **Image or image file on the clipboard**.
 5. Press `NVDA+alt+space` to start recognition using the selected mode:
-    - A single press presents the result in an NVDA recognition result
-      document. For OCR results, press `Enter` or `Space` on text to click its
+    - In OCR and image description modes, a single press presents the result in
+      an NVDA recognition result document. For OCR results, press `Enter` or `Space` on text to click its
       corresponding location. This is useful for custom-drawn windows that are
       not accessible to screen readers.
-    - The behavior of pressing twice depends on whether **Show text results in
+    - In these two modes, the behavior of pressing twice depends on whether **Show text results in
       a browsable message** is selected in **General**. When selected, the
       result is shown in an NVDA browse mode dialog, which is useful for
       mathematical formulas, tables, and other content that requires Markdown
@@ -37,17 +37,20 @@ local models such as Google's open-source Gemma models.
     - In **AI Agent** mode, enter a task for the AI to perform. This is useful
       for custom-drawn windows that are not accessible to screen readers and
       for complex, multi-step tasks.
+    - In **VideoAccess** mode, press once to start reading subtitles in the
+      foreground video window. Press again to stop.
 6. While a task is running, press `NVDA+alt+space` at any time to stop it or
    start a new recognition task.
 
 ## Modes and recognition sources
 
-Vis Aware provides three modes:
+Vis Aware provides four modes:
 
 * **OCR** extracts text from an image.
 * **Image description** describes visual content. Engines that support
   follow-up questions can answer questions about the previous description.
 * **AI Agent** analyzes the screen and performs computer actions for a task.
+* **VideoAccess** uses AI to locate subtitles and local OCR to read them continuously.
 
 OCR and image description support the following recognition sources:
 
@@ -58,6 +61,7 @@ OCR and image description support the following recognition sources:
 
 AI Agent captures the full screen directly and does not use the selected
 recognition source.
+VideoAccess always captures the foreground window.
 
 ## Settings
 
@@ -73,6 +77,7 @@ The settings dialog contains these panels:
   fetching, and the web-image screenshot preference.
 * **OCR**, **Image description**, and **AI Agent**: the current engine, engine
   enablement, and settings provided by each engine.
+* **VideoAccess**: subtitle locator, subtitle language, and optional AI area checking.
 * **AI decisions**: credentials and a connection test for the shared Gemini
   Decision service. This is an internal capability for recognition features,
   not an additional recognition mode.
@@ -177,14 +182,20 @@ falls back to the URL if a screenshot cannot be captured.
 
 ---
 
-## Video Access
+## VideoAccess
 
-Assign a gesture to **Starts or stops Video Access subtitle recognition** in
-NVDA's Input Gestures dialog; no gesture is assigned by default. Focus the video
-window and start on a frame with visible subtitles. Both windowed and fullscreen
-players are supported. In Video Access settings, choose an enabled image description
+Press `NVDA+alt+1` to select **VideoAccess**, then `NVDA+alt+space` to start or
+stop subtitle recognition. You can also assign a separate gesture to **Starts or
+stops Video Access subtitle recognition** in NVDA's Input Gestures dialog; it works
+regardless of the selected mode. Focus the video window and start on a frame with
+visible subtitles. Both windowed and fullscreen players are supported.
+In **VideoAccess** settings, choose an enabled image description
 engine that accepts prompts, or follow the current image description engine.
 The locator uses that engine's saved model and credentials.
+In this mode, `NVDA+alt+2` cycles through these locator choices for the next start;
+it does not change the ordinary OCR or image description engine.
+`NVDA+alt+3` reports that the foreground window is used and preserves your
+recognition source for the other modes.
 
 RapidOCR first detects text locally in the foreground window. The selected AI engine
 receives the same screenshot together with OCR text, numbered text boxes and their
@@ -233,7 +244,7 @@ language is read directly.
 The saved preference takes priority even if another language is the only one currently
 visible. A language chosen for the session is retained after relocation; missing text
 in that language does not switch reading to another language. An unchecked choice applies
-only to this session. Choose **Ask at startup** in the Video Access settings to
+only to this session. Choose **Ask at startup** in the **VideoAccess** settings to
 clear the saved preference. Chinese, English, and All subtitles are always available
 in settings, alongside any other saved language. Existing preferences are retained. Language selection does not change NVDA's voice or speech language.
 AI assigns languages to the selected text boxes. Chinese and English codes are
@@ -252,7 +263,7 @@ words, numbers, quote presence, and spaces between English words remain distinct
 This does not correct OCR spelling errors or guarantee that every subtitle is captured.
 
 **AI subtitle area checking (experimental, next start)** is off by default in
-Video Access settings. Configure the key in **AI decisions**, enable this option,
+**VideoAccess** settings. Configure the key in **AI decisions**, enable this option,
 then restart Video Access. Each check sends the captured window screenshot,
 a crop of each saved reading region, its coordinates, and the requested subtitle
 language to Gemini Decision.

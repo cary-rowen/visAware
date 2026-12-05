@@ -1143,11 +1143,12 @@ msgid ""
 "Performs recognition using the current settings. In OCR and image "
 "description modes, press once for a recognition result document. Press twice "
 "to show the result in a browsable message or have NVDA announce it, "
-"depending on the General setting. In AI Agent mode, starts or stops the Agent"
+"depending on the General setting. In AI Agent mode, starts or stops the Agent. "
+"In VideoAccess mode, starts or stops subtitle recognition"
 msgstr ""
 "按当前设置执行识别。在 OCR 和图像描述模式下，按一次用 NVDA 的识别结果文档呈"
 "现；连按两次时，根据“在浏览模式下显示文本结果”设置，在浏览模式下显示或仅朗读"
-"识别结果。在 AI Agent 模式下启动或终止 Agent"
+"识别结果。在 AI Agent 模式下启动或终止 Agent；在字幕识别模式下启动或停止字幕识别"
 
 #. Translators: Describes a command in the Input Gestures dialog for the Vis Aware add-on.
 #: addon\globalPlugins\visAware\__init__.py:740
@@ -1169,6 +1170,10 @@ msgstr "循环切换识别来源"
 #: addon\globalPlugins\visAware\__init__.py:774
 msgid "Changing recognition source is not supported in AI Agent mode."
 msgstr "AI Agent 模式下不支持切换识别来源。"
+
+#. Translators: VideoAccess always captures the foreground video window.
+msgid "VideoAccess uses the foreground window."
+msgstr "字幕识别固定使用前台窗口。"
 
 #. Translators: Reported when there are no alternative engines to switch to.
 #: addon\globalPlugins\visAware\__init__.py:814
@@ -3572,7 +3577,7 @@ msgstr "记住此语言选择(&R)"
 
 #. Translators: Describes the command to start or stop Video Access subtitle recognition.
 msgid "Starts or stops Video Access subtitle recognition"
-msgstr "启动或停止 Video Access 字幕识别"
+msgstr "启动或停止字幕识别"
 
 msgid "Video Access stopped."
 msgstr "字幕识别已停止。"
@@ -3646,8 +3651,9 @@ msgstr "无法确认字幕区域，已暂停朗读；若未自动恢复，请重
 msgid "Subtitle area could not be confirmed. Start Video Access again."
 msgstr "无法确认字幕区域，请重新启动字幕识别。"
 
-msgid "Video Access"
-msgstr "Video Access"
+#. Translators: Recognition mode and settings for reading video subtitles.
+msgid "VideoAccess"
+msgstr "字幕识别"
 
 msgid ""
 "Focus the video window with subtitles visible before starting Video Access. "
@@ -3657,7 +3663,7 @@ msgid ""
 "of the video window to the service configured in AI decisions. They can "
 "relocate subtitles after a layout change and pause reading if the area "
 "cannot be confirmed."
-msgstr "请将视频窗口置于前台，在字幕可见时启动 Video Access；支持窗口和全屏播放。所选引擎沿用已配置的模型和凭据定位字幕，内置 RapidOCR 负责识别。可选的 AI 检查会把视频窗口截图发送给“AI 决策”中配置的服务；布局改变后可尝试重新定位，无法确认区域时会暂停朗读。"
+msgstr "请将视频窗口置于前台，在字幕可见时启动字幕识别；支持窗口和全屏播放。所选引擎沿用已配置的模型和凭据定位字幕，内置 RapidOCR 负责识别。可选的 AI 检查会把视频窗口截图发送给“AI 决策”中配置的服务；布局改变后可尝试重新定位，无法确认区域时会暂停朗读。"
 
 #. Translators: Optional checks and relocation; changes apply next time Video Access starts.
 msgid "AI subtitle area checking (experimental, next start)"

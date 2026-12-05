@@ -83,7 +83,8 @@ class SubtitleLanguageDialog(MessageDialog):
 
 
 class VideoAccessPanel(SettingsPanel):
-	title = _("Video Access")
+	# Translators: Settings for video subtitle recognition.
+	title = _("VideoAccess")
 
 	def makeSettings(self, sizer: wx.BoxSizer) -> None:
 		helper = BoxSizerHelper(self, sizer=sizer)
@@ -93,7 +94,7 @@ class VideoAccessPanel(SettingsPanel):
 		if configuredLocator not in dict(choices):
 			# Translators: A saved engine that is disabled, missing, or cannot accept a location prompt.
 			choices.append(
-				(configuredLocator, _("Unavailable engine: {engine}").format(engine=configuredLocator))
+				(configuredLocator, _("Unavailable engine: {engine}").format(engine=configuredLocator)),
 			)
 		self.locatorValues = [name for name, _label in choices]
 		control = helper.addLabeledControl(
@@ -138,7 +139,7 @@ class VideoAccessPanel(SettingsPanel):
 				" The selected engine locates subtitles and bundled RapidOCR reads them."
 				" The locator uses the model and credentials from that engine's settings."
 				" Optional AI checks send screenshots of the video window to the service configured in AI decisions."
-				" They can relocate subtitles after a layout change and pause reading if the area cannot be confirmed."
+				" They can relocate subtitles after a layout change and pause reading if the area cannot be confirmed.",
 			),
 		)
 		notice.Wrap(self.scaleSize(420))

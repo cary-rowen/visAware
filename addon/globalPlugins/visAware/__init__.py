@@ -58,7 +58,7 @@ from .recogHandler import (
 )
 from .recognitionSettings import AutomaticRecognitionPanel, CustomOCRPanel, ImageDescriberPanel, OCRPanel
 from .videoAccess import VideoAccessController
-from ._videoAccessGui import VideoAccessPanel
+from ._videoAccessGui import VideoAccessPanel, getLocatorEngineChoices
 from .streamingSpeech import StreamingSpeechPresenter
 
 if TYPE_CHECKING:
@@ -81,7 +81,7 @@ GENERAL_CONFIG_SPEC = {
 	"videoAccessLocatorEngine": 'string(default="current")',
 	"videoAccessSubtitleLanguage": 'string(default="")',
 	"videoAccessDecisionChecks": "boolean(default=False)",
-	"engineType": 'option("OCR", "ImageDescriber", "Agent", default="OCR")',
+	"engineType": 'option("OCR", "ImageDescriber", "Agent", "VideoAccess", default="OCR")',
 	"sourceType": 'option("navigatorObject", "clipboardImage", "wholeDesktop", "foreGroundWindow", default="navigatorObject")',
 	"excludedSourceTypes": "list(default=list())",
 	"nvdacnUser": "string(default='')",
@@ -730,14 +730,16 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		:param simpleText: Whether to request a simple text result.
 		"""
 		conf = config.conf["visAwareGeneral"]
-		currentSource = getValidSourceType(conf)
 		currentEngineType = getConfigChoiceValue(conf, "engineType", ENGINE_TYPES)
 		if currentEngineType == "Agent":
 			self._promptAndStartAgent()
 			return
+		if currentEngineType == "VideoAccess":
+			self.script_toggleVideoAccess(gesture)
+			return
 		self.executeRecognition(
 			gesture=gesture,
-			currentSource=currentSource,
+			currentSource=getValidSourceType(conf),
 			currentEngineType=currentEngineType,
 			simpleText=simpleText,
 		)
@@ -748,7 +750,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			"Performs recognition using the current settings. In OCR and image description modes, press once "
 			"for a recognition result document. Press twice to show the result in a browsable message "
 			"or have NVDA announce it, depending on the General setting. In AI Agent mode, starts or "
-			"stops the Agent",
+			"stops the Agent. In VideoAccess mode, starts or stops subtitle recognition",
 		),
 		category=CATEGORY_NAME,
 		gestures=["kb:NVDA+Alt+space"],
@@ -812,9 +814,14 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 	)
 	def script_cycleRecognitionTarget(self, gesture: "inputCore.InputGesture") -> None:
 		conf = config.conf["visAwareGeneral"]
-		if getConfigChoiceValue(conf, "engineType", ENGINE_TYPES) == "Agent":
+		currentEngineType = getConfigChoiceValue(conf, "engineType", ENGINE_TYPES)
+		if currentEngineType == "Agent":
 			# Translators: Reported when recognition source cycling is requested while AI Agent mode is active.
 			ui.message(_("Changing recognition source is not supported in AI Agent mode."))
+			return
+		if currentEngineType == "VideoAccess":
+			# Translators: VideoAccess always captures the foreground video window.
+			ui.message(_("VideoAccess uses the foreground window."))
 			return
 		name = self._cycleThroughSettings(conf, "sourceType", getCycleSourceTypes(conf))
 		ui.message(name)
@@ -882,7 +889,8 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		gestures=["kb:NVDA+Alt+2"],
 	)
 	def script_cycleActiveEngine(self, gesture: "inputCore.InputGesture") -> None:
-		currentEngineType = getConfigChoiceValue(config.conf["visAwareGeneral"], "engineType", ENGINE_TYPES)
+		conf = config.conf["visAwareGeneral"]
+		currentEngineType = getConfigChoiceValue(conf, "engineType", ENGINE_TYPES)
 		if currentEngineType == "OCR":
 			log.debug("Cycling through OCR engines.")
 			self._cycleEngine(self.ocrHandler)
@@ -892,5 +900,8 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		elif currentEngineType == "Agent":
 			log.debug("Cycling through Agent engines.")
 			self._cycleEngine(AgentHandler)
+		elif currentEngineType == "VideoAccess":
+			name = self._cycleThroughSettings(conf, "videoAccessLocatorEngine", getLocatorEngineChoices())
+			ui.message(name)
 		else:
 			log.warning(f"Unknown engine type for cycling: {currentEngineType}")

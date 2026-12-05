@@ -38,6 +38,8 @@ ENGINE_TYPES: List[Tuple[str, str]] = [
 	("OCR", _("OCR")),
 	("ImageDescriber", _("Image description")),
 	("Agent", _("AI Agent")),
+	# Translators: Recognition mode for reading video subtitles.
+	("VideoAccess", _("VideoAccess")),
 ]
 
 SOURCE_TYPES: List[Tuple[str, str]] = [
