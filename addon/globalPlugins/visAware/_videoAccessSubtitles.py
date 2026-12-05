@@ -15,9 +15,14 @@ from functools import cached_property
 from typing import Any, cast
 
 
+_SUBTITLE_PUNCTUATION = str.maketrans("：，；？！“”＂‘’＇", ":,;?!\"\"\"'''")
+
+
 def _subtitleComparisonKey(text: str) -> str:
-	text = unicodedata.normalize("NFC", text).translate(str.maketrans("：，；？！", ":,;?!"))
+	text = unicodedata.normalize("NFC", text).translate(_SUBTITLE_PUNCTUATION)
 	text = " ".join(text.split())
+	# 引号方向和两侧空白会随 OCR 抖动；保留引号本身及引号内的词间空格。
+	text = re.sub(r'\s*"\s*', '"', text)
 	text = re.sub(r"(?<=[\u3400-\u4dbf\u4e00-\u9fff]) (?=[\u3400-\u4dbf\u4e00-\u9fff])", "", text)
 	text = re.sub(r"\s*:\s*", ":", text)
 	text = re.sub(r"\s+([,;?!。])", r"\1", text)
@@ -49,20 +54,14 @@ class SubtitleDeduplicator:
 	def __init__(self) -> None:
 		self._previous: list[tuple[SubtitleLine, int]] = []
 
-	def select(
-		self,
-		lines: list[SubtitleLine],
-		trace: list[tuple[str, SubtitleLine, tuple[SubtitleLine, int] | None]] | None = None,
-	) -> str:
+	def select(self, lines: list[SubtitleLine]) -> str:
 		unique: list[SubtitleLine] = []
 		for line in lines:
 			if line.box is not None and any(
 				line.key == other.key and line.overlaps(other) for other in unique
 			):
-				if trace is not None:
-					trace.append(("duplicate-block", line, None))
-			else:
-				unique.append(line)
+				continue
+			unique.append(line)
 		unmatched = self._previous.copy()
 		currentCounts = Counter(line.key for line in unique)
 		previousCounts = Counter(line.key for line, _ in self._previous)
@@ -90,19 +89,12 @@ class SubtitleDeduplicator:
 				)
 			if match is None:
 				spoken.append(line.text)
-				if trace is not None:
-					trace.append(("new-line", line, None))
 			else:
-				previous = unmatched.pop(match)
-				if trace is not None:
-					trace.append(("matched", line, previous))
+				del unmatched[match]
 			current.append((line, 0))
 		for previous, missing in unmatched:
 			# ponytail: 单帧漏行或异文不结束原句；真正只间隔一帧的重现也会去重，后续据观测调整。
-			if missing >= 1:
-				if trace is not None:
-					trace.append(("missing-two-results", previous, None))
-			else:
+			if missing < 1:
 				current.append((previous, missing + 1))
 		self._previous = current
 		return "\n".join(spoken)
@@ -205,7 +197,7 @@ def subtitleCandidates(lines: list[SubtitleLine], width: int, height: int) -> st
 					for value, size in ((top, height), (left, width), (bottom, height), (right, width))
 				],
 				"text": line.text,
-			}
+			},
 		)
 	return json.dumps(candidates, ensure_ascii=False, separators=(",", ":"))
 
@@ -215,7 +207,8 @@ def _overlap(first: tuple[float, ...], second: tuple[float, ...]) -> float:
 	if first[3] - first[1] < (second[3] - second[1]) / 2:
 		return 0
 	intersection = max(0, min(first[2], second[2]) - max(first[0], second[0])) * max(
-		0, min(first[3], second[3]) - max(first[1], second[1])
+		0,
+		min(first[3], second[3]) - max(first[1], second[1]),
 	)
 	# 允许后续句子变长；贯穿多行的背景误检仍须有半高落在一个已确认区域内。
 	area = min(first[2] - first[0], second[2] - second[0]) * (first[3] - first[1])

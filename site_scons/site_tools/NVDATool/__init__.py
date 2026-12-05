@@ -63,6 +63,7 @@ def generate(env: Environment):
 		)
 		and None,
 		lambda target, source, env: f"Generating manifest {target[0]}",
+		varlist=("addon_info", "brailleTables", "symbolDictionaries", "speechDictionaries"),
 	)
 	env["BUILDERS"]["NVDAManifest"] = Builder(
 		action=manifestAction,
@@ -82,6 +83,7 @@ def generate(env: Environment):
 		)
 		and None,
 		lambda target, source, env: f"Generating translated manifest {target[0]}",
+		varlist=("addon_info", "brailleTables", "symbolDictionaries", "speechDictionaries"),
 	)
 
 	env["BUILDERS"]["NVDATranslatedManifest"] = Builder(

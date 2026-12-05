@@ -246,6 +246,11 @@ language combinations use the language of the matching region. **All subtitles**
 does not apply language filtering.
 Recognition quality for each language still depends on the bundled OCR model.
 
+Repeated subtitle lines are suppressed without rewriting the spoken OCR text.
+Different quote shapes and spacing beside double quotes count as the same text;
+words, numbers, quote presence, and spaces between English words remain distinct.
+This does not correct OCR spelling errors or guarantee that every subtitle is captured.
+
 **AI subtitle area checking (experimental, next start)** is off by default in
 Video Access settings. Configure the key in **AI decisions**, enable this option,
 then restart Video Access. Each check sends the captured window screenshot,
@@ -272,13 +277,15 @@ and relocation are not spoken after the potentially slow model request or langua
 
 If the Decision service fails, checking stops for the session. Reading continues
 unless the region was already rejected; in that case restart Video Access to locate
-it again. Stopping cancels local waiting and discards late results, but cannot undo
+it again. A stopped checker also cannot approve later relocation candidates; restart
+Video Access, or disable checking before restarting to use the normal locator alone.
+Stopping cancels local waiting and discards late results, but cannot undo
 an upload or service charge. Checks and corrections use the same screen-based path
 for windowed and fullscreen web and desktop players; no website-specific rules are used.
 
-Decision scores, source cycle and region, trigger, model, input token count and API
-time are recorded in NVDA's log and optional session diagnostics. Errors are never
-converted into negative answers. These thresholds are experimental: Decision can
+With NVDA debug logging enabled, check scores, source cycle, trigger, model, input
+token count and API time are logged. Errors are never converted into negative
+answers. These thresholds are experimental: Decision can
 miss clipped glyphs, so OCR geometry is also required for automatic relocation.
 
 Repeated lines and minor spacing or punctuation variations are suppressed,
@@ -293,16 +300,11 @@ Two successful OCR results without a line end its current occurrence, so it can
 be read again later. A single missing or misread result does not make the original
 line repeat when it returns. This also suppresses genuine repeats separated by
 only one sample; the single misread version itself may still be spoken. OCR failures do not count
-as missing subtitles. Full screenshots, crops, recognized text, language selection,
-and deduplication decisions are saved in a separate session folder under
-`addons/visAware/videoAccess-observations` in NVDA's configuration directory.
-Timestamped images and `observations.jsonl` share a cycle ID. Records distinguish
-text queued for reading from text submitted to NVDA; they do not confirm that speech finished.
-NVDA's log reports the observation directory, errors, and optional AI check results;
-per-frame OCR details stay in that directory. Removing the temporary
-`_videoAccessDebug.py` module disables these files after restarting the add-on.
-It does not disable the optional AI checks or their metadata in NVDA's log;
-turn off the Video Access setting to stop those checks on the next start.
+as missing subtitles. Video Access does not save per-frame screenshots or subtitle
+transcripts to disk. Errors remain in NVDA's log; location and optional check summaries
+use debug logging. Observation folders created by older test builds are not deleted
+automatically. Standard NVDA speech logging and the add-on's verbose debug logging
+are separate settings and may record recognized content when enabled.
 
 ---
 

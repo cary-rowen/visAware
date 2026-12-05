@@ -3617,5 +3617,100 @@ msgstr "启动时询问"
 msgid "Subtitle language (next start):"
 msgstr "字幕语言（下次启动时生效）："
 
-msgid "Video Access uses the selected engine to locate subtitles and bundled RapidOCR to read them. The locator uses the model and credentials from that engine's settings."
-msgstr "Video Access 使用所选引擎定位字幕，由内置 RapidOCR 识别并朗读。定位时沿用该引擎设置中的模型和凭据。"
+msgid ""
+"AI subtitle area checking is unavailable for this session. Subtitle reading "
+"will continue."
+msgstr "本次会话的 AI 字幕区域检查不可用，将继续朗读原区域的字幕。"
+
+#. Translators: No usable foreground window was found for screen capture.
+msgid "Open the video window, then start Video Access again."
+msgstr "请打开视频窗口，然后重新启动字幕识别。"
+
+msgid ""
+"AI subtitle area checking is unavailable. Start Video Access again to resume "
+"reading."
+msgstr "AI 字幕区域检查不可用，请重新启动字幕识别以恢复朗读。"
+
+msgid "Video window changed. Return to the video and start Video Access again."
+msgstr "视频窗口已改变，请返回视频并重新启动字幕识别。"
+
+#. Translators: The saved subtitle area failed a background check.
+msgid "Subtitle area changed. Looking again."
+msgstr "字幕区域已改变，正在重新定位。"
+
+msgid ""
+"Could not confirm the subtitle area. Reading is paused; restart Video Access "
+"if it does not recover."
+msgstr "无法确认字幕区域，已暂停朗读；若未自动恢复，请重新启动字幕识别。"
+
+msgid "Subtitle area could not be confirmed. Start Video Access again."
+msgstr "无法确认字幕区域，请重新启动字幕识别。"
+
+msgid "Video Access"
+msgstr "Video Access"
+
+msgid ""
+"Focus the video window with subtitles visible before starting Video Access. "
+"Windowed and fullscreen players are supported. The selected engine locates "
+"subtitles and bundled RapidOCR reads them. The locator uses the model and "
+"credentials from that engine's settings. Optional AI checks send screenshots "
+"of the video window to the service configured in AI decisions. They can "
+"relocate subtitles after a layout change and pause reading if the area "
+"cannot be confirmed."
+msgstr "请将视频窗口置于前台，在字幕可见时启动 Video Access；支持窗口和全屏播放。所选引擎沿用已配置的模型和凭据定位字幕，内置 RapidOCR 负责识别。可选的 AI 检查会把视频窗口截图发送给“AI 决策”中配置的服务；布局改变后可尝试重新定位，无法确认区域时会暂停朗读。"
+
+#. Translators: Optional checks and relocation; changes apply next time Video Access starts.
+msgid "AI subtitle area checking (experimental, next start)"
+msgstr "AI 字幕区域检查（实验性，下次启动时生效）"
+
+#. Translators: No decision engine is available in the running add-on.
+msgid "No decision engine is available."
+msgstr "没有可用的决策引擎。"
+
+#. Translators: A decision became obsolete after settings changed or the add-on stopped.
+msgid "Decision request cancelled."
+msgstr "决策请求已取消。"
+
+#. Translators: A decision was requested without configuring the service key.
+msgid "Configure an API key in AI decisions settings first."
+msgstr "请先在“AI 决策”设置中配置 API 密钥。"
+
+#. Translators: A Decision API request exceeded its caller's time budget.
+msgid "Decision request timed out."
+msgstr "决策请求超时。"
+
+#. Translators: The Decision API returned an incomplete or malformed result.
+msgid "The decision service returned an invalid response."
+msgstr "决策服务返回了无效响应。"
+
+#. Translators: Settings for the decision service shared by recognition features.
+msgid "AI decisions"
+msgstr "AI 决策"
+
+#. Translators: A fixed text request to the decision service succeeded.
+msgid "Decision service connection succeeded."
+msgstr "决策服务连接成功。"
+
+#. Translators: A fixed text request to the decision service failed.
+#, python-brace-format
+msgid "Decision service connection failed: {error}"
+msgstr "决策服务连接失败：{error}"
+
+#. Translators: The Gemini engine in AI decisions settings.
+msgid "Google Gemini Decision"
+msgstr "Google Gemini Decision"
+
+#. Translators: The fixed model used by the decision service.
+msgid "Model"
+msgstr "模型"
+
+#. Translators: Sends a fixed text question to check decision service access.
+msgid "&Test connection"
+msgstr "测试连接(&T)"
+
+msgid "The stored Decision API key could not be read. Please enter it again."
+msgstr "无法读取已保存的 Decision API 密钥，请重新输入。"
+
+#. Translators: The decision service key could not be encrypted for storage.
+msgid "Could not save the Decision API key securely."
+msgstr "无法安全保存 Decision API 密钥。"
