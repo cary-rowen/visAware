@@ -133,14 +133,12 @@ def _installModuleStubs() -> None:
 
 def loadAutoRecognitionModule():
 	_installModuleStubs()
-	loggingPath = Path(__file__).resolve().parents[1] / "addon/globalPlugins/visAware/requestLogging.py"
-	loggingSpec = importlib.util.spec_from_file_location(
-		"addon.globalPlugins.visAware.requestLogging",
-		loggingPath,
-	)
-	loggingModule = importlib.util.module_from_spec(loggingSpec)
-	sys.modules[loggingSpec.name] = loggingModule
-	loggingSpec.loader.exec_module(loggingModule)
+	for name in ("requestLogging", "_screenCapture"):
+		path = Path(__file__).resolve().parents[1] / f"addon/globalPlugins/visAware/{name}.py"
+		spec = importlib.util.spec_from_file_location(f"addon.globalPlugins.visAware.{name}", path)
+		module = importlib.util.module_from_spec(spec)
+		sys.modules[spec.name] = module
+		spec.loader.exec_module(module)
 	modulePath = (
 		Path(__file__).resolve().parents[1] / "addon" / "globalPlugins" / "visAware" / "_autoRecognition.py"
 	)

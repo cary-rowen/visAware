@@ -5,6 +5,7 @@
 
 from __future__ import annotations
 
+import hashlib
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -14,6 +15,14 @@ if TYPE_CHECKING:
 
 class ScreenCaptureError(RuntimeError):
 	"""Raised when the screen cannot be captured while Screen Curtain is active."""
+
+
+def makeScreenshotContentKey(image: Image.Image) -> tuple[str, Image.Image]:
+	rgbImage = image if image.mode == "RGB" else image.convert("RGB")
+	digest = hashlib.sha256()
+	digest.update(f"{rgbImage.width}x{rgbImage.height}\0".encode("ascii"))
+	digest.update(rgbImage.tobytes())
+	return f"screenshotImage:{digest.hexdigest()}", rgbImage
 
 
 def _isScreenCurtainActive() -> bool:

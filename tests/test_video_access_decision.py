@@ -24,7 +24,11 @@ def pilot():
 		save=Mock(side_effect=lambda stream, **kwargs: stream.write(b"full-frame")),
 		crop=Mock(
 			return_value=SimpleNamespace(
-				height=300, save=Mock(side_effect=lambda stream, **kwargs: stream.write(b"candidate-region"))
+				width=500,
+				height=300,
+				mode="RGB",
+				tobytes=Mock(side_effect=[bytes([i]) for i in range(16)]),
+				save=Mock(side_effect=lambda stream, **kwargs: stream.write(b"candidate-region")),
 			)
 		),
 	)

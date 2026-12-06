@@ -6,7 +6,6 @@
 
 from __future__ import annotations
 
-import hashlib
 from collections import OrderedDict
 from collections.abc import Callable
 from io import BytesIO
@@ -27,6 +26,7 @@ from NVDAObjects.behaviors import CandidateItem
 from PIL import Image, ImageGrab
 
 from . import recogHistory
+from ._screenCapture import makeScreenshotContentKey
 from .cues import CueType
 from .requestLogging import isVerboseDebugLoggingEnabled
 from .exceptions import CancellationError
@@ -85,7 +85,6 @@ CONTROL_FIELD_SRC_KEYS = (
 	"IAccessible::value",
 	"value",
 )
-SCREENSHOT_CONTENT_KEY_PREFIX = "screenshotImage:"
 RECOGNITION_KEY_SEPARATOR = "|"
 
 
@@ -141,14 +140,6 @@ def _normalizeImageSrc(value: str) -> str | None:
 
 def makeUrlKey(src: str) -> str:
 	return f"url:{src}"
-
-
-def makeScreenshotContentKey(image: Image.Image) -> tuple[str, Image.Image]:
-	rgbImage = image if image.mode == "RGB" else image.convert("RGB")
-	digest = hashlib.sha256()
-	digest.update(f"{rgbImage.width}x{rgbImage.height}\0".encode("ascii"))
-	digest.update(rgbImage.tobytes())
-	return f"{SCREENSHOT_CONTENT_KEY_PREFIX}{digest.hexdigest()}", rgbImage
 
 
 def makeRecognitionScopedKey(recognitionKey: str, targetKey: str) -> str:

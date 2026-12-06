@@ -215,6 +215,12 @@ are excluded. Candidates mixing subtitles with overlaid controls or titles are
 excluded by the locator; covered text may remain unreadable until the overlay clears.
 Later lines can become longer without widening the reading region to the whole screen.
 
+When the OCR crop is pixel-for-pixel unchanged and its previous result contained
+subtitles in the selected language, Video Access reuses that result. Screenshot
+checks keep the same cadence, and changed pixels trigger OCR again. Empty or failed
+results are not cached. This saves repeated OCR on static frames without detecting
+the player's pause state or interrupting speech already in progress.
+
 If location fails, Video Access announces that no subtitles were found, briefly
 describes the screenshot, and stops. Restart on a clear subtitle frame. Switching
 applications or moving/resizing the captured window stops reading to avoid using

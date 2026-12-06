@@ -174,7 +174,6 @@ def loadVideoAccessModules():
 		f"{package}.exceptions",
 		f"{package}.cues",
 		f"{package}.recogHandler",
-		f"{package}._screenCapture",
 		f"{package}.decision.client",
 	):
 		stubs[name] = ModuleType(name)
@@ -232,9 +231,6 @@ def loadVideoAccessModules():
 	stubs["logHandler"].log = logging.getLogger("videoAccessTest")
 	stubs["PIL"].Image = SimpleNamespace(Image=object)
 	stubs["PIL"].ImageGrab = SimpleNamespace()
-	stubs[f"{package}._screenCapture"].ScreenCaptureError = type("ScreenCaptureError", (RuntimeError,), {})
-	stubs[f"{package}._screenCapture"].captureNvdaPixels = Mock(return_value=None)
-	stubs[f"{package}._screenCapture"].imageFromNvdaPixels = Mock()
 	stubs[f"{package}.exceptions"].CancellationError = type("CancellationError", (Exception,), {})
 	stubs[f"{package}.exceptions"].ApiError = type("ApiError", (Exception,), {})
 	stubs[f"{package}.cues"].Beep = Mock()
@@ -261,6 +257,7 @@ def loadVideoAccessModules():
 	modules = {}
 	with patch.dict(sys.modules, stubs):
 		for name in (
+			"_screenCapture",
 			"_videoAccessSubtitles",
 			"_videoAccessGui",
 			"_videoAccessDecision",
@@ -274,6 +271,9 @@ def loadVideoAccessModules():
 			module.ngettext = lambda singular, plural, count: singular if count == 1 else plural
 			sys.modules[spec.name] = module
 			spec.loader.exec_module(module)
+			if name == "_screenCapture":
+				module.captureNvdaPixels = Mock(return_value=None)
+				module.imageFromNvdaPixels = Mock()
 			modules[name] = module
 		api = sys.modules[f"{package}.decision"]
 	return SimpleNamespace(
@@ -284,6 +284,129 @@ def loadVideoAccessModules():
 		decision=modules["_videoAccessDecision"],
 		api=api,
 	)
+
+
+@pytest.fixture
+def cachedRecognition():
+	modules = loadVideoAccessModules()
+	c = modules.runtime.VideoAccessController()
+	c._selectCaptureWindow()
+	c._box = (0, 100, 500, 150)
+	c._regions = [
+		modules.subtitles.SubtitleRegion((0, 100, 500, 125), "en"),
+		modules.subtitles.SubtitleRegion((0, 125, 500, 150), "zh"),
+	]
+	c._subtitleLanguage = "en"
+	c._decisionObserver = Mock()
+	crop = SimpleNamespace(width=500, height=150, mode="RGB", tobytes=Mock(return_value=b"\0" * 225000))
+	image = SimpleNamespace(width=500, height=1000, crop=Mock(return_value=crop))
+	value = SimpleNamespace(
+		text="Price 100\n价格100",
+		data=[
+			[{"text": "Price 100", "x": 10, "y": 50, "width": 200, "height": 20}],
+			[{"text": "价格100", "x": 10, "y": 75, "width": 200, "height": 20}],
+		],
+	)
+	c._request = Mock(return_value=value)
+	return SimpleNamespace(modules=modules, controller=c, crop=crop, image=image, value=value)
+
+
+def test_unchanged_crop_reuses_ocr_but_keeps_first_speech_language_and_checks(cachedRecognition):
+	f = cachedRecognition
+	c = f.controller
+	assert c._recognize(f.image, 1, allowSpeech=False)
+	f.modules.runtime.ui.message.assert_not_called()
+	for cycle in (2, 3):
+		assert c._recognize(f.image, cycle)
+	c._request.assert_called_once()
+	f.modules.runtime.ui.message.assert_called_once_with("Price 100")
+	assert c._missingResults == 0
+	assert c._decisionObserver.observe.call_count == 3
+	f.image.crop.assert_called_with((0, 50, 500, 200))
+
+	c._subtitleLanguage = "zh"
+	assert c._recognize(f.image, 4)
+	c._request.assert_called_once()
+	f.modules.runtime.ui.message.assert_called_with("价格100")
+	assert c._decisionObserver.observe.call_args.kwargs["language"] == "zh"
+
+	# 一字或一个像素的改变也须重新识别；不使用图像相似度。
+	f.crop.tobytes.return_value = f.crop.tobytes.return_value[:-1] + b"\1"
+	c._request.return_value = SimpleNamespace(
+		text="价格900",
+		data=[[{"text": "价格900", "x": 10, "y": 75, "width": 200, "height": 20}]],
+	)
+	assert c._recognize(f.image, 5)
+	assert c._recognize(f.image, 6)
+	assert c._request.call_count == 2
+	assert [call.args[0] for call in f.modules.runtime.ui.message.call_args_list] == [
+		"Price 100",
+		"价格100",
+		"价格900",
+	]
+	c.stop(False)
+	with pytest.raises(f.modules.runtime.CancellationError):
+		c._recognize(f.image, 7)
+	assert c._request.call_count == 2
+
+
+@pytest.mark.parametrize("outcome", ["error", "empty", "other-language"])
+def test_empty_or_failed_ocr_clears_cache_and_retries_unchanged_pixels(cachedRecognition, outcome):
+	f = cachedRecognition
+	c = f.controller
+	assert c._recognize(f.image, 1)
+	f.crop.tobytes.return_value = b"\1" * 225000
+	if outcome == "error":
+		c._request.side_effect = RuntimeError("temporary OCR error")
+		with pytest.raises(RuntimeError, match="temporary OCR error"):
+			c._recognize(f.image, 2)
+		c._request.side_effect = None
+	else:
+		c._request.return_value = SimpleNamespace(
+			text="价格100" if outcome == "other-language" else "",
+			data=f.value.data[1:] if outcome == "other-language" else [],
+		)
+		assert c._recognize(f.image, 2)
+		assert c._recognize(f.image, 3)
+		assert c._missingResults == 2
+		assert c._decisionObserver.observe.call_args.kwargs["hasText"] is False
+	assert c._ocrCache is None
+	c._request.reset_mock()
+	c._request.return_value = f.value
+	assert c._recognize(f.image, 4)
+	assert c._recognize(f.image, 5)
+	c._request.assert_called_once()
+	assert c._missingResults == 0
+
+
+@pytest.mark.parametrize("reset", ["location", "session"])
+def test_location_and_session_changes_discard_cached_ocr(cachedRecognition, reset):
+	f = cachedRecognition
+	c = f.controller
+	assert c._recognize(f.image, 1)
+	if reset == "location":
+		c._locator = SimpleNamespace()
+		c._request.side_effect = [
+			SimpleNamespace(
+				text="Price 100",
+				data=[[{"text": "Price 100", "x": 10, "y": 100, "width": 200, "height": 20}]],
+			),
+			SimpleNamespace(text='{"regions":[{"language":"en","line_ids":[0]}]}'),
+		]
+		assert c._locate(f.image)
+		c._request.side_effect = None
+	else:
+		c._releaseEngines()
+		assert c._ocrCache is None
+		c._ocrCache = ("old-session", f.value)
+		f.modules.runtime.config.conf["visAwareGeneral"]["videoAccessLocatorEngine"] = "gemini"
+		with patch.object(f.modules.runtime, "Thread"):
+			assert c.start()
+		c._subtitleLanguage = "en"
+	assert c._ocrCache is None
+	c._request.reset_mock()
+	assert c._recognize(f.image, 2)
+	c._request.assert_called_once()
 
 
 class VideoAccessTestCase(unittest.TestCase):
@@ -453,7 +576,12 @@ class VideoAccessTestCase(unittest.TestCase):
 						controller._box = (0, 1080 - cropHeight, 1920, 1080)
 						controller._languageTops = {"zh": 1080 - cropHeight}
 						controller._regions = [self.subtitles.SubtitleRegion(controller._box, "zh")]
-						crop = SimpleNamespace(width=1920, height=cropHeight * 2)
+						crop = SimpleNamespace(
+							width=1920,
+							height=cropHeight * 2,
+							mode="RGB",
+							tobytes=lambda: b"crop",
+						)
 						image = SimpleNamespace(width=1920, height=1080, crop=lambda box: crop)
 						result = SimpleNamespace(
 							text="有效字幕",
@@ -601,7 +729,7 @@ class VideoAccessTestCase(unittest.TestCase):
 			self.subtitles.SubtitleRegion((0, 200, 500, 280), "en"),
 			self.subtitles.SubtitleRegion((0, 500, 500, 580), "zh"),
 		]
-		image = Mock(width=500, height=1000)
+		image = Mock(width=500, height=1000, mode="RGB", tobytes=Mock(return_value=b"crop"))
 		image.crop.return_value = image
 		controller._request = Mock(
 			return_value=SimpleNamespace(
@@ -939,7 +1067,12 @@ class VideoAccessTestCase(unittest.TestCase):
 			is_set=Mock(return_value=False),
 			wait=Mock(side_effect=[False] * 5 + [True]),
 		)
-		crop = SimpleNamespace(width=500, height=114)
+		crop = SimpleNamespace(
+			width=500,
+			height=114,
+			mode="RGB",
+			tobytes=Mock(side_effect=[bytes([i]) for i in range(6)]),
+		)
 		image = SimpleNamespace(width=500, height=1000, size=(500, 1000), crop=Mock(return_value=crop))
 		self.module.captureNvdaPixels.return_value = b"pixels"
 		self.module.imageFromNvdaPixels.return_value = image
@@ -1267,7 +1400,13 @@ def test_missing_selected_language_relocates_with_cooldown_and_bounded_requests(
 	)
 	c._request = Mock(return_value=value)
 	c._locate = Mock(return_value=False)
-	image = SimpleNamespace(width=500, height=1000, crop=lambda box: SimpleNamespace(height=300))
+	crop = SimpleNamespace(
+		width=500,
+		height=300,
+		mode="RGB",
+		tobytes=Mock(side_effect=[bytes([i]) for i in range(16)]),
+	)
+	image = SimpleNamespace(width=500, height=1000, crop=lambda box: crop)
 	with patch.object(m.time, "monotonic", return_value=0) as now:
 		for cycle in range(1, 10):
 			assert c._recognize(image, cycle)

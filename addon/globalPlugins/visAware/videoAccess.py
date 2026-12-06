@@ -27,7 +27,12 @@ from .exceptions import ApiError, CancellationError
 from .decision.client import createDecisionClient
 from .cues import Beep, CueType
 from .recogHandler import AUTO_RECOGNITION_CURRENT_ENGINE_NAME, CustomOCRHandler, ImageDescriberHandler
-from ._screenCapture import ScreenCaptureError, captureNvdaPixels, imageFromNvdaPixels
+from ._screenCapture import (
+	ScreenCaptureError,
+	captureNvdaPixels,
+	imageFromNvdaPixels,
+	makeScreenshotContentKey,
+)
 from ._videoAccessGui import SubtitleLanguageDialog, getLocatorEngineChoices, languageLabel
 from ._videoAccessSubtitles import (
 	SubtitleDeduplicator,
@@ -62,6 +67,7 @@ class VideoAccessController:
 		self._thread: Thread | None = None
 		self._locator: Any = None
 		self._ocr: Any = None
+		self._ocrCache: tuple[str, Any] | None = None
 		self._box = (0, 0, 1, 1)
 		self._languageTops: dict[str, int] = {}
 		self._regions: list[SubtitleRegion] = []
@@ -123,6 +129,7 @@ class VideoAccessController:
 		self._requestEvent = Event()
 		self._deduplicator = SubtitleDeduplicator()
 		self._languageTops = {}
+		self._ocrCache = None
 		self._regions = []
 		self._subtitleLanguage = None
 		self._decisionResults = SimpleQueue()
@@ -170,6 +177,7 @@ class VideoAccessController:
 		self.stop(isUserInitiated=False)
 
 	def _releaseEngines(self) -> None:
+		self._ocrCache = None
 		if self._decisionObserver:
 			self._decisionObserver.stop()
 			self._decisionObserver = None
@@ -424,6 +432,7 @@ class VideoAccessController:
 			self._thread = None
 
 	def _locate(self, image: Image.Image, *, validate: bool = False) -> bool:
+		self._ocrCache = None
 		value = self._request(self._ocr, image, "ocr")
 		lines = selectSubtitleLines(value, "both")
 		if not any(line.box is not None for line in lines):
@@ -542,7 +551,15 @@ class VideoAccessController:
 		captureTop = max(0, top - padding)
 		ocrBox = (0, captureTop, image.width, min(image.height, bottom + padding))
 		crop = image.crop(ocrBox)
-		value = self._request(self._ocr, crop, "ocr")
+		contentKey, crop = makeScreenshotContentKey(crop)
+		self._checkStopped()
+		cached = self._ocrCache
+		self._ocrCache = None
+		value = (
+			cached[1]
+			if cached is not None and cached[0] == contentKey
+			else self._request(self._ocr, crop, "ocr")
+		)
 		if self._subtitleLanguage is None:
 			if not self._chooseSubtitleLanguage():
 				return False
@@ -554,6 +571,9 @@ class VideoAccessController:
 			regions=self._regions,
 			cropTop=captureTop,
 		)
+		# 只复用有字幕的成功结果；空结果和错误继续重试，命中时仍更新下方状态。
+		if lines:
+			self._ocrCache = (contentKey, value)
 		if allowSpeech:
 			self._missingResults = 0 if lines else self._missingResults + 1
 			if lines:
