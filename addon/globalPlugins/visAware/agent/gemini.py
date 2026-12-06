@@ -6,6 +6,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from copy import deepcopy
 from dataclasses import dataclass
 import json
@@ -55,6 +56,10 @@ class GeminiAgentClient:
 		)
 		self._previousInteractionId: str | None = None
 		self._pendingFunctionCallId: str | None = None
+		self._cancellationChecker: Callable[[], None] | None = None
+
+	def setCancellationChecker(self, cancellationChecker: Callable[[], None]) -> None:
+		self._cancellationChecker = cancellationChecker
 
 	def nextAction(self, goal: str, screenshot: Screenshot, history: list[str]) -> AgentDecision:
 		payload = {
@@ -71,7 +76,7 @@ class GeminiAgentClient:
 		if isVerboseDebugLoggingEnabled():
 			log.debug(f"Gemini agent request params: {redactForLog(requestParams)}")
 		startTime = time.perf_counter()
-		response = network.sendRequest(**requestParams)
+		response = network.sendRequest(**requestParams, cancelCheck=self._cancellationChecker)
 		apiResult = response.json()
 		duration = time.perf_counter() - startTime
 		log.info(

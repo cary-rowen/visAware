@@ -1,6 +1,7 @@
 import json
 import sys
 from types import SimpleNamespace
+from unittest.mock import Mock
 from urllib.parse import parse_qs, urlsplit
 
 import pytest
@@ -137,6 +138,23 @@ def test_agent_request_keeps_tool_schema_timeout_and_decision(vivo, monkeypatch)
 	assert "propertyOrdering" not in tool["parameters"]
 	assert decision.action.name == "click_at"
 	assert decision.action.arguments == {"x": 500, "y": 400}
+
+
+def test_agent_propagates_network_cancellation(vivo, monkeypatch):
+	client = vivo.agent.VivoAgentClient(vivo.agent.VivoAgentSettings())
+	cancelled = RuntimeError("cancelled")
+	checker = Mock(side_effect=cancelled)
+	client.setCancellationChecker(checker)
+
+	def send(**params):
+		assert params["cancelCheck"] is checker
+		params["cancelCheck"]()
+
+	monkeypatch.setattr(vivo.agent.network, "sendRequest", send)
+	with pytest.raises(RuntimeError) as error:
+		client.nextAction("Open settings", _Screenshot(), [])
+	assert error.value is cancelled
+	checker.assert_called_once_with()
 
 
 def test_stream_keeps_text_thinking_replacement_and_api_error(vivo):

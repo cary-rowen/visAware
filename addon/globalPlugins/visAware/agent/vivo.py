@@ -6,6 +6,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 import copy
 from dataclasses import dataclass
 import json
@@ -39,11 +40,15 @@ class VivoAgentClient:
 		self.imageQuality = settings.imageQuality
 		self.enableThinking = settings.enableThinking
 		self.nvdacnUser, self.nvdacnPass = vivoAuth.getNvdacnCredentials()
+		self._cancellationChecker: Callable[[], None] | None = None
 		log.info(
 			f"Vis Aware agent using Vivo settings from {settings.source or 'Agent settings'}, "
 			f"model={vivoCompletions.MODEL}, imageQuality={self.imageQuality}, "
 			f"enableThinking={self.enableThinking}",
 		)
+
+	def setCancellationChecker(self, cancellationChecker: Callable[[], None]) -> None:
+		self._cancellationChecker = cancellationChecker
 
 	def nextAction(self, goal: str, screenshot: Screenshot, history: list[str]) -> AgentDecision:
 		prompt = self._buildPrompt(goal, screenshot, history)
@@ -67,7 +72,7 @@ class VivoAgentClient:
 			messages,
 			extra,
 		)
-		response = network.sendRequest(**requestParams, timeout=75)
+		response = network.sendRequest(**requestParams, timeout=75, cancelCheck=self._cancellationChecker)
 		try:
 			apiResult = response.json()
 		except ValueError as e:

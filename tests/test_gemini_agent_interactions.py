@@ -7,6 +7,7 @@ from pathlib import Path
 import sys
 import types
 import unittest
+from unittest.mock import Mock, patch
 
 
 class _FakeResponse:
@@ -121,7 +122,8 @@ def load_gemini_module():
 	]
 	loggingPath = Path(__file__).resolve().parents[1] / "addon/globalPlugins/visAware/requestLogging.py"
 	loggingSpec = importlib.util.spec_from_file_location(
-		"addon.globalPlugins.visAware.requestLogging", loggingPath,
+		"addon.globalPlugins.visAware.requestLogging",
+		loggingPath,
 	)
 	loggingModule = importlib.util.module_from_spec(loggingSpec)
 	sys.modules[loggingSpec.name] = loggingModule
@@ -166,10 +168,12 @@ def load_gemini_engine_module():
 	settingsModule.TextInputEngineSetting = settingsModule.ButtonEngineSetting
 	sys.modules[settingsModule.__name__] = settingsModule
 	_load_module(
-		"addon.globalPlugins.visAware._modelSettings", "addon/globalPlugins/visAware/_modelSettings.py",
+		"addon.globalPlugins.visAware._modelSettings",
+		"addon/globalPlugins/visAware/_modelSettings.py",
 	)
 	_load_module(
-		"addon.globalPlugins.visAware._geminiEngine", "addon/globalPlugins/visAware/_geminiEngine.py",
+		"addon.globalPlugins.visAware._geminiEngine",
+		"addon/globalPlugins/visAware/_geminiEngine.py",
 	)
 	baseModule = types.ModuleType("addon.globalPlugins.visAware.agent.engine")
 	baseModule.BaseAgentEngine = type(
@@ -272,6 +276,25 @@ class GeminiAgentInteractionsTestCase(unittest.TestCase):
 					self.assertEqual(image["resolution"], resolution)
 				else:
 					self.assertNotIn("resolution", image)
+
+	def test_next_action_propagates_network_cancellation(self) -> None:
+		module = load_gemini_module()
+		client = module.GeminiAgentClient(module.GeminiAgentSettings(apiKey="key", model="gemini-3.8-flash"))
+		cancelled = RuntimeError("cancelled")
+		checker = Mock(side_effect=cancelled)
+		client.setCancellationChecker(checker)
+
+		def sendRequest(**kwargs):
+			self.assertIs(kwargs["cancelCheck"], checker)
+			kwargs["cancelCheck"]()
+
+		with patch.object(module.network, "sendRequest", side_effect=sendRequest):
+			with self.assertRaises(RuntimeError) as error:
+				client.nextAction("Open settings", module.Screenshot(), [])
+		self.assertIs(error.exception, cancelled)
+		checker.assert_called_once_with()
+		self.assertIsNone(client._previousInteractionId)
+		self.assertIsNone(client._pendingFunctionCallId)
 
 	def test_next_action_continues_interaction_with_function_result(self) -> None:
 		module = load_gemini_module()
