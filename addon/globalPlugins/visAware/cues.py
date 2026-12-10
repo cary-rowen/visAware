@@ -15,6 +15,7 @@ import nvwave
 import queueHandler
 import tones
 import ui
+import wx
 from logHandler import log
 
 
@@ -132,14 +133,21 @@ class Beep:
 
 	@staticmethod
 	def playRising(stopEvent: threading.Event) -> None:
-		# 在工作线程播放一次上扬短音；间隔避免后一个 tones.beep 截断前一个。
+		# 音符在主线程依次调度；取消后已排队的音符也不再播放。
+		frequencies = (440, 550, 660, 880)
+
+		def playNext(index: int = 0) -> None:
+			if stopEvent.is_set():
+				return
+			try:
+				tones.beep(frequencies[index], 60)
+				if index + 1 < len(frequencies):
+					wx.CallLater(180, playNext, index + 1)
+			except Exception:
+				log.debugWarning("Could not play Vis Aware rising beep.", exc_info=True)
+
 		try:
-			for frequency in (440, 550, 660, 880):
-				if stopEvent.is_set():
-					return
-				tones.beep(frequency, 60)
-				if stopEvent.wait(0.18):
-					return
+			wx.CallAfter(playNext)
 		except Exception:
 			log.debugWarning("Could not play Vis Aware rising beep.", exc_info=True)
 

@@ -334,6 +334,7 @@ class AutoRecognitionP0TestCase(unittest.TestCase):
 		screenCaptureModule.captureNvdaPixels = lambda _imageInfo: self.fail(
 			"Old NVDA should not construct RecogImageInfo for the fallback path.",
 		)
+		screenCaptureModule.createScreenImageInfo = lambda *args: self.fail("Unexpected NVDA capture")
 		screenCaptureModule.imageFromNvdaPixels = lambda *_args: self.fail(
 			"Old NVDA should use ImageGrab for the fallback path.",
 		)
@@ -344,7 +345,7 @@ class AutoRecognitionP0TestCase(unittest.TestCase):
 		controller._activeKey = "key"
 		controller._captureAndDescribe(1, "key", (-10, 20, 30, 40), 0, None, None)
 
-		self.assertEqual(captureCalls, [{"bbox": (-10, 20, 20, 60)}])
+		self.assertEqual(captureCalls, [{"bbox": (-10, 20, 20, 60), "all_screens": True}])
 		controller.terminate()
 
 	def test_worker_keeps_only_latest_queued_task(self) -> None:
@@ -502,6 +503,7 @@ class AutoRecognitionP0TestCase(unittest.TestCase):
 			ScreenCaptureError=RuntimeError,
 			hasNvdaCapture=lambda: False,
 			captureNvdaPixels=Mock(),
+			createScreenImageInfo=Mock(),
 			imageFromNvdaPixels=Mock(),
 			isScreenCurtainCaptureSupported=lambda: True,
 		)

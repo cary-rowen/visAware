@@ -13,6 +13,7 @@ import config
 import NVDAObjects
 import ui
 from contentRecog import (
+	LinesWordsResult,
 	RecogImageInfo,
 	RecognitionResult,
 	SimpleTextResult,
@@ -21,7 +22,12 @@ from contentRecog import (
 from logHandler import log
 from PIL import Image, ImageGrab
 
-from ._screenCapture import captureNvdaPixels, imageFromNvdaPixels, isScreenCurtainCaptureSupported
+from ._screenCapture import (
+	captureNvdaPixels,
+	createScreenImageInfo,
+	imageFromNvdaPixels,
+	isScreenCurtainCaptureSupported,
+)
 from .exceptions import ApiError, AuthenticationError, CancellationError, NetworkError
 from . import recogHistory
 from .markdownRenderer import showMarkdownBrowseableMessage
@@ -96,7 +102,13 @@ class RecognitionRuntime:
 			ui.message(notVisibleMsg)
 			return None
 		try:
-			imageInfo = RecogImageInfo.createFromRecognizer(left, top, width, height, recognizer)
+			imageInfo = createScreenImageInfo(
+				left,
+				top,
+				width,
+				height,
+				recognizer.getResizeFactor(width, height),
+			)
 		except ValueError:
 			ui.message(notVisibleMsg)
 			return None
@@ -109,7 +121,7 @@ class RecognitionRuntime:
 					imageInfo.screenLeft + imageInfo.screenWidth,
 					imageInfo.screenTop + imageInfo.screenHeight,
 				)
-				recognizeImage = ImageGrab.grab(bbox=bbox)
+				recognizeImage = ImageGrab.grab(bbox=bbox, all_screens=True)
 			else:
 				recognizeImage = imageFromNvdaPixels(pixels, imageInfo)
 		except Exception:
@@ -329,7 +341,13 @@ class RecognitionRuntime:
 		ui.message(_("Recognition returned an unknown result type."))
 		self._activeEngine = None
 
-	def makeRecognitionCallback(self, recognitionSequence: int, streamResult: bool) -> Callable[[Any], None]:
+	def makeRecognitionCallback(
+		self,
+		recognitionSequence: int,
+		streamResult: bool,
+		*,
+		hasScreenCoordinates: bool = True,
+	) -> Callable[[Any], None]:
 		cueHandle = self._recognitionCue
 
 		def onResult(result: Any) -> None:
@@ -346,6 +364,12 @@ class RecognitionRuntime:
 			if streamResult:
 				self._onStreamingRecognitionResult(result)
 			else:
+				if not hasScreenCoordinates and isinstance(result, LinesWordsResult):
+					result = recogHistory.attachEntry(
+						SimpleTextResult(result.text),
+						recogHistory.getAttachedEntry(result),
+					)
+					result.forceVirtualDocument = True
 				self._onRecognitionResult(result)
 
 		return onResult
@@ -414,7 +438,11 @@ class RecognitionRuntime:
 			self._recognitionCue = self._taskCues.start()
 			if shouldStream:
 				self._streamingSpeechPresenter.start()
-			onResult = self.makeRecognitionCallback(recognitionSequence, shouldStream)
+			onResult = self.makeRecognitionCallback(
+				recognitionSequence,
+				shouldStream,
+				hasScreenCoordinates=currentSource != "clipboardImage",
+			)
 			if prompt is None:
 				engine.recognize(pixels, imageInfo, onResult)
 			else:

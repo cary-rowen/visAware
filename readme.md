@@ -26,8 +26,9 @@ local models such as Google's open-source Gemma models.
    **Image or image file on the clipboard**.
 5. Press `NVDA+alt+space` to start recognition using the selected mode:
     - A single press presents the result in an NVDA recognition result
-      document. For OCR results, press `Enter` or `Space` on text to click its
-      corresponding location. This is useful for custom-drawn windows that are
+      document. For OCR results from screen captures that include coordinates,
+      press `Enter` or `Space` on text to click its corresponding location.
+      This is useful for custom-drawn windows that are
       not accessible to screen readers.
     - The behavior of pressing twice depends on whether **Show text results in
       a browsable message** is selected in **General**. When selected, the
@@ -115,9 +116,10 @@ announced directly, or shown in browse mode, depending on the settings. Browse
 mode renders supported Markdown and mathematical formulas. Results can also be
 copied to the clipboard.
 
-When OCR results include coordinates, press `Enter` or `Space` on text in the
-recognition result document to simulate a mouse click at the corresponding
-location on the screen.
+When OCR results from screen captures include coordinates, press `Enter` or
+`Space` on text in the recognition result document to simulate a mouse click at
+the corresponding location on the screen. Results from clipboard images and
+image descriptions do not support clicking screen locations.
 
 Vis Aware retains only the most recent recognition result during the current
 NVDA session. For image description engines that support follow-up questions,

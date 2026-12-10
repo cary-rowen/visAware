@@ -8,13 +8,27 @@ from __future__ import annotations
 import hashlib
 from typing import TYPE_CHECKING
 
+from contentRecog import RecogImageInfo
+
 if TYPE_CHECKING:
-	from contentRecog import RecogImageInfo
 	from PIL import Image
 
 
 class ScreenCaptureError(RuntimeError):
 	"""Raised when the screen cannot be captured while Screen Curtain is active."""
+
+
+def createScreenImageInfo(
+	left: int,
+	top: int,
+	width: int,
+	height: int,
+	resizeFactor: float = 1,
+) -> RecogImageInfo:
+	# NVDA 2026.1/2026.2 的构造器拒绝负坐标，但副屏可以位于主屏左侧或上方。
+	imageInfo = RecogImageInfo(0, 0, width, height, resizeFactor)
+	imageInfo.screenLeft, imageInfo.screenTop = left, top
+	return imageInfo
 
 
 def makeScreenshotContentKey(image: Image.Image) -> tuple[str, Image.Image]:

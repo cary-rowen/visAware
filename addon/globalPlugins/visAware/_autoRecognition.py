@@ -1081,6 +1081,7 @@ class AutoRecognitionController:
 			from ._screenCapture import (
 				ScreenCaptureError,
 				captureNvdaPixels,
+				createScreenImageInfo,
 				hasNvdaCapture,
 				imageFromNvdaPixels,
 				isScreenCurtainCaptureSupported,
@@ -1092,12 +1093,12 @@ class AutoRecognitionController:
 			imageInfo = None
 			pixels = None
 			if hasNvdaCapture():
-				imageInfo = RecogImageInfo(left, top, width, height, 1)
+				imageInfo = createScreenImageInfo(left, top, width, height)
 				pixels = captureNvdaPixels(imageInfo)
 			elif not isScreenCurtainCaptureSupported():
 				raise ScreenCaptureError("Screen Curtain capture is unavailable in this NVDA version.")
 			if pixels is None:
-				image = ImageGrab.grab(bbox=(left, top, left + width, top + height))
+				image = ImageGrab.grab(bbox=(left, top, left + width, top + height), all_screens=True)
 			else:
 				assert imageInfo is not None
 				image = imageFromNvdaPixels(pixels, imageInfo)

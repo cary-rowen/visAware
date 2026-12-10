@@ -10,7 +10,7 @@ import base64
 import config
 from collections.abc import Iterator
 from contentRecog import ContentRecognizer, LinesWordsResult, RecogImageInfo
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from . import imageDescribers
 import json
 from logHandler import log
@@ -397,6 +397,7 @@ class BaseRecognizer(ContentRecognizer, AbstractEngine, ABC):
 		isAutomaticRecognition: bool = False,
 		runInBackground: bool = True,
 		cancellationEvent: Event | None = None,
+		cancellationChecker: Callable[[], None] | None = None,
 		logErrors: bool = True,
 	) -> None:
 		"""
@@ -409,13 +410,20 @@ class BaseRecognizer(ContentRecognizer, AbstractEngine, ABC):
 		:param onResult: The callback function to be called with the result.
 		:param runInBackground: False to run on the caller's existing worker thread.
 		:param cancellationEvent: An already armed event for serialized recognition.
+		:param cancellationChecker: Additional request validity check, including while waiting for the network.
 		:param logErrors: False when the caller logs errors delivered to onResult.
 		"""
 		if cancellationEvent is None:
 			cancellationEvent = Event()
+
+		def checkCancelled() -> None:
+			self._checkCancelled(cancellationEvent)
+			if cancellationChecker is not None:
+				cancellationChecker()
+
 		request = self._buildRecognitionRequest(
 			isAutomaticRecognition,
-			lambda: self._checkCancelled(cancellationEvent),
+			checkCancelled,
 			logErrors=logErrors,
 		)
 		self._cancellationEvent = cancellationEvent
@@ -474,7 +482,9 @@ class BaseRecognizer(ContentRecognizer, AbstractEngine, ABC):
 		self._checkCancelled(cancellationEvent)
 		if config.conf["visAwareGeneral"]["verboseDebugLogging"]:
 			log.debug(f"Request Params for {self.name}: {redactForLog(requestParams)}")
-		requestParams["cancelCheck"] = lambda: self._checkCancelled(cancellationEvent)
+		requestParams["cancelCheck"] = request.cancellationChecker or (
+			lambda: self._checkCancelled(cancellationEvent)
+		)
 		if request.isAutomaticRecognition:
 			requestParams["timeout"] = AUTO_RECOGNITION_REQUEST_TIMEOUT
 		if request.streamResult and self.supportsStreaming:
@@ -852,11 +862,24 @@ class BaseDescriber(BaseRecognizer):
 			self.prompt = DEFAULT_AUTO_RECOGNITION_PROMPT
 
 	def _convertToLineResultFormat(self, apiResult: dict) -> list:
-		"""Converts plain image-description text into a single-line virtual document result."""
-		text = self.extractText(apiResult)
-		if not text:
-			return []
-		return [[{"x": 0, "y": 0, "width": 1, "height": 1, "text": text}]]
+		return []
+
+	def _handleStandardResponse(
+		self,
+		requestParams: dict,
+		imageInfo: RecogImageInfo,
+		cancellationEvent: Event,
+		request: RecognitionRequest,
+	) -> Any:
+		result = super()._handleStandardResponse(
+			requestParams,
+			imageInfo,
+			cancellationEvent,
+			replace(request, textResult=True),
+		)
+		if not request.textResult:
+			result.forceVirtualDocument = True
+		return result
 
 	def askQuestion(
 		self,

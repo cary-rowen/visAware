@@ -14,7 +14,7 @@ import pytest
 
 from tests.test_agent_controller import loadMultiPressAction
 from tests.test_request_log_redaction import load_recog_handler_module
-from tests.test_task_cues import loadMethods
+from tests.test_task_cues import Clock, loadMethods
 
 
 @pytest.fixture
@@ -224,17 +224,9 @@ def loadVideoAccessModules():
 	stubs[package].__path__ = [str(Path(__file__).resolve().parents[1] / "addon/globalPlugins/visAware")]
 	stubs["addonHandler"].initTranslation = lambda: None
 	stubs["config"].conf = {"visAwareGeneral": {"videoAccessSubtitleLanguage": "both"}}
-	stubs["contentRecog"].RecogImageInfo = Mock(
-		side_effect=lambda left, top, width, height, resizeFactor: SimpleNamespace(
-			screenLeft=left,
-			screenTop=top,
-			screenWidth=width,
-			screenHeight=height,
-			resizeFactor=resizeFactor,
-			recogWidth=int(width * resizeFactor),
-			recogHeight=int(height * resizeFactor),
-		),
-	)
+	from tests.test_screen_capture import RecogImageInfo
+
+	stubs["contentRecog"].RecogImageInfo = RecogImageInfo
 	stubs["winAPI.winUser.constants"].SystemMetrics = SimpleNamespace(
 		X_VIRTUAL_SCREEN=76,
 		Y_VIRTUAL_SCREEN=77,
@@ -962,8 +954,8 @@ class VideoAccessTestCase(unittest.TestCase):
 		self.module.captureNvdaPixels.return_value = b"pixels"
 		self.module.ImageGrab.grab = Mock()
 		image = controller._capture()
-		self.module.RecogImageInfo.assert_called_once_with(-1920, -200, 1920, 1080, 1)
 		imageInfo = self.module.captureNvdaPixels.call_args.args[0]
+		self.assertEqual((-1920, -200), (imageInfo.screenLeft, imageInfo.screenTop))
 		self.assertEqual((1920, 1080), (imageInfo.recogWidth, imageInfo.recogHeight))
 		self.module.imageFromNvdaPixels.assert_called_once_with(b"pixels", imageInfo)
 		self.assertIs(image, self.module.imageFromNvdaPixels.return_value)
@@ -1039,7 +1031,7 @@ class VideoAccessTestCase(unittest.TestCase):
 		self.assertEqual("No subtitles found.\nThe screenshot shows a video without subtitles.", message)
 		self.assertIn("Respond in zh_CN", locator.prompt)
 		self.module.Beep.play.assert_not_called()
-		self.module.Beep.playRising.assert_called_once_with(controller._stopEvent)
+		self.module.Beep.playRising.assert_called_once_with(controller._startupCue)
 		controller.terminate()
 		self.assertEqual(2, self.module.ui.message.call_count)
 
@@ -1161,7 +1153,7 @@ class VideoAccessTestCase(unittest.TestCase):
 				"Event": Event,
 				"current_thread": current_thread,
 				"RecognitionRequest": SimpleNamespace,
-				"RecogImageInfo": self.module.RecogImageInfo,
+				"RecogImageInfo": lambda *args: object(),
 				"CancellationError": self.module.CancellationError,
 				"log": self.module.log,
 				"wx": self.module.wx,
@@ -1195,7 +1187,7 @@ class VideoAccessTestCase(unittest.TestCase):
 		self.assertEqual(7, self.module.captureNvdaPixels.call_count)
 		self.module.ImageGrab.grab.assert_not_called()
 		locator.recognizeImage.assert_called_once()
-		self.module.Beep.playRising.assert_called_once_with(controller._stopEvent)
+		self.module.Beep.playRising.assert_called_once_with(controller._startupCue)
 		self.module.Beep.play.assert_called_once_with("success")
 		self.assertEqual(8, ocr.recognizeImage.call_count)
 		image.crop.assert_called_with((0, 738, 500, 852))
@@ -1241,6 +1233,72 @@ def test_windowed_capture_allowed_but_focus_loss_discards_speech_and_stops_captu
 		raise AssertionError("Focus loss must stop capture")
 	assert not controller._regionValid
 	m.captureNvdaPixels.assert_not_called()
+
+
+@pytest.mark.parametrize("outcome", ["located", "no-subtitles", "failed", "cancelled"])
+def test_startup_cue_stops_before_results_and_first_live_frame_has_no_fixed_delay(outcome):
+	m = loadVideoAccessModules().runtime
+	c = m.VideoAccessController()
+	clock = Clock()
+	tones = Mock()
+	m.Beep = loadMethods(
+		"cues.py",
+		"Beep",
+		{"playRising"},
+		{
+			"wx": SimpleNamespace(CallAfter=clock.callAfter, CallLater=clock.callLater),
+			"tones": tones,
+			"log": m.log,
+		},
+	)
+	startup, live, nextFrame = (SimpleNamespace(size=(500, 1000)) for _ in range(3))
+	c._capture = Mock(side_effect=[startup, live, nextFrame])
+	c._stopEvent = Mock(wraps=Event())
+	m.time = SimpleNamespace(perf_counter=lambda: clock.now / 1000)
+
+	def wait(delay):
+		clock.advance(delay * 1000)
+		return c._stopEvent.is_set()
+
+	c._stopEvent.wait.side_effect = wait
+	started = []
+
+	def locate(image):
+		assert image is startup
+		started.append(clock.now)
+		clock.flush()
+		if outcome == "failed":
+			raise RuntimeError("location failed")
+		if outcome == "cancelled":
+			c.stop(False)
+			c._checkStopped()
+		return outcome == "located"
+
+	c._locate = locate
+	frames = []
+
+	def recognize(image, cycle, *, allowSpeech=True):
+		assert c._startupCue.is_set()
+		frames.append((image, allowSpeech, clock.now))
+		return image is not nextFrame
+
+	c._recognize = recognize
+
+	def describe(image):
+		assert image is startup
+		assert c._startupCue.is_set()
+
+	c._describeStartupImage = Mock(side_effect=describe)
+	c._run()
+	assert started == [0], "Startup audio delayed subtitle location"
+	assert c._startupCue.is_set()
+	clock.advance(1000)
+	tones.beep.assert_called_once_with(440, 60)
+	if outcome == "located":
+		assert frames == [(startup, False, 0), (live, True, 0), (nextFrame, True, 500)]
+	else:
+		assert frames == []
+	assert c._describeStartupImage.call_count == int(outcome == "no-subtitles")
 
 
 @pytest.mark.parametrize("setting", [None, True, False])

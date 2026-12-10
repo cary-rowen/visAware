@@ -16,7 +16,6 @@ import config
 import languageHandler
 import ui
 import wx
-from contentRecog import RecogImageInfo
 from gui.message import ReturnCode
 from logHandler import log
 from PIL import Image, ImageGrab
@@ -28,6 +27,7 @@ from .recogHandler import AUTO_RECOGNITION_CURRENT_ENGINE_NAME, CustomOCRHandler
 from ._screenCapture import (
 	ScreenCaptureError,
 	captureNvdaPixels,
+	createScreenImageInfo,
 	imageFromNvdaPixels,
 	makeScreenshotContentKey,
 )
@@ -60,6 +60,7 @@ class VideoAccessController:
 		self._stopEvent = Event()
 		# 引擎 terminate 会取消请求；与用户停止分开，避免吞掉正常结束时排队的状态提示。
 		self._requestEvent = Event()
+		self._startupCue = Event()
 		self._waitingCue: Event | None = None
 		self._thread: Thread | None = None
 		self._locator: Any = None
@@ -123,6 +124,7 @@ class VideoAccessController:
 			return False
 		self._stopEvent = Event()
 		self._requestEvent = Event()
+		self._startupCue = Event()
 		self._deduplicator = SubtitleDeduplicator()
 		self._languageTops = {}
 		self._ocrCache = None
@@ -141,6 +143,7 @@ class VideoAccessController:
 		wasRunning = self.isRunning
 		self._stopEvent.set()
 		self._requestEvent.set()
+		self._startupCue.set()
 		if self._waitingCue is not None:
 			self._waitingCue.set()
 		if self._languageDialog:
@@ -213,12 +216,14 @@ class VideoAccessController:
 				isAutomaticRecognition=True,
 				runInBackground=False,
 				cancellationEvent=self._requestEvent,
+				cancellationChecker=self._checkCaptureCurrent,
 				logErrors=False,
 			)
 			# 网络请求已在本线程结束，只等待 NVDA 主线程交付回调。
 			deadline = time.monotonic() + 10
 			while not done.wait(0.05):
 				self._checkStopped()
+				self._checkCaptureCurrent()
 				if time.monotonic() >= deadline:
 					raise TimeoutError("NVDA did not deliver the recognition callback")
 			self._checkStopped()
@@ -275,6 +280,7 @@ class VideoAccessController:
 	def _checkCaptureCurrent(self) -> None:
 		if self._stopOnWindowChange and not self._isCaptureCurrent():
 			self._regionValid = False
+			self._requestEvent.set()
 			# Translators: Stop using saved coordinates after moving/resizing the video window or switching apps.
 			raise CaptureWindowChangedError(
 				_("Video window changed. Return to the video and start Video Access again."),
@@ -284,7 +290,7 @@ class VideoAccessController:
 		self._checkCaptureCurrent()
 		assert self._captureBox is not None
 		left, top, right, bottom = self._captureBox
-		imageInfo = RecogImageInfo(left, top, right - left, bottom - top, 1)
+		imageInfo = createScreenImageInfo(left, top, right - left, bottom - top)
 		pixels = captureNvdaPixels(imageInfo)
 		if pixels is None:
 			return ImageGrab.grab(bbox=self._captureBox, all_screens=True).convert("RGB")
@@ -297,17 +303,21 @@ class VideoAccessController:
 			# Translators: Video Access is beginning to locate subtitles in the screenshot.
 			self._notify(_("Looking for subtitle area."))
 			image = self._capture()
-			Beep.playRising(self._stopEvent)
+			Beep.playRising(self._startupCue)
 			self._checkStopped()
 			imageSize = image.size
-			if not self._locate(image):
+			try:
+				located = self._locate(image)
+			finally:
+				self._startupCue.set()
+			if not located:
 				self._describeStartupImage(image)
 				return
 			cycle = 1
 			if not self._recognize(image, cycle, allowSpeech=False):
 				return
 			errorReported = False
-			delay = 0.5
+			delay = 0
 			while not self._stopEvent.wait(delay):
 				cycle += 1
 				startedAt = time.perf_counter()
@@ -347,6 +357,7 @@ class VideoAccessController:
 			# Translators: A failure that prevents subtitle recognition from starting or continuing.
 			self._notify(_("Video Access stopped: {error}").format(error=error))
 		finally:
+			self._startupCue.set()
 			self._regionValid = False
 			self._releaseEngines()
 			self._thread = None
@@ -381,7 +392,7 @@ class VideoAccessController:
 			)
 			value = self._request(self._locator, image, "description")
 			message += "\n" + value.text.strip()
-		except CancellationError:
+		except (CancellationError, CaptureWindowChangedError):
 			raise
 		except Exception:
 			log.warning("Video Access startup image description failed.", exc_info=True)

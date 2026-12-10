@@ -20,7 +20,6 @@ from typing import Any, TYPE_CHECKING
 from collections.abc import Callable
 from scriptHandler import script
 from contentRecog import (
-	RecogImageInfo,
 	LinesWordsResult,
 	RecognitionResult,
 	SimpleTextResult,
@@ -479,14 +478,6 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 		response = historyEntry.get("response")
 		if engine is None or response is None:
 			return None
-		try:
-			lineResult = engine._convertToLineResultFormat(response)
-		except Exception:
-			log.warning("Failed to replay previous recognition result as line data.", exc_info=True)
-			lineResult = None
-		dummyInfo = RecogImageInfo(0, 0, 1, 1, 1)
-		if lineResult:
-			return LinesWordsResult(lineResult, dummyInfo)
 		try:
 			resultText = engine.extractText(response)
 		except Exception:

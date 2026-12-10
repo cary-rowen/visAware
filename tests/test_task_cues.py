@@ -20,8 +20,12 @@ class Clock:
 		self.queue = []
 		self.isMainThread = True
 
-	def callLater(self, delay, callback):
-		timer = types.SimpleNamespace(deadline=self.now + delay, callback=callback, stopped=False)
+	def callLater(self, delay, callback, *args):
+		timer = types.SimpleNamespace(
+			deadline=self.now + delay,
+			callback=lambda: callback(*args),
+			stopped=False,
+		)
 		timer.Stop = lambda: setattr(timer, "stopped", True)
 		self.timers.append(timer)
 		return timer
@@ -63,6 +67,63 @@ def loadMethods(fileName, className, methodNames, namespace):
 	)
 	exec(compile(ast.fix_missing_locations(tree), fileName, "exec"), namespace)
 	return namespace[className]
+
+
+class RisingCueTestCase(unittest.TestCase):
+	def setUp(self):
+		self.clock = Clock()
+		self.tones = Mock()
+		self.log = Mock()
+		self.beep = loadMethods(
+			"cues.py",
+			"Beep",
+			{"playRising"},
+			{
+				"wx": types.SimpleNamespace(CallAfter=self.clock.callAfter, CallLater=self.clock.callLater),
+				"tones": self.tones,
+				"log": self.log,
+			},
+		)
+
+	def test_rising_cue_schedules_without_blocking_and_finishes_once(self):
+		stop = Mock(wraps=Event())
+		self.beep.playRising(stop)
+		self.tones.beep.assert_not_called()
+		self.clock.flush()
+		self.clock.advance(1000)
+		self.assertEqual(
+			self.tones.beep.call_args_list,
+			[unittest.mock.call(frequency, 60) for frequency in (440, 550, 660, 880)],
+		)
+		stop.wait.assert_not_called()
+		self.assertFalse(stop.is_set())
+		self.clock.advance(1000)
+		self.assertEqual(4, self.tones.beep.call_count)
+
+	def test_cancelled_start_cannot_play_after_result_or_restart(self):
+		for beforeFirstTone in (True, False):
+			with self.subTest(beforeFirstTone=beforeFirstTone):
+				old = Event()
+				self.beep.playRising(old)
+				if not beforeFirstTone:
+					self.clock.flush()
+				old.set()
+				self.tones.reset_mock()
+				new = Event()
+				self.beep.playRising(new)
+				self.clock.flush()
+				self.tones.beep.assert_called_once_with(440, 60)
+				new.set()
+				self.clock.advance(1000)
+				self.tones.beep.assert_called_once_with(440, 60)
+
+	def test_audio_failure_ends_sequence_without_escaping(self):
+		self.tones.beep.side_effect = OSError("audio unavailable")
+		self.beep.playRising(Event())
+		self.clock.flush()
+		self.clock.advance(1000)
+		self.tones.beep.assert_called_once()
+		self.log.debugWarning.assert_called_once()
 
 
 class TaskCuesTestCase(unittest.TestCase):
