@@ -7,9 +7,12 @@
 from __future__ import annotations
 
 import addonHandler
+from contentRecog import RecogImageInfo
+from dataclasses import replace
 import json
 from logHandler import log
 from PIL import Image
+from threading import Event
 from typing import Any
 
 from .._ollamaClient import (
@@ -107,6 +110,7 @@ class CustomContentRecognizer(OllamaEngineMixin, BaseRecognizer):
 	isStreaming = False
 	supportsStreaming = True
 	_prompt: str = DEFAULT_OLLAMA_OCR_PROMPT
+	_outputContent: str = "text"
 	_uploadedImageSize: tuple[int, int] | None = None
 
 	@property
@@ -139,6 +143,12 @@ class CustomContentRecognizer(OllamaEngineMixin, BaseRecognizer):
 				optionsPropertyName="availableModels",
 			),
 			self.autoRecognitionModelSetting(),
+			ChoiceEngineSetting(
+				name="outputContent",
+				# Translators: Selects whether Ollama OCR requests text alone or text with screen coordinates.
+				displayNameWithAccelerator=_("Output &content"),
+				optionsPropertyName="availableOutputContents",
+			),
 			BooleanEngineSetting(
 				name="useStreaming",
 				# Translators: The label for an engine setting to enable streaming output.
@@ -153,6 +163,25 @@ class CustomContentRecognizer(OllamaEngineMixin, BaseRecognizer):
 			),
 			self.autoRecognitionPromptSetting(),
 		]
+
+	@property
+	def availableOutputContents(self) -> dict:
+		return self.generateStringSettings(
+			{
+				# Translators: OCR output containing text without screen coordinates.
+				"text": _("Text"),
+				# Translators: OCR output containing text and its screen coordinates.
+				"coordinates": _("Text and coordinates"),
+			},
+		)
+
+	@property
+	def outputContent(self) -> str:
+		return self._outputContent
+
+	@outputContent.setter
+	def outputContent(self, value: str) -> None:
+		self._outputContent = value if value in self.availableOutputContents else "text"
 
 	@property
 	def prompt(self) -> str:
@@ -186,17 +215,35 @@ class CustomContentRecognizer(OllamaEngineMixin, BaseRecognizer):
 		"""Builds the Ollama generate request for OCR."""
 		modelName = self._resolveModel()
 		imageBase64 = imageContent.decode("ascii")
-		structuredResult = not request.textResult
+		structuredResult = not request.textResult and self.outputContent == "coordinates"
 		payload = {
 			"model": modelName,
 			"system": DEFAULT_OLLAMA_OCR_SYSTEM_PROMPT,
 			"prompt": self._buildStructuredPrompt() if structuredResult else self.prompt,
 			"images": [imageBase64],
-			"stream": request.streamResult and not structuredResult,
+			"stream": request.streamResult and request.textResult,
 		}
 		if structuredResult:
 			payload["format"] = OLLAMA_OCR_RESULT_SCHEMA
 		return self._buildOllamaRequestParams("generate", payload)
+
+	def _handleStandardResponse(
+		self,
+		requestParams: dict,
+		imageInfo: RecogImageInfo,
+		cancellationEvent: Event,
+		request: RecognitionRequest,
+	) -> Any:
+		forceVirtualDocument = not request.textResult and "format" not in requestParams["json"]
+		result = super()._handleStandardResponse(
+			requestParams,
+			imageInfo,
+			cancellationEvent,
+			replace(request, textResult=True) if forceVirtualDocument else request,
+		)
+		if forceVirtualDocument:
+			result.forceVirtualDocument = True
+		return result
 
 	def processApiResult(self, result: bytes) -> str | bool:
 		"""Handles error checking for Ollama generate responses."""

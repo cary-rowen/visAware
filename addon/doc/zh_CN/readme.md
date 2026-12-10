@@ -167,6 +167,8 @@ Apple Vision Server 是一个局域网 OCR 引擎。Vis Aware 会将所选图像
 
 API 密钥是可选的。Ollama 引擎需要支持视觉能力的模型，例如 Gemma 4；仅当模型返回有效的结构化 OCR 数据时，Ollama 才会提供屏幕坐标。
 
+Ollama OCR 设置中的**输出内容**默认为**文字**，单按会打开纯文本识别结果文档。如果模型支持 OCR 坐标输出，且需要通过识别结果点击原画面中的文字，可选择**文字和坐标**。两种选项下，单按都打开结果文档，双按行为不变。模型需要专用的识别指令时，可填写**自定义提示词**。
+
 ### 其他引擎
 
 * PaddleOCR 支持 AI Studio 托管任务 API、AI Studio 部署服务和自托管 PaddleOCR 服务；可在引擎设置中选择 PaddleOCR 或 PaddleOCR-VL 作为服务类型。

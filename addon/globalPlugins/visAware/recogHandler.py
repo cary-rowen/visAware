@@ -474,12 +474,9 @@ class BaseRecognizer(ContentRecognizer, AbstractEngine, ABC):
 		self._checkCancelled(cancellationEvent)
 		if config.conf["visAwareGeneral"]["verboseDebugLogging"]:
 			log.debug(f"Request Params for {self.name}: {redactForLog(requestParams)}")
+		requestParams["cancelCheck"] = lambda: self._checkCancelled(cancellationEvent)
 		if request.isAutomaticRecognition:
-			requestParams = {
-				**requestParams,
-				"cancelCheck": lambda: self._checkCancelled(cancellationEvent),
-				"timeout": AUTO_RECOGNITION_REQUEST_TIMEOUT,
-			}
+			requestParams["timeout"] = AUTO_RECOGNITION_REQUEST_TIMEOUT
 		if request.streamResult and self.supportsStreaming:
 			self._handleStreamingResponse(requestParams, onResult, cancellationEvent, request)
 		else:

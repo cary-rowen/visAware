@@ -320,6 +320,10 @@ class RequestLogRedactionTestCase(unittest.TestCase):
 		manualRequest = self.module.RecognitionRequest(textResult=False, streamResult=False)
 		engine._runRecognition(object(), object(), lambda _result: None, cancellationEvent, manualRequest)
 		self.assertEqual(capturedParams["method"], "POST")
+		self.assertNotIn("timeout", capturedParams)
+		cancellationEvent.set()
+		with self.assertRaises(self.module.CancellationError):
+			capturedParams["cancelCheck"]()
 
 	def test_automatic_recognition_can_reuse_the_controller_worker(self) -> None:
 		workerThreads = []

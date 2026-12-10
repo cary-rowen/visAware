@@ -300,6 +300,13 @@ The API key is optional. Ollama engines require a vision-capable model, such
 as Gemma 4. Ollama provides screen coordinates for OCR only when the model returns
 valid structured OCR data.
 
+In the Ollama OCR settings, **Output content** defaults to **Text**. A single
+press opens a plain-text recognition document. Choose **Text and coordinates**
+only if your model supports OCR coordinate output and you need to click the
+original text on screen from the recognition results. Both options open a
+document on a single press; double-press behavior is unchanged. Use **Custom
+prompt** if your model requires a specific OCR instruction.
+
 ### Other engines
 
 * PaddleOCR supports an AI Studio hosted task API, an AI Studio deployed

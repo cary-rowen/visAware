@@ -2233,6 +2233,21 @@ msgstr "自定义提示词(&P)"
 msgid "Ollama OCR returned an empty response."
 msgstr "Ollama OCR 返回了空响应。"
 
+#. Translators: Selects whether Ollama OCR requests text alone or text with screen coordinates.
+#: addon/globalPlugins/visAware/contentRecognizers/ollamaOCR.py
+msgid "Output &content"
+msgstr "输出内容(&C)"
+
+#. Translators: OCR output containing text without screen coordinates.
+#: addon/globalPlugins/visAware/contentRecognizers/ollamaOCR.py
+msgid "Text"
+msgstr "文字"
+
+#. Translators: OCR output containing text and its screen coordinates.
+#: addon/globalPlugins/visAware/contentRecognizers/ollamaOCR.py
+msgid "Text and coordinates"
+msgstr "文字和坐标"
+
 #. Translators: An error message for malformed Ollama OCR structured JSON.
 #: addon\globalPlugins\visAware\contentRecognizers\ollamaOCR.py:289
 msgid "Ollama OCR returned invalid JSON."
