@@ -123,6 +123,24 @@ class VideoAccessPanel(SettingsPanel):
 		)
 		self.languageChoice = language
 		language.SetSelection(self.languageValues.index(preference))
+		self.stopOnWindowChange = helper.addItem(
+			wx.CheckBox(
+				self,
+				# Translators: Stop on switching apps or moving/resizing the video window; applies next session.
+				label=_("Stop recognition when the &window changes (next start)"),
+			),
+		)
+		self.stopOnWindowChange.SetValue(bool(general.get("videoAccessStopOnWindowChange", True)))
+		windowNotice = wx.StaticText(
+			self,
+			label=_(
+				"When unchecked, recognition continues in the original screen area."
+				" Covering windows may be read or sent to the locator."
+				" Restart recognition after moving or resizing the video window.",
+			),
+		)
+		windowNotice.Wrap(self.scaleSize(420))
+		helper.addItem(windowNotice)
 		notice = wx.StaticText(
 			self,
 			label=_(
@@ -141,3 +159,4 @@ class VideoAccessPanel(SettingsPanel):
 		general["videoAccessLocatorEngine"] = self.locatorValues[max(0, locatorSelection)]
 		selection = self.languageChoice.GetSelection()
 		general["videoAccessSubtitleLanguage"] = self.languageValues[max(0, selection)]
+		general["videoAccessStopOnWindowChange"] = self.stopOnWindowChange.IsChecked()

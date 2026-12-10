@@ -73,6 +73,7 @@ class VideoAccessController:
 		self._deduplicator = SubtitleDeduplicator()
 		self._regionVersion = 0
 		self._regionValid = True
+		self._stopOnWindowChange = True
 		self._missingResults = 0
 		self._missingLocationAttempts = 0
 		self._nextLocationAt = 0.0
@@ -96,6 +97,7 @@ class VideoAccessController:
 			ui.message(_("Open the video window, then start Video Access again."))
 			return False
 		general = cast(Any, config.conf)["visAwareGeneral"]
+		self._stopOnWindowChange = bool(general.get("videoAccessStopOnWindowChange", True))
 		engineName = str(general.get("videoAccessLocatorEngine", AUTO_RECOGNITION_CURRENT_ENGINE_NAME))
 		if engineName == AUTO_RECOGNITION_CURRENT_ENGINE_NAME:
 			currentEngine = ImageDescriberHandler.getCurrentEngine()
@@ -176,7 +178,7 @@ class VideoAccessController:
 				and (
 					regionVersion != self._regionVersion
 					or not self._regionValid
-					or not self._isCaptureCurrent()
+					or (self._stopOnWindowChange and not self._isCaptureCurrent())
 				),
 			)
 			if not discarded:
@@ -270,7 +272,7 @@ class VideoAccessController:
 		)
 
 	def _checkCaptureCurrent(self) -> None:
-		if not self._isCaptureCurrent():
+		if self._stopOnWindowChange and not self._isCaptureCurrent():
 			self._regionValid = False
 			# Translators: Stop using saved coordinates after moving/resizing the video window or switching apps.
 			raise CaptureWindowChangedError(

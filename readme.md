@@ -61,7 +61,7 @@ OCR and image description support the following recognition sources:
 
 AI Agent captures the full screen directly and does not use the selected
 recognition source.
-VideoAccess always captures the foreground window.
+VideoAccess captures the screen area occupied by the foreground window at startup.
 
 ## Settings
 
@@ -77,7 +77,7 @@ The settings dialog contains these panels:
   fetching, and the web-image screenshot preference.
 * **OCR**, **Image description**, and **AI Agent**: the current engine, engine
   enablement, and settings provided by each engine.
-* **VideoAccess**: subtitle locator and subtitle language.
+* **VideoAccess**: subtitle locator, subtitle language, and whether to stop when the window changes.
 * **AI decisions**: credentials and a connection test for the shared Gemini
   Decision service. This is an internal capability for recognition features,
   not an additional recognition mode.
@@ -222,9 +222,14 @@ results are not cached. This saves repeated OCR on static frames without detecti
 the player's pause state or interrupting speech already in progress.
 
 If location fails, Video Access announces that no subtitles were found, briefly
-describes the screenshot, and stops. Restart on a clear subtitle frame. Switching
-applications or moving/resizing the captured window stops reading to avoid using
-stale screen coordinates. Capture is clipped to the visible desktop and supports
+describes the screenshot, and stops. Restart on a clear subtitle frame. By default,
+switching applications or moving/resizing the captured window stops reading to avoid
+using stale screen coordinates. You can uncheck **Stop recognition when the window
+changes (next start)** in VideoAccess settings. The change applies next time you start
+recognition. When unchecked, capture continues in the original screen area, so covering
+windows may be read or sent to the locator during relocation. It does not capture a
+hidden video window. Restart recognition after moving or resizing the video window.
+Capture is clipped to the visible desktop and supports
 negative monitor coordinates. Four consecutive results missing the selected language
 can trigger a fresh location, at least 30 seconds after the previous location attempt.
 Each empty episode allows at most two fallback attempts; reading the selected language

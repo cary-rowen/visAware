@@ -80,6 +80,7 @@ GENERAL_CONFIG_SPEC = {
 	"verboseDebugLogging": "boolean(default=False)",
 	"videoAccessLocatorEngine": 'string(default="current")',
 	"videoAccessSubtitleLanguage": 'string(default="")',
+	"videoAccessStopOnWindowChange": "boolean(default=True)",
 	"engineType": 'option("OCR", "ImageDescriber", "Agent", "VideoAccess", default="OCR")',
 	"sourceType": 'option("navigatorObject", "clipboardImage", "wholeDesktop", "foreGroundWindow", default="navigatorObject")',
 	"excludedSourceTypes": "list(default=list())",

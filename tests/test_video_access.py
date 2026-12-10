@@ -621,6 +621,7 @@ class VideoAccessTestCase(unittest.TestCase):
 
 	def test_queued_speech_is_discarded_after_stop_new_session_or_region_change(self):
 		controller = self.module.VideoAccessController()
+		controller._stopOnWindowChange = False
 		controller._selectCaptureWindow()
 		queued = []
 		self.module.wx.CallAfter = lambda callback: queued.append(callback)
@@ -871,6 +872,7 @@ class VideoAccessTestCase(unittest.TestCase):
 
 		self.gui.wx.Choice = object
 		self.gui.wx.StaticText = Mock()
+		self.gui.wx.CheckBox = Mock()
 		panel = self.gui.VideoAccessPanel()
 		panel.scaleSize = lambda value: value
 		with patch.object(
@@ -879,7 +881,10 @@ class VideoAccessTestCase(unittest.TestCase):
 			return_value=Mock(addLabeledControl=addControl, addItem=lambda item: item),
 		):
 			panel.makeSettings(object())
+		panel.stopOnWindowChange.SetValue.assert_called_once_with(True)
+		panel.stopOnWindowChange.IsChecked.return_value = False
 		panel.onSave()
+		self.assertFalse(conf["videoAccessStopOnWindowChange"])
 		self.assertEqual("removed-engine", conf["videoAccessLocatorEngine"])
 		self.assertIn("new-provider", panel.locatorValues)
 		self.assertNotIn("caption", panel.locatorValues)
@@ -889,6 +894,13 @@ class VideoAccessTestCase(unittest.TestCase):
 		panel.onSave()
 		self.assertEqual("new-provider", conf["videoAccessLocatorEngine"])
 		self.assertEqual("en", conf["videoAccessSubtitleLanguage"])
+		with patch.object(
+			self.gui,
+			"BoxSizerHelper",
+			return_value=Mock(addLabeledControl=addControl, addItem=lambda item: item),
+		):
+			panel.makeSettings(object())
+		panel.stopOnWindowChange.SetValue.assert_called_with(False)
 
 	def test_capture_uses_only_the_fullscreen_monitor_without_resizing(self):
 		controller = self.module.VideoAccessController()
@@ -1146,6 +1158,58 @@ def test_windowed_capture_allowed_but_focus_loss_discards_speech_and_stops_captu
 		raise AssertionError("Focus loss must stop capture")
 	assert not controller._regionValid
 	m.captureNvdaPixels.assert_not_called()
+
+
+@pytest.mark.parametrize("setting", [None, True, False])
+@pytest.mark.parametrize("change", ["foreground", "geometry"])
+def test_window_change_option_controls_capture_requests_and_speech_for_the_session(setting, change):
+	m = loadVideoAccessModules().runtime
+	general = m.config.conf["visAwareGeneral"]
+	general["videoAccessLocatorEngine"] = "gemini"
+	if setting is not None:
+		general["videoAccessStopOnWindowChange"] = setting
+	c = m.VideoAccessController()
+	with patch.object(m, "Thread"):
+		assert c.start()
+	# 保存设置不改变已启动的会话。
+	general["videoAccessStopOnWindowChange"] = setting is False
+	queued = []
+	m.wx.CallAfter = queued.append
+	c._notify("subtitle", cycle=1)
+	if change == "foreground":
+		m.user32.GetForegroundWindow.return_value = 2
+	else:
+
+		def getWindowRect(window, pointer):
+			pointer._obj.left, pointer._obj.top, pointer._obj.right, pointer._obj.bottom = 10, 20, 600, 900
+			return True
+
+		m.user32.GetWindowRect.side_effect = getWindowRect
+	assert not c._isCaptureCurrent()
+	queued.pop()()
+	m.wx.CallAfter = lambda callback: callback()
+	m.ImageGrab.grab = Mock()
+	value = SimpleNamespace(text="subtitle", data=[])
+	engine = SimpleNamespace(
+		recognizeImage=Mock(side_effect=lambda image, callback, **kwargs: callback(value))
+	)
+	if setting is False:
+		c._capture()
+		m.ImageGrab.grab.assert_called_once_with(bbox=(0, 0, 500, 1000), all_screens=True)
+		assert c._request(engine, object(), "ocr") is value
+		m.ui.message.assert_called_once_with("subtitle")
+		assert c._chooseSubtitleLanguage()
+		assert c._regionValid
+	else:
+		with pytest.raises(m.CaptureWindowChangedError):
+			c._capture()
+		with pytest.raises(m.CaptureWindowChangedError):
+			c._request(engine, object(), "ocr")
+		engine.recognizeImage.assert_not_called()
+		m.captureNvdaPixels.assert_not_called()
+		m.ImageGrab.grab.assert_not_called()
+		m.ui.message.assert_not_called()
+		assert not c._regionValid
 
 
 @pytest.mark.parametrize("stage", ["before-request", "during-request", "language-dialog"])

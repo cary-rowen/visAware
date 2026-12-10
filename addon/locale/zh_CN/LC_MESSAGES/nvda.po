@@ -3622,6 +3622,16 @@ msgstr "启动时询问"
 msgid "Subtitle language (next start):"
 msgstr "字幕语言（下次启动时生效）："
 
+#. Translators: Stop on switching apps or moving/resizing the video window; applies next session.
+msgid "Stop recognition when the &window changes (next start)"
+msgstr "窗口改变后停止识别（下次启动时生效）(&W)"
+
+msgid ""
+"When unchecked, recognition continues in the original screen area. "
+"Covering windows may be read or sent to the locator. "
+"Restart recognition after moving or resizing the video window."
+msgstr "取消勾选后，继续识别原屏幕区域。遮挡视频的其他窗口可能被朗读或发送给定位引擎。移动或调整视频窗口大小后，请重新启动识别。"
+
 msgid ""
 "AI subtitle area checking is unavailable for this session. Subtitle reading "
 "will continue."
