@@ -17,19 +17,19 @@ local models such as Google's open-source Gemma models.
       DeepSeek, or Gemini, configure it in the corresponding **OCR**, **Image
       description**, or **AI Agent** panel.
     - Click **OK** to save the settings.
-2. Press `NVDA+alt+1` to select a mode: **OCR**, **Image description**,
-   **AI Agent**, or **VideoAccess**.
+2. Press `NVDA+alt+1` to select a mode: **OCR**, **Image description**, or
+   **AI Agent**.
 3. Press `NVDA+alt+2` to select an engine for the current mode. Choose an
    engine configured in step 1. If you signed in to NVDACN, you can choose a
    Vivo engine.
-4. In OCR or image description mode, press `NVDA+alt+3` to select a recognition
-   source: **Navigator object** or **Image or image file on the clipboard**.
+4. Press `NVDA+alt+3` to select a recognition source: **Navigator object** or
+   **Image or image file on the clipboard**.
 5. Press `NVDA+alt+space` to start recognition using the selected mode:
-    - In OCR and image description modes, a single press presents the result in
-      an NVDA recognition result document. For OCR results, press `Enter` or `Space` on text to click its
+    - A single press presents the result in an NVDA recognition result
+      document. For OCR results, press `Enter` or `Space` on text to click its
       corresponding location. This is useful for custom-drawn windows that are
       not accessible to screen readers.
-    - In these two modes, the behavior of pressing twice depends on whether **Show text results in
+    - The behavior of pressing twice depends on whether **Show text results in
       a browsable message** is selected in **General**. When selected, the
       result is shown in an NVDA browse mode dialog, which is useful for
       mathematical formulas, tables, and other content that requires Markdown
@@ -37,20 +37,17 @@ local models such as Google's open-source Gemma models.
     - In **AI Agent** mode, enter a task for the AI to perform. This is useful
       for custom-drawn windows that are not accessible to screen readers and
       for complex, multi-step tasks.
-    - In **VideoAccess** mode, press once to start reading subtitles in the
-      foreground video window. Press again to stop.
 6. While a task is running, press `NVDA+alt+space` at any time to stop it or
    start a new recognition task.
 
 ## Modes and recognition sources
 
-Vis Aware provides four modes:
+Vis Aware provides three modes:
 
 * **OCR** extracts text from an image.
 * **Image description** describes visual content. Engines that support
   follow-up questions can answer questions about the previous description.
 * **AI Agent** analyzes the screen and performs computer actions for a task.
-* **VideoAccess** uses AI to locate subtitles and local OCR to read them continuously.
 
 OCR and image description support the following recognition sources:
 
@@ -61,7 +58,6 @@ OCR and image description support the following recognition sources:
 
 AI Agent captures the full screen directly and does not use the selected
 recognition source.
-VideoAccess captures the screen area occupied by the foreground window at startup.
 
 ## Settings
 
@@ -77,28 +73,10 @@ The settings dialog contains these panels:
   fetching, and the web-image screenshot preference.
 * **OCR**, **Image description**, and **AI Agent**: the current engine, engine
   enablement, and settings provided by each engine.
-* **VideoAccess**: subtitle locator, subtitle language, and whether to stop when the window changes.
-* **AI decisions**: credentials and a connection test for the shared Gemini
-  Decision service. This is an internal capability for recognition features,
-  not an additional recognition mode.
 
 You can disable engines you do not use. Disabled engines are skipped during
 normal use and engine cycling. At least one engine must remain enabled for
 each mode.
-
-### AI decisions
-
-Enter a Gemini API key in **AI decisions** and click **OK** to save it. The key
-is protected with Windows DPAPI for the current Windows account. If the key
-cannot be read after moving your configuration to another computer or account,
-enter it again. Decision settings are independent of the Gemini OCR, image
-description, and Agent settings; the same API key can be entered in each.
-
-**Test connection** sends a fixed text question to `gemini-decision-1` using
-the key currently entered in the panel. This uses the service's quota and may
-incur a charge; it does not capture or upload your screen. Opening or saving
-settings does not send a request. Video Access does not currently use this service;
-configuring it is independent of subtitle recognition.
 
 ## Commands and gestures
 
@@ -179,112 +157,6 @@ For web graphics, Vis Aware normally uses the image URL and falls back to an
 object screenshot when no URL is available. When **Prefer screenshots for web
 images** is enabled, Vis Aware first recognizes the content shown on screen and
 falls back to the URL if a screenshot cannot be captured.
-
----
-
-## VideoAccess
-
-Press `NVDA+alt+1` to select **VideoAccess**, then `NVDA+alt+space` to start or
-stop subtitle recognition. You can also assign a separate gesture to **Starts or
-stops Video Access subtitle recognition** in NVDA's Input Gestures dialog; it works
-regardless of the selected mode. Focus the video window and start on a frame with
-visible subtitles. Both windowed and fullscreen players are supported.
-In **VideoAccess** settings, choose an enabled image description
-engine that accepts prompts, or follow the current image description engine.
-The locator uses that engine's saved model and credentials.
-In this mode, `NVDA+alt+2` cycles through these locator choices for the next start;
-it does not change the ordinary OCR or image description engine.
-`NVDA+alt+3` reports that the foreground window is used and preserves your
-recognition source for the other modes.
-
-RapidOCR first detects text locally in the foreground window. The selected AI engine
-receives the same screenshot together with OCR text, numbered text boxes and their
-normalized positions. It selects the lines belonging to dialogue or narration;
-it does not have to transcribe the text again or estimate crop coordinates.
-The application draws separate reading regions around the selected OCR boxes,
-adding a small margin based on text height. Invalid or repeated line IDs are rejected.
-AI can still select the wrong text, and text missed entirely by OCR cannot be selected.
-
-Four rising short beeps and a spoken message announce the search. A waiting beep
-sounds once per second during model requests and stops on completion or cancellation.
-Normal playback uses local cropped OCR, targeting a 0.5-second interval. The OCR
-crop includes horizontal and vertical context, but only text overlapping the confirmed
-reading regions with comparable text height is eligible for speech. Small interface
-labels inside a larger subtitle box are filtered out. Gaps between separate regions
-are excluded. Candidates mixing subtitles with overlaid controls or titles are
-excluded by the locator; covered text may remain unreadable until the overlay clears.
-Later lines can become longer without widening the reading region to the whole screen.
-
-When the OCR crop is pixel-for-pixel unchanged and its previous result contained
-subtitles in the selected language, Video Access reuses that result. Screenshot
-checks keep the same cadence, and changed pixels trigger OCR again. Empty or failed
-results are not cached. This saves repeated OCR on static frames without detecting
-the player's pause state or interrupting speech already in progress.
-
-If location fails, Video Access announces that no subtitles were found, briefly
-describes the screenshot, and stops. Restart on a clear subtitle frame. By default,
-switching applications or moving/resizing the captured window stops reading to avoid
-using stale screen coordinates. You can uncheck **Stop recognition when the window
-changes (next start)** in VideoAccess settings. The change applies next time you start
-recognition. When unchecked, capture continues in the original screen area, so covering
-windows may be read or sent to the locator during relocation. It does not capture a
-hidden video window. Restart recognition after moving or resizing the video window.
-Capture is clipped to the visible desktop and supports
-negative monitor coordinates. Four consecutive results missing the selected language
-can trigger a fresh location, at least 30 seconds after the previous location attempt.
-Each empty episode allows at most two fallback attempts; reading the selected language
-again resets that allowance. These attempts send another screenshot and OCR candidates
-to the selected locator. Partial layout changes that still return some text may require
-a restart.
-Starting manual recognition or the AI Agent stops Video Access; automatic image
-description and OCR pause while Video Access is running.
-Screen Curtain capture uses NVDA's compatible capture backend when available.
-If capture is unavailable with Screen Curtain enabled, Video Access stops and asks
-you to disable Screen Curtain before restarting recognition.
-
-A confirmation beep and message announce that the subtitle area is locked.
-When a choice is needed, the NVDA dialog announces the number of detected languages;
-choose a subtitle language or **All subtitles**. Without a saved preference, a single
-language is read directly.
-**Remember this language choice** saves the language, not its screen position.
-The saved preference takes priority even if another language is the only one currently
-visible. A language chosen for the session is retained after relocation; missing text
-in that language does not switch reading to another language. An unchecked choice applies
-only to this session. Choose **Ask at startup** in the **VideoAccess** settings to
-clear the saved preference. Chinese, English, and All subtitles are always available
-in settings, alongside any other saved language. Existing preferences are retained. Language selection does not change NVDA's voice or speech language.
-AI assigns languages to the selected text boxes. Chinese and English codes are
-normalized, and their lines are checked against the writing system of the actual
-OCR text. During playback, Chinese/English selection follows the current text
-instead of old vertical positions. Chinese lines retain embedded English names;
-English selection excludes Chinese lines. Lines containing only numbers or
-punctuation are omitted in this mode because their language is ambiguous. Other
-language combinations use the language of the matching region. **All subtitles**
-does not apply language filtering.
-Recognition quality for each language still depends on the bundled OCR model.
-
-Repeated subtitle lines are suppressed without rewriting the spoken OCR text.
-Different quote shapes and spacing beside double quotes count as the same text;
-words, numbers, quote presence, and spaces between English words remain distinct.
-This does not correct OCR spelling errors or guarantee that every subtitle is captured.
-
-Repeated lines and minor spacing or punctuation variations are suppressed,
-including spaces between Chinese characters. English word spacing, numbers,
-and actual text changes remain distinct;
-a unique line that remains visible is not read again when it moves to another
-row. Overlapping duplicate OCR boxes are merged before matching across frames;
-identical text in separate positions remains separate. Subtitles touching the crop's
-top edge are retained even when they occupy most of its height.
-New lines are read immediately, without waiting for a second frame.
-Two successful OCR results without a line end its current occurrence, so it can
-be read again later. A single missing or misread result does not make the original
-line repeat when it returns. This also suppresses genuine repeats separated by
-only one sample; the single misread version itself may still be spoken. OCR failures do not count
-as missing subtitles. Video Access does not save per-frame screenshots or subtitle
-transcripts to disk. Errors remain in NVDA's log; location summaries
-use debug logging. Observation folders created by older test builds are not deleted
-automatically. Standard NVDA speech logging and the add-on's verbose debug logging
-are separate settings and may record recognized content when enabled.
 
 ---
 
