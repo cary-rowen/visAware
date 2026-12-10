@@ -7,7 +7,6 @@ from __future__ import annotations
 
 import ctypes
 from ctypes.wintypes import RECT
-from queue import SimpleQueue
 import time
 from threading import Event, Thread
 from typing import Any, cast
@@ -24,7 +23,6 @@ from PIL import Image, ImageGrab
 from winBindings import user32
 
 from .exceptions import ApiError, CancellationError
-from .decision.client import createDecisionClient
 from .cues import Beep, CueType
 from .recogHandler import AUTO_RECOGNITION_CURRENT_ENGINE_NAME, CustomOCRHandler, ImageDescriberHandler
 from ._screenCapture import (
@@ -41,7 +39,6 @@ from ._videoAccessSubtitles import (
 	SubtitleRegion,
 	selectSubtitleLines,
 )
-from ._videoAccessDecision import SubtitleAreaObserver, acceptsLocation, needsRelocation
 
 addonHandler.initTranslation()
 
@@ -74,10 +71,7 @@ class VideoAccessController:
 		self._subtitleLanguage: str | None = None
 		self._languageDialog: SubtitleLanguageDialog | None = None
 		self._deduplicator = SubtitleDeduplicator()
-		self._decisionObserver: SubtitleAreaObserver | None = None
-		self._decisionResults: SimpleQueue[dict[str, Any]] = SimpleQueue()
 		self._regionVersion = 0
-		self._relocationAttempts = 0
 		self._regionValid = True
 		self._missingResults = 0
 		self._missingLocationAttempts = 0
@@ -132,25 +126,11 @@ class VideoAccessController:
 		self._ocrCache = None
 		self._regions = []
 		self._subtitleLanguage = None
-		self._decisionResults = SimpleQueue()
 		self._regionVersion = 0
-		self._relocationAttempts = 0
 		self._regionValid = True
 		self._missingResults = 0
 		self._missingLocationAttempts = 0
 		self._nextLocationAt = 0.0
-		if general.get("videoAccessDecisionChecks", False):
-			try:
-				client = createDecisionClient()
-				stopEvent = self._stopEvent
-				self._decisionObserver = SubtitleAreaObserver(
-					client,
-					stopEvent,
-					lambda fields: wx.CallAfter(self._recordDecision, stopEvent, fields),
-				)
-			except Exception as error:
-				log.warning("Video Access decision checks unavailable: %s", type(error).__name__)
-				self._notifyDecisionUnavailable()
 		self._thread = Thread(target=self._run, name="VideoAccess", daemon=True)
 		self._thread.start()
 		return True
@@ -159,8 +139,6 @@ class VideoAccessController:
 		wasRunning = self.isRunning
 		self._stopEvent.set()
 		self._requestEvent.set()
-		if self._decisionObserver:
-			self._decisionObserver.stop()
 		if self._waitingCue is not None:
 			self._waitingCue.set()
 		if self._languageDialog:
@@ -178,9 +156,6 @@ class VideoAccessController:
 
 	def _releaseEngines(self) -> None:
 		self._ocrCache = None
-		if self._decisionObserver:
-			self._decisionObserver.stop()
-			self._decisionObserver = None
 		for engine in (self._locator, self._ocr):
 			if engine:
 				try:
@@ -188,69 +163,6 @@ class VideoAccessController:
 				except Exception:
 					log.warning("Could not terminate Video Access engine.", exc_info=True)
 		self._locator = self._ocr = None
-
-	def _notifyDecisionUnavailable(self) -> None:
-		if not self._regionValid:
-			# Translators: A rejected region cannot safely be used without a new location.
-			self._notify(
-				_("AI subtitle area checking is unavailable. Start Video Access again to resume reading."),
-			)
-			return
-		# Translators: Optional AI subtitle checks failed; local subtitle recognition remains active.
-		self._notify(
-			_("AI subtitle area checking is unavailable for this session. Subtitle reading will continue."),
-		)
-
-	def _recordDecision(self, stopEvent: Event, fields: dict[str, Any]) -> None:
-		if stopEvent is not self._stopEvent or stopEvent.is_set() or self._decisionObserver is None:
-			return
-		if fields["status"] == "error":
-			log.warning(
-				"Video Access subtitle check unavailable: %s (HTTP %s)",
-				fields.get("errorType"),
-				fields.get("httpStatus"),
-			)
-			self._notifyDecisionUnavailable()
-		else:
-			log.debug(
-				"Video Access subtitle check: cycle=%s reason=%s probabilities=%s",
-				fields.get("cycle"),
-				fields.get("reason"),
-				fields.get("probabilities"),
-			)
-			self._decisionResults.put(fields)
-
-	def _applyDecision(self, image: Image.Image, cycle: int) -> bool:
-		while not self._decisionResults.empty():
-			fields = self._decisionResults.get_nowait()
-			if fields.get("regionVersion") != self._regionVersion or tuple(fields["box"]) != self._box:
-				continue
-			probabilities = fields["probabilities"]
-			missingText = fields.get("missingText", False)
-			if acceptsLocation(probabilities) and not missingText:
-				self._relocationAttempts = 0
-				self._regionValid = True
-			elif needsRelocation(probabilities, missingText=missingText):
-				wasValid = self._regionValid
-				self._regionValid = False
-				if self._relocationAttempts >= 2:
-					if wasValid:
-						self._notify(_("Subtitle area could not be confirmed. Start Video Access again."))
-					continue
-				self._relocationAttempts += 1
-				# Translators: The saved subtitle area failed a background check.
-				self._notify(_("Subtitle area changed. Looking again."))
-				if self._locate(image, validate=True):
-					self._regionValid = True
-					log.debug("Video Access subtitle region relocated at cycle %d", cycle)
-					return True
-				# Translators: Avoid reading unrelated text after a confirmed region failure.
-				self._notify(
-					_(
-						"Could not confirm the subtitle area. Reading is paused; restart Video Access if it does not recover.",
-					),
-				)
-		return False
 
 	def _notify(self, text: str, *, cycle: int = 0, cue: str | None = None) -> None:
 		stopEvent = self._stopEvent
@@ -280,6 +192,7 @@ class VideoAccessController:
 
 	def _request(self, engine: Any, image: Image.Image, kind: str) -> Any:
 		self._checkStopped()
+		self._checkCaptureCurrent()
 		result: list[Any] = []
 		done = Event()
 
@@ -306,6 +219,7 @@ class VideoAccessController:
 				if time.monotonic() >= deadline:
 					raise TimeoutError("NVDA did not deliver the recognition callback")
 			self._checkStopped()
+			self._checkCaptureCurrent()
 			value = result[0]
 			if isinstance(value, Exception):
 				raise value
@@ -355,13 +269,16 @@ class VideoAccessController:
 			for actual, expected in zip((rect.left, rect.top, rect.right, rect.bottom), self._windowBox)
 		)
 
-	def _capture(self) -> Image.Image:
+	def _checkCaptureCurrent(self) -> None:
 		if not self._isCaptureCurrent():
 			self._regionValid = False
 			# Translators: Stop using saved coordinates after moving/resizing the video window or switching apps.
 			raise CaptureWindowChangedError(
 				_("Video window changed. Return to the video and start Video Access again."),
 			)
+
+	def _capture(self) -> Image.Image:
+		self._checkCaptureCurrent()
 		assert self._captureBox is not None
 		left, top, right, bottom = self._captureBox
 		imageInfo = RecogImageInfo(left, top, right - left, bottom - top, 1)
@@ -397,9 +314,6 @@ class VideoAccessController:
 						# Translators: Saved subtitle coordinates are invalid after a screen size change.
 						self._notify(_("Screen size changed. Start Video Access again."))
 						return
-					if self._applyDecision(image, cycle):
-						# 定位请求期间画面可能已前进；不用旧帧播报。
-						continue
 					if not self._recognize(image, cycle):
 						return
 					errorReported = False
@@ -428,10 +342,11 @@ class VideoAccessController:
 			# Translators: A failure that prevents subtitle recognition from starting or continuing.
 			self._notify(_("Video Access stopped: {error}").format(error=error))
 		finally:
+			self._regionValid = False
 			self._releaseEngines()
 			self._thread = None
 
-	def _locate(self, image: Image.Image, *, validate: bool = False) -> bool:
+	def _locate(self, image: Image.Image) -> bool:
 		self._ocrCache = None
 		value = self._request(self._ocr, image, "ocr")
 		lines = selectSubtitleLines(value, "both")
@@ -442,25 +357,6 @@ class VideoAccessController:
 		location = parseLocation(value.text, image.width, image.height, lines)
 		if location is None:
 			return False
-		if validate and self._decisionObserver:
-			try:
-				fields = self._decisionObserver.check(
-					image,
-					location.box,
-					regions=tuple(region.box for region in location.regions),
-					language=self._subtitleLanguage or "both",
-				)
-				if not acceptsLocation(fields["probabilities"]):
-					return False
-			except CancellationError:
-				# 检查服务停用不等于用户停止；保留旧区域，不采用未经检查的候选。
-				self._checkStopped()
-				return False
-			except Exception as error:
-				self._decisionObserver.stop()
-				log.warning("Video Access candidate check unavailable: %s", type(error).__name__)
-				self._notifyDecisionUnavailable()
-				return False
 		self._checkStopped()
 		self._box = location.box
 		self._languageTops = location.languageTops
@@ -499,6 +395,7 @@ class VideoAccessController:
 			try:
 				if stopEvent.is_set() or stopEvent is not self._stopEvent:
 					return
+				self._checkCaptureCurrent()
 				preference = str(config.conf["visAwareGeneral"].get("videoAccessSubtitleLanguage", ""))
 				if preference:
 					result.append({"language": preference, "source": "remembered"})
@@ -527,6 +424,8 @@ class VideoAccessController:
 		while not done.wait(0.05):
 			self._checkStopped()
 		self._checkStopped()
+		if isinstance(failure, CaptureWindowChangedError):
+			raise failure
 		if failure is not None:
 			# Translators: Subtitle reading cannot start because its language dialog failed.
 			raise RuntimeError(_("Could not select a subtitle language. Video Access stopped.")) from failure
@@ -578,30 +477,17 @@ class VideoAccessController:
 			self._missingResults = 0 if lines else self._missingResults + 1
 			if lines:
 				self._missingLocationAttempts = 0
-				if self._decisionObserver:
-					self._nextLocationAt = time.monotonic() + 30
 			elif (
 				self._regionValid
 				and self._missingResults >= 4
 				and self._missingLocationAttempts < 2
 				and time.monotonic() >= self._nextLocationAt
 			):
-				# Decision 低分不能永久阻断空结果兜底；每次空白期仍最多尝试两次。
 				self._missingLocationAttempts += 1
 				self._nextLocationAt = time.monotonic() + 30
-				if self._locate(image, validate=True):
+				if self._locate(image):
 					return True  # 定位使用的旧帧不播报。
 		speechText = self._deduplicator.select(lines) if allowSpeech and self._regionValid else ""
 		if speechText and self._regionValid:
 			self._notify(speechText, cycle=cycle)
-		if self._decisionObserver:
-			self._decisionObserver.observe(
-				image,
-				self._box,
-				hasText=bool(lines),
-				cycle=cycle,
-				regionVersion=self._regionVersion,
-				regions=tuple(region.box for region in self._regions),
-				language=preference,
-			)
 		return True

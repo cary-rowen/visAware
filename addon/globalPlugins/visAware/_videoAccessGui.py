@@ -123,23 +123,13 @@ class VideoAccessPanel(SettingsPanel):
 		)
 		self.languageChoice = language
 		language.SetSelection(self.languageValues.index(preference))
-		self.decisionChecks = helper.addItem(
-			wx.CheckBox(
-				self,
-				# Translators: Optional checks and relocation; changes apply next time Video Access starts.
-				label=_("AI subtitle area checking (experimental, next start)"),
-			),
-		)
-		self.decisionChecks.SetValue(bool(general.get("videoAccessDecisionChecks", False)))
 		notice = wx.StaticText(
 			self,
 			label=_(
 				"Focus the video window with subtitles visible before starting Video Access."
 				" Windowed and fullscreen players are supported."
 				" The selected engine locates subtitles and bundled RapidOCR reads them."
-				" The locator uses the model and credentials from that engine's settings."
-				" Optional AI checks send screenshots of the video window to the service configured in AI decisions."
-				" They can relocate subtitles after a layout change and pause reading if the area cannot be confirmed.",
+				" The locator uses the model and credentials from that engine's settings.",
 			),
 		)
 		notice.Wrap(self.scaleSize(420))
@@ -151,4 +141,3 @@ class VideoAccessPanel(SettingsPanel):
 		general["videoAccessLocatorEngine"] = self.locatorValues[max(0, locatorSelection)]
 		selection = self.languageChoice.GetSelection()
 		general["videoAccessSubtitleLanguage"] = self.languageValues[max(0, selection)]
-		general["videoAccessDecisionChecks"] = self.decisionChecks.IsChecked()

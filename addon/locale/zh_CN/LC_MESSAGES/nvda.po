@@ -3659,11 +3659,8 @@ msgid ""
 "Focus the video window with subtitles visible before starting Video Access. "
 "Windowed and fullscreen players are supported. The selected engine locates "
 "subtitles and bundled RapidOCR reads them. The locator uses the model and "
-"credentials from that engine's settings. Optional AI checks send screenshots "
-"of the video window to the service configured in AI decisions. They can "
-"relocate subtitles after a layout change and pause reading if the area "
-"cannot be confirmed."
-msgstr "请将视频窗口置于前台，在字幕可见时启动字幕识别；支持窗口和全屏播放。所选引擎沿用已配置的模型和凭据定位字幕，内置 RapidOCR 负责识别。可选的 AI 检查会把视频窗口截图发送给“AI 决策”中配置的服务；布局改变后可尝试重新定位，无法确认区域时会暂停朗读。"
+"credentials from that engine's settings."
+msgstr "请将视频窗口置于前台，在字幕可见时启动字幕识别；支持窗口和全屏播放。所选引擎沿用已配置的模型和凭据定位字幕，内置 RapidOCR 负责识别。"
 
 #. Translators: Optional checks and relocation; changes apply next time Video Access starts.
 msgid "AI subtitle area checking (experimental, next start)"

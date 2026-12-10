@@ -77,7 +77,7 @@ The settings dialog contains these panels:
   fetching, and the web-image screenshot preference.
 * **OCR**, **Image description**, and **AI Agent**: the current engine, engine
   enablement, and settings provided by each engine.
-* **VideoAccess**: subtitle locator, subtitle language, and optional AI area checking.
+* **VideoAccess**: subtitle locator and subtitle language.
 * **AI decisions**: credentials and a connection test for the shared Gemini
   Decision service. This is an internal capability for recognition features,
   not an additional recognition mode.
@@ -97,8 +97,8 @@ description, and Agent settings; the same API key can be entered in each.
 **Test connection** sends a fixed text question to `gemini-decision-1` using
 the key currently entered in the panel. This uses the service's quota and may
 incur a charge; it does not capture or upload your screen. Opening or saving
-settings does not send a request. Video Access has a separate, optional pilot
-switch described below; configuring the service alone does not enable it.
+settings does not send a request. Video Access does not currently use this service;
+configuring it is independent of subtitle recognition.
 
 ## Commands and gestures
 
@@ -225,17 +225,12 @@ If location fails, Video Access announces that no subtitles were found, briefly
 describes the screenshot, and stops. Restart on a clear subtitle frame. Switching
 applications or moving/resizing the captured window stops reading to avoid using
 stale screen coordinates. Capture is clipped to the visible desktop and supports
-negative monitor coordinates. With optional AI checking disabled, four consecutive
-results missing the selected language can trigger a fresh location, at least 30
-seconds after the previous location attempt. With checking enabled, this fallback
-also runs when Decision is uncertain, after at least 30 seconds without recognized
-subtitles and four empty results. New regions must pass Decision checking before
-they replace the saved regions; failed checks leave the saved regions intact.
-This fallback does not resume a region already rejected by the background checker.
+negative monitor coordinates. Four consecutive results missing the selected language
+can trigger a fresh location, at least 30 seconds after the previous location attempt.
 Each empty episode allows at most two fallback attempts; reading the selected language
-again resets that allowance. These attempts
-send another screenshot and OCR candidates to the selected locator. Partial layout
-changes that still return some text may require a restart or optional AI checking.
+again resets that allowance. These attempts send another screenshot and OCR candidates
+to the selected locator. Partial layout changes that still return some text may require
+a restart.
 Starting manual recognition or the AI Agent stops Video Access; automatic image
 description and OCR pause while Video Access is running.
 Screen Curtain capture uses NVDA's compatible capture backend when available.
@@ -268,43 +263,6 @@ Different quote shapes and spacing beside double quotes count as the same text;
 words, numbers, quote presence, and spaces between English words remain distinct.
 This does not correct OCR spelling errors or guarantee that every subtitle is captured.
 
-**AI subtitle area checking (experimental, next start)** is off by default in
-**VideoAccess** settings. Configure the key in **AI decisions**, enable this option,
-then restart Video Access. Each check sends the captured window screenshot,
-a crop of each saved reading region, its coordinates, and the requested subtitle
-language to Gemini Decision.
-These additional requests use the service's quota and may incur charges.
-
-The checker asks whether dialogue subtitles are visible, whether the saved area
-covers them, and whether it contains unrelated text. It runs after the first OCR
-result and every 30 seconds, including when OCR keeps returning text. Four OCR results missing the selected language can trigger an earlier check, at least five seconds after the previous
-start, once per empty episode. Checks run in the background, one at a time, with
-a fifteen-second API budget and no automatic retry.
-
-A confident region failure, or four results missing the selected language while
-AI sees that language in the full frame, pauses subtitle speech and triggers a new location on
-the current frame. The locator must select valid same-frame OCR line IDs,
-and Decision must accept the measured reading regions before they replace
-the saved regions. This background-check path allows two relocation attempts until
-a later check confirms a good region. A low subtitle-presence score alone does not trigger this correction;
-prolonged empty results can still trigger the bounded fallback described above.
-If recovery fails, restart Video Access on a frame with subtitles. Existing language
-selection is preserved even when that language is temporarily absent. Frames used for startup
-and relocation are not spoken after the potentially slow model request or language dialog.
-
-If the Decision service fails, checking stops for the session. Reading continues
-unless the region was already rejected; in that case restart Video Access to locate
-it again. A stopped checker also cannot approve later relocation candidates; restart
-Video Access, or disable checking before restarting to use the normal locator alone.
-Stopping cancels local waiting and discards late results, but cannot undo
-an upload or service charge. Checks and corrections use the same screen-based path
-for windowed and fullscreen web and desktop players; no website-specific rules are used.
-
-With NVDA debug logging enabled, check scores, source cycle, trigger, model, input
-token count and API time are logged. Errors are never converted into negative
-answers. These thresholds are experimental: Decision can
-miss clipped glyphs, so OCR geometry is also required for automatic relocation.
-
 Repeated lines and minor spacing or punctuation variations are suppressed,
 including spaces between Chinese characters. English word spacing, numbers,
 and actual text changes remain distinct;
@@ -318,7 +276,7 @@ be read again later. A single missing or misread result does not make the origin
 line repeat when it returns. This also suppresses genuine repeats separated by
 only one sample; the single misread version itself may still be spoken. OCR failures do not count
 as missing subtitles. Video Access does not save per-frame screenshots or subtitle
-transcripts to disk. Errors remain in NVDA's log; location and optional check summaries
+transcripts to disk. Errors remain in NVDA's log; location summaries
 use debug logging. Observation folders created by older test builds are not deleted
 automatically. Standard NVDA speech logging and the add-on's verbose debug logging
 are separate settings and may record recognized content when enabled.

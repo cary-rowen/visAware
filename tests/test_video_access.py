@@ -174,11 +174,9 @@ def loadVideoAccessModules():
 		f"{package}.exceptions",
 		f"{package}.cues",
 		f"{package}.recogHandler",
-		f"{package}.decision.client",
 	):
 		stubs[name] = ModuleType(name)
 	stubs[package].__path__ = [str(Path(__file__).resolve().parents[1] / "addon/globalPlugins/visAware")]
-	stubs[f"{package}.decision.client"].createDecisionClient = Mock()
 	stubs["addonHandler"].initTranslation = lambda: None
 	stubs["config"].conf = {"visAwareGeneral": {"videoAccessSubtitleLanguage": "both"}}
 	stubs["contentRecog"].RecogImageInfo = Mock(
@@ -260,7 +258,6 @@ def loadVideoAccessModules():
 			"_screenCapture",
 			"_videoAccessSubtitles",
 			"_videoAccessGui",
-			"_videoAccessDecision",
 			"videoAccess",
 		):
 			path = Path(__file__).resolve().parents[1] / f"addon/globalPlugins/visAware/{name}.py"
@@ -275,14 +272,11 @@ def loadVideoAccessModules():
 				module.captureNvdaPixels = Mock(return_value=None)
 				module.imageFromNvdaPixels = Mock()
 			modules[name] = module
-		api = sys.modules[f"{package}.decision"]
 	return SimpleNamespace(
 		runtime=modules["videoAccess"],
 		subtitles=modules["_videoAccessSubtitles"],
 		gui=modules["_videoAccessGui"],
 		handler=handler,
-		decision=modules["_videoAccessDecision"],
-		api=api,
 	)
 
 
@@ -297,7 +291,6 @@ def cachedRecognition():
 		modules.subtitles.SubtitleRegion((0, 125, 500, 150), "zh"),
 	]
 	c._subtitleLanguage = "en"
-	c._decisionObserver = Mock()
 	crop = SimpleNamespace(width=500, height=150, mode="RGB", tobytes=Mock(return_value=b"\0" * 225000))
 	image = SimpleNamespace(width=500, height=1000, crop=Mock(return_value=crop))
 	value = SimpleNamespace(
@@ -311,7 +304,7 @@ def cachedRecognition():
 	return SimpleNamespace(modules=modules, controller=c, crop=crop, image=image, value=value)
 
 
-def test_unchanged_crop_reuses_ocr_but_keeps_first_speech_language_and_checks(cachedRecognition):
+def test_unchanged_crop_reuses_ocr_but_keeps_first_speech_language(cachedRecognition):
 	f = cachedRecognition
 	c = f.controller
 	assert c._recognize(f.image, 1, allowSpeech=False)
@@ -321,14 +314,12 @@ def test_unchanged_crop_reuses_ocr_but_keeps_first_speech_language_and_checks(ca
 	c._request.assert_called_once()
 	f.modules.runtime.ui.message.assert_called_once_with("Price 100")
 	assert c._missingResults == 0
-	assert c._decisionObserver.observe.call_count == 3
 	f.image.crop.assert_called_with((0, 50, 500, 200))
 
 	c._subtitleLanguage = "zh"
 	assert c._recognize(f.image, 4)
 	c._request.assert_called_once()
 	f.modules.runtime.ui.message.assert_called_with("价格100")
-	assert c._decisionObserver.observe.call_args.kwargs["language"] == "zh"
 
 	# 一字或一个像素的改变也须重新识别；不使用图像相似度。
 	f.crop.tobytes.return_value = f.crop.tobytes.return_value[:-1] + b"\1"
@@ -369,7 +360,6 @@ def test_empty_or_failed_ocr_clears_cache_and_retries_unchanged_pixels(cachedRec
 		assert c._recognize(f.image, 2)
 		assert c._recognize(f.image, 3)
 		assert c._missingResults == 2
-		assert c._decisionObserver.observe.call_args.kwargs["hasText"] is False
 	assert c._ocrCache is None
 	c._request.reset_mock()
 	c._request.return_value = f.value
@@ -881,7 +871,6 @@ class VideoAccessTestCase(unittest.TestCase):
 
 		self.gui.wx.Choice = object
 		self.gui.wx.StaticText = Mock()
-		self.gui.wx.CheckBox = Mock()
 		panel = self.gui.VideoAccessPanel()
 		panel.scaleSize = lambda value: value
 		with patch.object(
@@ -890,10 +879,7 @@ class VideoAccessTestCase(unittest.TestCase):
 			return_value=Mock(addLabeledControl=addControl, addItem=lambda item: item),
 		):
 			panel.makeSettings(object())
-		panel.decisionChecks.SetValue.assert_called_once_with(False)
-		panel.decisionChecks.IsChecked.return_value = True
 		panel.onSave()
-		self.assertTrue(conf["videoAccessDecisionChecks"])
 		self.assertEqual("removed-engine", conf["videoAccessLocatorEngine"])
 		self.assertIn("new-provider", panel.locatorValues)
 		self.assertNotIn("caption", panel.locatorValues)
@@ -1143,7 +1129,6 @@ def test_windowed_capture_allowed_but_focus_loss_discards_speech_and_stops_captu
 	assert controller._selectCaptureWindow()
 	assert controller._captureBox == (0, 0, 500, 1000)
 	m.ImageDescriberHandler.getEngineInstance.assert_not_called()
-	m.createDecisionClient.assert_not_called()
 	m.captureNvdaPixels.assert_not_called()
 	m.wx.Display.return_value.GetGeometry = lambda: SimpleNamespace(x=0, y=0, width=500, height=1000)
 	assert controller._selectCaptureWindow()
@@ -1161,6 +1146,68 @@ def test_windowed_capture_allowed_but_focus_loss_discards_speech_and_stops_captu
 		raise AssertionError("Focus loss must stop capture")
 	assert not controller._regionValid
 	m.captureNvdaPixels.assert_not_called()
+
+
+@pytest.mark.parametrize("stage", ["before-request", "during-request", "language-dialog"])
+def test_window_change_rejects_pending_work_without_opening_language_dialog(stage):
+	m = loadVideoAccessModules().runtime
+	c = m.VideoAccessController()
+	c._selectCaptureWindow()
+	c._languageTops = {"en": 100, "zh": 150}
+	m.config.conf["visAwareGeneral"]["videoAccessSubtitleLanguage"] = ""
+
+	def recognize(image, callback, **kwargs):
+		m.user32.GetForegroundWindow.return_value = 2
+		callback(SimpleNamespace(text='{"regions":[]}'))
+
+	engine = SimpleNamespace(recognizeImage=Mock(side_effect=recognize))
+	if stage == "before-request":
+		m.user32.GetForegroundWindow.return_value = 2
+	elif stage == "language-dialog":
+
+		def callAfter(callback):
+			m.user32.GetForegroundWindow.return_value = 2
+			callback()
+
+		m.wx.CallAfter = callAfter
+	with patch.object(m, "SubtitleLanguageDialog") as dialog:
+		with pytest.raises(m.CaptureWindowChangedError):
+			if stage == "language-dialog":
+				c._chooseSubtitleLanguage()
+			else:
+				c._request(engine, object(), "location")
+		dialog.assert_not_called()
+	assert engine.recognizeImage.call_count == int(stage == "during-request")
+	assert not c._regionValid
+	assert c._waitingCue is None
+	assert m.config.conf["visAwareGeneral"]["videoAccessSubtitleLanguage"] == ""
+
+
+def test_capture_failure_discards_queued_subtitles_but_keeps_stop_message():
+	m = loadVideoAccessModules().runtime
+	c = m.VideoAccessController()
+	c._selectCaptureWindow()
+	queued = []
+	m.wx.CallAfter = queued.append
+	frame = SimpleNamespace(size=(500, 1000))
+	c._capture = Mock(side_effect=[frame, frame, m.ScreenCaptureError("capture unavailable")])
+	c._locate = Mock(return_value=True)
+	c._stopEvent = Mock(is_set=Mock(return_value=False), wait=Mock(return_value=False))
+
+	def recognize(image, cycle, *, allowSpeech=True):
+		if allowSpeech:
+			c._notify("obsolete subtitle", cycle=cycle)
+		return True
+
+	c._recognize = recognize
+	c._run()
+	for callback in queued:
+		callback()
+	assert [call.args[0] for call in m.ui.message.call_args_list] == [
+		"Looking for subtitle area.",
+		"Video Access stopped: Please disable screen curtain before recognition.",
+	]
+	assert not c.isRunning
 
 
 def test_fullscreen_selection_supports_negative_monitor_coordinates_and_rejects_resize():
@@ -1353,34 +1400,53 @@ def test_empty_reading_regions_do_not_fall_back_to_unfiltered_candidates():
 	] == ["Caption"]
 
 
-def test_startup_grounds_ai_in_same_frame_and_preserves_saved_language():
+@pytest.mark.parametrize("outcome", ["accepted", "invalid", "cancelled"])
+def test_location_grounds_ai_in_same_frame_and_preserves_saved_state(outcome):
 	modules = loadVideoAccessModules()
 	m = modules.runtime
 	c = m.VideoAccessController()
 	c._selectCaptureWindow()
 	c._locator, c._ocr = SimpleNamespace(), object()
 	c._subtitleLanguage = "zh"
+	c._box = oldBox = (0, 100, 500, 150)
+	c._regions = oldRegions = [modules.subtitles.SubtitleRegion(oldBox, "zh")]
+	c._languageTops = oldTops = {"zh": 100}
 	frame = SimpleNamespace(width=1200, height=400)
 	value = SimpleNamespace(
 		text="Hello",
 		data=[[{"text": "Hello", "x": 100, "y": 200, "width": 200, "height": 40}]],
 	)
-	c._request = Mock(
-		side_effect=[value, SimpleNamespace(text='{"regions":[{"language":"en","line_ids":[0]}]}')],
-	)
-	assert c._locate(frame)
+
+	def request(engine, image, kind):
+		if kind == "ocr":
+			return value
+		if outcome == "cancelled":
+			c.stop(False)
+		index = 99 if outcome == "invalid" else 0
+		return SimpleNamespace(text=json.dumps({"regions": [{"language": "en", "line_ids": [index]}]}))
+
+	c._request = Mock(side_effect=request)
+	if outcome == "cancelled":
+		with pytest.raises(m.CancellationError):
+			c._locate(frame)
+	else:
+		assert c._locate(frame) == (outcome == "accepted")
 	assert [call.args for call in c._request.call_args_list] == [
 		(c._ocr, frame, "ocr"),
 		(c._locator, frame, "location"),
 	]
 	assert '"box_2d":[500,83,600,250]' in c._locator.prompt
-	assert c._box == (95, 195, 305, 245)
 	assert c._subtitleLanguage == "zh"
-	assert c._regionVersion == 1
+	if outcome == "accepted":
+		assert c._box == (95, 195, 305, 245)
+		assert c._regionVersion == 1
+	else:
+		assert c._box == oldBox
+		assert c._regions is oldRegions and c._languageTops is oldTops
+		assert c._regionVersion == 0
 
 
-@pytest.mark.parametrize("decisionEnabled", [False, True])
-def test_missing_selected_language_relocates_with_cooldown_and_bounded_requests(decisionEnabled):
+def test_missing_selected_language_relocates_with_cooldown_and_bounded_requests():
 	modules = loadVideoAccessModules()
 	m = modules.runtime
 	c = m.VideoAccessController()
@@ -1392,8 +1458,6 @@ def test_missing_selected_language_relocates_with_cooldown_and_bounded_requests(
 		modules.subtitles.SubtitleRegion((0, 150, 500, 190), "en"),
 	]
 	c._subtitleLanguage = "zh"
-	if decisionEnabled:
-		c._decisionObserver = Mock()
 	value = SimpleNamespace(
 		text="English",
 		data=[[{"text": "English", "x": 100, "y": 150, "width": 200, "height": 40}]],
