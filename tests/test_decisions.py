@@ -161,11 +161,13 @@ def test_invalid_requests_never_reach_transport(decisions, case):
 			request = d.api.DecisionRequest("text", {"bad id": d.api.YesNoQuestion("Visible?")})
 		elif case == "single_choice":
 			request = d.api.DecisionRequest(
-				"text", {"q": d.api.ChoiceQuestion("Route?", {"only": "Only option"})}
+				"text",
+				{"q": d.api.ChoiceQuestion("Route?", {"only": "Only option"})},
 			)
 		elif case == "empty_image":
 			request = d.api.DecisionRequest(
-				[d.api.DecisionImage(b"", "image/png")], {"q": d.api.YesNoQuestion("Visible?")}
+				[d.api.DecisionImage(b"", "image/png")],
+				{"q": d.api.YesNoQuestion("Visible?")},
 			)
 		else:
 			request = d.api.DecisionRequest("text", {"q": d.api.ScoreQuestion("Quality?", "low")})
@@ -267,7 +269,9 @@ def test_key_storage_preserves_existing_value_on_failure_and_explicitly_clears(d
 	engine.apiKey = "replacement"
 	with monkeypatch.context() as broken:
 		broken.setattr(
-			d.engineModule, "protectString", Mock(side_effect=d.engineModule.SecureStorageError("failed"))
+			d.engineModule,
+			"protectString",
+			Mock(side_effect=d.engineModule.SecureStorageError("failed")),
 		)
 		with pytest.raises(d.errors.AuthenticationError):
 			engine.saveSettings()
@@ -333,7 +337,8 @@ def test_connection_test_uses_worker_and_discards_obsolete_result(decisions, mon
 	transport, _response = fakeTransport(data)
 	monkeypatch.setattr(d.gemini.network, "sendRequest", transport.sendRequest)
 	parent = SimpleNamespace(
-		isEditingEngine=lambda candidate: candidate is engine, updateDriverSettings=lambda: None
+		isEditingEngine=lambda candidate: candidate is engine,
+		updateDriverSettings=lambda: None,
 	)
 	button = Button(parent)
 	d.settings.testConnection(engine, button)

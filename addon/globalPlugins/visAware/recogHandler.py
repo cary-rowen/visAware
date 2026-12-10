@@ -92,6 +92,7 @@ class RecognitionRequest:
 	prompt: str | None = None
 	isAutomaticRecognition: bool = False
 	cancellationChecker: Callable[[], None] | None = None
+	logErrors: bool = True
 
 
 def getConfigChoiceValue(configSection: Any, configName: str, configList: List[Tuple[str, str]]) -> str:
@@ -321,6 +322,7 @@ class BaseRecognizer(ContentRecognizer, AbstractEngine, ABC):
 		isAutomaticRecognition: bool = False,
 		cancellationChecker: Callable[[], None] | None = None,
 		prompt: str | None = None,
+		logErrors: bool = True,
 	) -> RecognitionRequest:
 		"""Captures request options, including the effective image-description prompt."""
 		if prompt is None:
@@ -342,6 +344,7 @@ class BaseRecognizer(ContentRecognizer, AbstractEngine, ABC):
 			prompt=prompt if isinstance(prompt, str) and prompt.strip() else None,
 			isAutomaticRecognition=isAutomaticRecognition,
 			cancellationChecker=cancellationChecker,
+			logErrors=logErrors,
 		)
 
 	def recognize(
@@ -354,6 +357,7 @@ class BaseRecognizer(ContentRecognizer, AbstractEngine, ABC):
 		isAutomaticRecognition: bool = False,
 		runInBackground: bool = True,
 		cancellationEvent: Event | None = None,
+		logErrors: bool = True,
 	) -> None:
 		"""
 		Starts the recognition process in a background thread.
@@ -363,6 +367,7 @@ class BaseRecognizer(ContentRecognizer, AbstractEngine, ABC):
 		:param onResult: The callback function to be called with the result.
 		:param runInBackground: False to run on the caller's existing worker thread.
 		:param cancellationEvent: An already armed event for serialized recognition.
+		:param logErrors: False when the caller logs errors delivered to onResult.
 		"""
 		if cancellationEvent is None:
 			cancellationEvent = Event()
@@ -370,6 +375,7 @@ class BaseRecognizer(ContentRecognizer, AbstractEngine, ABC):
 			isAutomaticRecognition,
 			lambda: self._checkCancelled(cancellationEvent),
 			prompt=prompt,
+			logErrors=logErrors,
 		)
 		self._cancellationEvent = cancellationEvent
 		if not runInBackground:
@@ -391,6 +397,7 @@ class BaseRecognizer(ContentRecognizer, AbstractEngine, ABC):
 		isAutomaticRecognition: bool = False,
 		runInBackground: bool = True,
 		cancellationEvent: Event | None = None,
+		logErrors: bool = True,
 	) -> None:
 		"""
 		Starts recognition for an already available PIL image.
@@ -402,12 +409,14 @@ class BaseRecognizer(ContentRecognizer, AbstractEngine, ABC):
 		:param onResult: The callback function to be called with the result.
 		:param runInBackground: False to run on the caller's existing worker thread.
 		:param cancellationEvent: An already armed event for serialized recognition.
+		:param logErrors: False when the caller logs errors delivered to onResult.
 		"""
 		if cancellationEvent is None:
 			cancellationEvent = Event()
 		request = self._buildRecognitionRequest(
 			isAutomaticRecognition,
 			lambda: self._checkCancelled(cancellationEvent),
+			logErrors=logErrors,
 		)
 		self._cancellationEvent = cancellationEvent
 		if not runInBackground:
@@ -499,7 +508,7 @@ class BaseRecognizer(ContentRecognizer, AbstractEngine, ABC):
 				raise ApiError(_("Failed to prepare image object."))
 			self._runRecognition(imageObject, imageInfo, onResult, cancellationEvent, request)
 		except Exception as e:
-			if not isinstance(e, CancellationError):
+			if request.logErrors and not isinstance(e, CancellationError):
 				log.warning(f"Recognition failed for {self.name}", exc_info=True)
 			wx.CallAfter(onResult, e)
 		finally:
@@ -522,7 +531,7 @@ class BaseRecognizer(ContentRecognizer, AbstractEngine, ABC):
 				raise ApiError(_("Failed to prepare image object."))
 			self._runRecognition(imageObject, imageInfo, onResult, cancellationEvent, request)
 		except Exception as e:
-			if not isinstance(e, CancellationError):
+			if request.logErrors and not isinstance(e, CancellationError):
 				log.warning(f"Recognition failed for {self.name}", exc_info=True)
 			wx.CallAfter(onResult, e)
 		finally:

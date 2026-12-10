@@ -48,7 +48,9 @@ _stopEvent = threading.Event()
 
 
 def _startPeriodicCueInternal(
-	cueFunction: Callable[[], None], intervalMs: int, delayMs: int
+	cueFunction: Callable[[], None],
+	intervalMs: int,
+	delayMs: int,
 ) -> threading.Event:
 	"""Start a periodic cue in a background thread."""
 	global _stopEvent

@@ -5,7 +5,7 @@ import json
 import logging
 from pathlib import Path
 import sys
-from threading import Event, Thread
+from threading import Event, Thread, current_thread
 from types import ModuleType, SimpleNamespace
 import unittest
 from unittest.mock import Mock, call, patch
@@ -48,6 +48,7 @@ def recognitionPlugin():
 		"GlobalPlugin",
 		{
 			"startRecognition",
+			"_promptAndStartAgent",
 			"script_recognizeAccordingToSettings",
 			"script_toggleVideoAccess",
 			"script_cycleRecognitionEngineType",
@@ -148,6 +149,50 @@ def test_video_access_engine_and_source_shortcuts_preserve_other_modes(recogniti
 	assert f.conf["sourceType"] == "navigatorObject"
 	f.plugin._videoAccessController.start.assert_not_called()
 	f.plugin._videoAccessController.stop.assert_not_called()
+
+
+def test_agent_shortcut_stops_video_and_still_toggles_the_agent(recognitionPlugin):
+	f = recognitionPlugin
+	p = f.plugin
+	del p._promptAndStartAgent
+	m = loadVideoAccessModules().runtime
+	video = p._videoAccessController = m.VideoAccessController()
+	video._stopOnWindowChange = False
+	video._thread = Mock(is_alive=Mock(return_value=True))
+	dialog = Mock(ShowModal=Mock(return_value=1), GetValue=Mock(return_value="goal"))
+	session = Mock(isRunning=True)
+	startTimers = []
+	controllerClass = loadMethods(
+		"agent/controller.py",
+		"AgentController",
+		None,
+		{
+			"gui": SimpleNamespace(mainFrame=Mock()),
+			"wx": SimpleNamespace(
+				ID_OK=1,
+				TextEntryDialog=Mock(return_value=dialog),
+				CallAfter=lambda fn: fn(),
+				CallLater=lambda delay, fn, *args: startTimers.append(lambda: fn(*args)) or Mock(),
+			),
+			"createAgentClient": Mock(),
+			"AgentSession": Mock(return_value=session),
+			"log": Mock(),
+			"ui": f.ui,
+			"_": lambda text: text,
+		},
+	)
+	p._agentController = controllerClass(Mock(), lambda: False)
+	p.script_recognizeAccordingToSettings(None)
+	f.timers[-1].callback()
+	assert not video.isRunning
+	assert video._requestEvent.is_set()
+	startTimers.pop()()
+	session.start.assert_called_once()
+	p.script_recognizeAccordingToSettings(None)
+	f.timers[-1].callback()
+	session.cancel.assert_called_once()
+	dialog.ShowModal.assert_called_once()
+	f.ui.message.assert_called_with("Agent is stopping.")
 
 
 def loadVideoAccessModules():
@@ -1063,13 +1108,13 @@ class VideoAccessTestCase(unittest.TestCase):
 		controller._selectCaptureWindow()
 		controller._stopEvent = Mock(
 			is_set=Mock(return_value=False),
-			wait=Mock(side_effect=[False] * 5 + [True]),
+			wait=Mock(side_effect=[False] * 6 + [True]),
 		)
 		crop = SimpleNamespace(
 			width=500,
 			height=114,
 			mode="RGB",
-			tobytes=Mock(side_effect=[bytes([i]) for i in range(6)]),
+			tobytes=Mock(side_effect=[bytes([i]) for i in range(7)]),
 		)
 		image = SimpleNamespace(width=500, height=1000, size=(500, 1000), crop=Mock(return_value=crop))
 		self.module.captureNvdaPixels.return_value = b"pixels"
@@ -1099,27 +1144,65 @@ class VideoAccessTestCase(unittest.TestCase):
 					text="Next",
 					data=[[{"text": "Next", "x": 10, "y": 42, "width": 100, "height": 30}]],
 				),
+				RuntimeError("another OCR error after recovery"),
 			],
 		)
-		ocr = SimpleNamespace(
-			recognizeImage=Mock(side_effect=lambda image, callback, **kwargs: callback(next(responses))),
-			terminate=Mock(),
+		ocrClass = loadMethods(
+			"recogHandler.py",
+			"BaseRecognizer",
+			{
+				"recognizeImage",
+				"_buildRecognitionRequest",
+				"_recognitionImageWorker",
+				"_checkCancelled",
+				"_cleanup",
+			},
+			{
+				"Event": Event,
+				"current_thread": current_thread,
+				"RecognitionRequest": SimpleNamespace,
+				"RecogImageInfo": self.module.RecogImageInfo,
+				"CancellationError": self.module.CancellationError,
+				"log": self.module.log,
+				"wx": self.module.wx,
+			},
 		)
+		ocr = ocrClass()
+		ocr.name, ocr.configSectionName = "rapidOCR", "OCR"
+		ocr.textResult = ocr.streamResult = False
+		ocr.terminate = Mock()
+		ocr._prepareImageObjectFromImage = lambda image, info: image
+
+		def runRecognition(image, info, callback, event, request):
+			result = next(responses)
+			if isinstance(result, Exception):
+				raise result
+			self.module.wx.CallAfter(callback, result)
+
+		ocr._runRecognition = runRecognition
+		ocr.recognizeImage = Mock(wraps=ocr.recognizeImage)
 		controller._locator, controller._ocr = locator, ocr
-		with patch.object(self.module.log, "warning") as warning:
+		with (
+			patch.object(self.module.log, "warning") as warning,
+			patch.object(self.module.log, "info") as info,
+		):
 			controller._run()
-			warning.assert_called_once_with("Video Access subtitle recognition failed.", exc_info=True)
-		self.assertEqual(6, self.module.captureNvdaPixels.call_count)
+			self.assertEqual(
+				warning.call_args_list,
+				[call("Video Access subtitle recognition failed.", exc_info=True)] * 2,
+			)
+			info.assert_called_once_with("Video Access subtitle recognition recovered.")
+		self.assertEqual(7, self.module.captureNvdaPixels.call_count)
 		self.module.ImageGrab.grab.assert_not_called()
 		locator.recognizeImage.assert_called_once()
 		self.module.Beep.playRising.assert_called_once_with(controller._stopEvent)
 		self.module.Beep.play.assert_called_once_with("success")
-		self.assertEqual(7, ocr.recognizeImage.call_count)
+		self.assertEqual(8, ocr.recognizeImage.call_count)
 		image.crop.assert_called_with((0, 738, 500, 852))
 		self.assertEqual(1, sum(call.args == ("Hello",) for call in self.module.ui.message.call_args_list))
 		self.assertEqual(1, sum(call.args == ("Next",) for call in self.module.ui.message.call_args_list))
 		self.assertEqual(
-			1,
+			2,
 			sum(
 				call.args == ("Subtitle recognition failed. Retrying.",)
 				for call in self.module.ui.message.call_args_list
@@ -1191,7 +1274,7 @@ def test_window_change_option_controls_capture_requests_and_speech_for_the_sessi
 	m.ImageGrab.grab = Mock()
 	value = SimpleNamespace(text="subtitle", data=[])
 	engine = SimpleNamespace(
-		recognizeImage=Mock(side_effect=lambda image, callback, **kwargs: callback(value))
+		recognizeImage=Mock(side_effect=lambda image, callback, **kwargs: callback(value)),
 	)
 	if setting is False:
 		c._capture()

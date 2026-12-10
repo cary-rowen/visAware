@@ -213,6 +213,7 @@ class VideoAccessController:
 				isAutomaticRecognition=True,
 				runInBackground=False,
 				cancellationEvent=self._requestEvent,
+				logErrors=False,
 			)
 			# 网络请求已在本线程结束，只等待 NVDA 主线程交付回调。
 			deadline = time.monotonic() + 10
@@ -318,6 +319,8 @@ class VideoAccessController:
 						return
 					if not self._recognize(image, cycle):
 						return
+					if errorReported:
+						log.info("Video Access subtitle recognition recovered.")
 					errorReported = False
 				except (CancellationError, ScreenCaptureError, CaptureWindowChangedError):
 					raise

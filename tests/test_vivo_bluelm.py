@@ -87,7 +87,8 @@ class VivoBlueLLMTestCase(unittest.TestCase):
 			self.engine.extractText({"data": {"content": "An ordinary description."}}),
 		)
 		self.assertEqual(
-			{"found": False}, json.loads(self.engine.extractText({"data": {"content": {"found": False}}}))
+			{"found": False},
+			json.loads(self.engine.extractText({"data": {"content": {"found": False}}})),
 		)
 
 	def test_model_json_fields_survive_direct_and_wrapped_responses(self):
@@ -137,7 +138,7 @@ class VivoBlueLLMTestCase(unittest.TestCase):
 			self.engine.processStreamChunk(b'data: {"code":0,"type":"text","message":"Hello"}', stream),
 		)
 		self.assertIsNone(
-			self.engine.processStreamChunk(b'data: {"code":0,"type":"thinking","message":"hidden"}', stream)
+			self.engine.processStreamChunk(b'data: {"code":0,"type":"thinking","message":"hidden"}', stream),
 		)
 		self.assertEqual("Hello", self.engine.extractText({"streamed_text": "Hello"}))
 

@@ -74,7 +74,7 @@ class DecisionEngine(BaseDecisionEngine):
 		self._keyEdited = False
 		try:
 			self._apiKey = unprotectString(
-				cast(Any, config.conf)[self.configSectionName][self.name]["encryptedApiKey"]
+				cast(Any, config.conf)[self.configSectionName][self.name]["encryptedApiKey"],
 			)
 		except SecureStorageError:
 			self._apiKey = ""
@@ -101,7 +101,7 @@ class DecisionEngine(BaseDecisionEngine):
 		if self._keyLoadFailed:
 			# Translators: A stored key cannot be decrypted on this Windows account or computer.
 			raise AuthenticationError(
-				_("The stored Decision API key could not be read. Please enter it again.")
+				_("The stored Decision API key could not be read. Please enter it again."),
 			)
 		return GeminiDecisionClient(self._apiKey, cancelCheck=self.getClientCancellationCheck())
 

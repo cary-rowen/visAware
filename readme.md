@@ -17,8 +17,8 @@ local models such as Google's open-source Gemma models.
       DeepSeek, or Gemini, configure it in the corresponding **OCR**, **Image
       description**, or **AI Agent** panel.
     - Click **OK** to save the settings.
-2. Press `NVDA+alt+1` to select a mode: **OCR**, **Image description**, or
-   **AI Agent**.
+2. Press `NVDA+alt+1` to select a mode: **OCR**, **Image description**,
+   **AI Agent**, or **VideoAccess**.
 3. Press `NVDA+alt+2` to select an engine for the current mode. Choose an
    engine configured in step 1. If you signed in to NVDACN, you can choose a
    Vivo engine.
@@ -37,17 +37,20 @@ local models such as Google's open-source Gemma models.
     - In **AI Agent** mode, enter a task for the AI to perform. This is useful
       for custom-drawn windows that are not accessible to screen readers and
       for complex, multi-step tasks.
+    - In **VideoAccess** mode, start or stop subtitle recognition in the
+      foreground video window.
 6. While a task is running, press `NVDA+alt+space` at any time to stop it or
    start a new recognition task.
 
 ## Modes and recognition sources
 
-Vis Aware provides three modes:
+Vis Aware provides four modes:
 
 * **OCR** extracts text from an image.
 * **Image description** describes visual content. Engines that support
   follow-up questions can answer questions about the previous description.
 * **AI Agent** analyzes the screen and performs computer actions for a task.
+* **VideoAccess** reads subtitles displayed in a video.
 
 OCR and image description support the following recognition sources:
 
@@ -73,6 +76,8 @@ The settings dialog contains these panels:
   fetching, and the web-image screenshot preference.
 * **OCR**, **Image description**, and **AI Agent**: the current engine, engine
   enablement, and settings provided by each engine.
+* **VideoAccess**: subtitle location engine, subtitle language, and whether to
+  stop recognition when the window changes.
 
 You can disable engines you do not use. Disabled engines are skipped during
 normal use and engine cycling. At least one engine must remain enabled for
@@ -101,6 +106,7 @@ Gestures** dialog:
 * Show the previous recognition result
 * Cancel the current recognition
 * Cycle through automatic recognition modes: off, image description, and OCR
+* Start or stop Video Access subtitle recognition
 
 ## Recognition results
 
@@ -131,6 +137,49 @@ it when necessary.
 Each AI Agent step sends a full-screen screenshot to the selected service. The
 screenshot may include content from other windows. Avoid running AI Agent while
 sensitive information is visible on the screen.
+
+## VideoAccess (subtitle recognition)
+
+Some videos display subtitles that screen readers cannot access directly.
+VideoAccess automatically locates the subtitle area and uses OCR to let NVDA
+read subtitles as they appear, in both windowed and fullscreen playback.
+
+1. Open `NVDA menu > Preferences > Vis Aware settings...`. In the **Image
+   description** panel, configure and enable an engine such as Google Gemini
+   or VIVO BlueLLM.
+2. In the **VideoAccess** panel, select a **Subtitle location engine**. Use
+   **Current image description engine** or choose a specific engine. VideoAccess
+   uses that engine's image description model and account settings.
+3. Bring the video window to the foreground and make sure subtitles are
+   visible. You can pause on a frame with subtitles, then resume playback once
+   the subtitle area has been located.
+4. Press `NVDA+alt+1` to select **VideoAccess**, then `NVDA+alt+space` to start.
+   Press it again while in this mode to stop.
+
+VideoAccess does not use the selected recognition source. In this mode, press
+`NVDA+alt+2` to switch the subtitle location engine, then restart recognition
+to use it. You can also assign a separate gesture to **Starts or stops Video
+Access subtitle recognition** in NVDA's **Input Gestures** dialog.
+
+**Subtitle language** offers Chinese, English, **All subtitles**, and **Ask at
+startup**. With **Ask at startup**, you are prompted to choose when multiple
+languages are detected. Select **Remember this language choice** to use the
+same choice in future sessions. Language changes take effect the next time
+you start recognition.
+
+**Stop recognition when the window changes** is selected by default.
+Recognition stops when you switch foreground windows or move or resize the
+video window. When this option is cleared, recognition continues in the
+original screen area; keep that area unobstructed. Restart recognition after
+moving or resizing the window or switching fullscreen mode. Changes to this
+option take effect the next time you start recognition.
+
+If no subtitles are found at startup, VideoAccess announces this, attempts a
+brief description of the current view, and ends recognition. Try again when
+subtitles are visible. Fullscreen playback may help with small subtitles.
+
+To locate subtitles, VideoAccess sends a screenshot of the video window and
+the text detected in it to the selected service.
 
 ## Automatic recognition
 

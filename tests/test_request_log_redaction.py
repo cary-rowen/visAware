@@ -7,7 +7,7 @@ import sys
 from threading import Event, current_thread
 import types
 import unittest
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 
 def _install_module_stubs() -> None:
@@ -324,7 +324,7 @@ class RequestLogRedactionTestCase(unittest.TestCase):
 	def test_automatic_recognition_can_reuse_the_controller_worker(self) -> None:
 		workerThreads = []
 		engine = types.SimpleNamespace(
-			_buildRecognitionRequest=lambda _automatic, _cancellationChecker=None: (
+			_buildRecognitionRequest=lambda _automatic, _cancellationChecker=None, **kwargs: (
 				self.module.RecognitionRequest(
 					False,
 					False,
@@ -346,6 +346,45 @@ class RequestLogRedactionTestCase(unittest.TestCase):
 		)
 
 		self.assertEqual(workerThreads, [current_thread()])
+
+	def test_error_logging_can_be_owned_by_caller_without_losing_error_callbacks(self) -> None:
+		base = self.module.BaseRecognizer
+		image = types.SimpleNamespace(width=100, height=100)
+		engine = types.SimpleNamespace(
+			name="test",
+			configSectionName="OCR",
+			textResult=False,
+			streamResult=False,
+			_prepareImageObject=Mock(return_value=image),
+			_prepareImageObjectFromImage=Mock(return_value=image),
+			_cleanup=Mock(),
+		)
+		for name in (
+			"_buildRecognitionRequest",
+			"_checkCancelled",
+			"_recognitionWorker",
+			"_recognitionImageWorker",
+		):
+			setattr(engine, name, types.MethodType(getattr(base, name), engine))
+		with (
+			patch.object(self.module, "RecogImageInfo", return_value=object()),
+			patch.object(self.module.wx, "CallAfter", lambda fn, *args: fn(*args), create=True),
+			patch.object(self.module.log, "warning") as warning,
+		):
+			for method, args in ((base.recognizeImage, (image,)), (base.recognize, (b"pixels", object()))):
+				for cancelled in (False, True):
+					for options in ({}, {"logErrors": False}):
+						with self.subTest(method=method.__name__, cancelled=cancelled, options=options):
+							error = (
+								self.module.CancellationError() if cancelled else RuntimeError("OCR failed")
+							)
+							engine._runRecognition = Mock(side_effect=error)
+							callback = Mock()
+							warning.reset_mock()
+							method(engine, *args, callback, runInBackground=False, **options)
+							callback.assert_called_once_with(error)
+							self.assertEqual(warning.call_count, int(not options and not cancelled))
+		self.assertEqual(engine._cleanup.call_count, 8)
 
 
 class AutoRecognitionSettingsTestCase(unittest.TestCase):

@@ -654,11 +654,9 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			gui.mainFrame.postPopup()
 
 	def _promptAndStartAgent(self) -> None:
+		if self._videoAccessController:
+			self._videoAccessController.stop(isUserInitiated=False)
 		self._agentController.promptAndStart()
-
-	def _startAgent(self, goal: str) -> None:
-		self._cancelCurrentRecognition(isUserInitiated=False)
-		self._agentController.start(goal)
 
 	def _stopAgent(self, isUserInitiated: bool = True) -> bool:
 		return self._agentController.stop(isUserInitiated)

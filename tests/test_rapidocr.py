@@ -351,7 +351,9 @@ class RapidOCRRuntimeTestCase(unittest.TestCase):
 		engineModule, _ = loadEngineModule()
 		engineModule.getRapidOCRRuntime = lambda: types.SimpleNamespace(recognizeText=lambda *_args: [])
 		engineModule.LinesWordsResult = lambda data, imageInfo: types.SimpleNamespace(
-			data=data, imageInfo=imageInfo, text=""
+			data=data,
+			imageInfo=imageInfo,
+			text="",
 		)
 		engine = engineModule.CustomContentRecognizer()
 		imageInfo = types.SimpleNamespace(recogWidth=100, recogHeight=100, resizeFactor=1)
