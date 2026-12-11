@@ -27,6 +27,23 @@ def decisions(framework, monkeypatch):
 		gemini.log = Mock()
 		engineModule = importlib.import_module(f"{prefix}.decision.engines.gemini")
 		engineModule.log = Mock()
+		storedKeys = {"": ""}
+
+		def protectKey(value):
+			if not value:
+				return ""
+			token = f"protected-{len(storedKeys)}"
+			storedKeys[token] = value
+			return token
+
+		def unprotectKey(value):
+			try:
+				return storedKeys[value]
+			except KeyError:
+				raise engineModule.SecureStorageError("Unreadable test key") from None
+
+		monkeypatch.setattr(engineModule, "protectString", protectKey)
+		monkeypatch.setattr(engineModule, "unprotectString", unprotectKey)
 		handler = importlib.import_module(f"{prefix}.decision.engine").DecisionHandler
 		exceptions = importlib.import_module(f"{prefix}.exceptions")
 		factory = importlib.import_module(f"{prefix}.decision.client").createDecisionClient
