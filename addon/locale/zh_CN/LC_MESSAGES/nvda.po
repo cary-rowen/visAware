@@ -1,8 +1,8 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: visAware 1.1.1\n"
+"Project-Id-Version: visAware 1.2.0\n"
 "Report-Msgid-Bugs-To: 'nvda-translations@groups.io'\n"
-"POT-Creation-Date: 2026-11-27 18:46+0800\n"
+"POT-Creation-Date: 2026-12-11 08:26+0800\n"
 "PO-Revision-Date: 2026-11-18 02:41+0800\n"
 "Last-Translator: Larry Wang <larry.wang.801@gmail.com>\n"
 "Language-Team: \n"
@@ -60,7 +60,7 @@ msgstr "您"
 #. Translators: The title of the Image Describer engine settings panel.
 #: addon\globalPlugins\visAware\askDialog.py:147
 #: addon\globalPlugins\visAware\recogHandler.py:39
-#: addon\globalPlugins\visAware\recogHandler.py:1041
+#: addon\globalPlugins\visAware\recogHandler.py:1072
 #: addon\globalPlugins\visAware\recognitionSettings.py:57
 msgid "Image description"
 msgstr "图像描述"
@@ -119,7 +119,7 @@ msgstr "上一次识别结果无法转换为文本。"
 msgid "The previous recognition result is blank."
 msgstr "上一次识别结果为空。"
 
-#: addon\globalPlugins\visAware\cues.py:156
+#: addon\globalPlugins\visAware\cues.py:192
 #, python-format
 msgid "%d percent"
 msgstr "百分之 %d"
@@ -135,59 +135,59 @@ msgid "Engine settings"
 msgstr "引擎设置"
 
 #. Translators: The default title for an engine settings panel.
-#: addon\globalPlugins\visAware\engineSettingsUI.py:532
+#: addon\globalPlugins\visAware\engineSettingsUI.py:533
 msgid "Engine"
 msgstr "引擎"
 
 #. Translators: The label for the group box to select an engine.
-#: addon\globalPlugins\visAware\engineSettingsUI.py:551
+#: addon\globalPlugins\visAware\engineSettingsUI.py:552
 msgid "Engines"
 msgstr "引擎"
 
 #. Translators: The label for a button to change the current engine.
-#: addon\globalPlugins\visAware\engineSettingsUI.py:567
+#: addon\globalPlugins\visAware\engineSettingsUI.py:568
 msgid "C&hange..."
 msgstr "修改(&H)..."
 
 #. Translators: The label for a checkbox that enables or disables the selected engine.
-#: addon\globalPlugins\visAware\engineSettingsUI.py:574
+#: addon\globalPlugins\visAware\engineSettingsUI.py:575
 msgid "&Enable this engine"
 msgstr "启用此引擎(&E)"
 
-#: addon\globalPlugins\visAware\engineSettingsUI.py:649
-#: addon\globalPlugins\visAware\engineSettingsUI.py:789
-#: addon\globalPlugins\visAware\engineSettingsUI.py:907
+#: addon\globalPlugins\visAware\engineSettingsUI.py:650
+#: addon\globalPlugins\visAware\engineSettingsUI.py:790
+#: addon\globalPlugins\visAware\engineSettingsUI.py:908
 #, python-format
 msgid "Could not load the %s engine."
 msgstr "无法加载 %s 引擎。"
 
 #. Translators: The title of an error dialog.
-#: addon\globalPlugins\visAware\engineSettingsUI.py:651
-#: addon\globalPlugins\visAware\engineSettingsUI.py:791
-#: addon\globalPlugins\visAware\engineSettingsUI.py:909
+#: addon\globalPlugins\visAware\engineSettingsUI.py:652
+#: addon\globalPlugins\visAware\engineSettingsUI.py:792
+#: addon\globalPlugins\visAware\engineSettingsUI.py:910
 msgid "Engine Error"
 msgstr "引擎加载出错"
 
 #. Translators: A warning shown when trying to disable every engine in a category.
-#: addon\globalPlugins\visAware\engineSettingsUI.py:714
+#: addon\globalPlugins\visAware\engineSettingsUI.py:715
 msgid "At least one engine must remain enabled."
 msgstr "必须至少保留一个启用的引擎。"
 
 #. Translators: The title of a warning shown for invalid engine enablement settings.
-#: addon\globalPlugins\visAware\engineSettingsUI.py:716
-#: addon\globalPlugins\visAware\engineSettingsUI.py:736
-#: addon\globalPlugins\visAware\engineSettingsUI.py:758
+#: addon\globalPlugins\visAware\engineSettingsUI.py:717
+#: addon\globalPlugins\visAware\engineSettingsUI.py:737
+#: addon\globalPlugins\visAware\engineSettingsUI.py:759
 msgid "Engine Configuration"
 msgstr "引擎配置"
 
-#: addon\globalPlugins\visAware\engineSettingsUI.py:730
+#: addon\globalPlugins\visAware\engineSettingsUI.py:731
 #, python-brace-format
 msgid ""
 "The selected engine {engine} is disabled. Please choose another enabled "
 "engine, or re-enable it."
 msgstr "所选引擎 {engine} 已禁用。请选择另一个已启用的引擎，或重新启用它。"
 
-#: addon\globalPlugins\visAware\engineSettingsUI.py:752
+#: addon\globalPlugins\visAware\engineSettingsUI.py:753
 #, python-brace-format
 msgid ""
 "The current engine {engine} is disabled. Please choose another enabled "
@@ -195,23 +195,23 @@ msgid ""
 msgstr "当前引擎 {engine} 已禁用。请选择另一个已启用的引擎，或重新启用它。"
 
 #. Translators: The title of the engine selection dialog.
-#: addon\globalPlugins\visAware\engineSettingsUI.py:815
+#: addon\globalPlugins\visAware\engineSettingsUI.py:816
 msgid "Select Engine"
 msgstr "选择引擎"
 
 #. Translators: The label for the choice control to select an engine.
-#: addon\globalPlugins\visAware\engineSettingsUI.py:852
+#: addon\globalPlugins\visAware\engineSettingsUI.py:853
 msgid "&Engines:"
 msgstr "引擎(&E)："
 
 #. Translators: A disabled engine option in the engine selection dialog.
-#: addon\globalPlugins\visAware\engineSettingsUI.py:893
+#: addon\globalPlugins\visAware\engineSettingsUI.py:894
 #, python-brace-format
 msgid "{engine} (disabled)"
 msgstr "{engine}（已禁用）"
 
 #. Translators: An enabled engine option in the engine selection dialog.
-#: addon\globalPlugins\visAware\engineSettingsUI.py:895
+#: addon\globalPlugins\visAware\engineSettingsUI.py:896
 #, python-brace-format
 msgid "{engine} (enabled)"
 msgstr "{engine}（已启用）"
@@ -538,7 +538,7 @@ msgstr "Responses API 错误：{}"
 #. Translators: A choice meaning automatic recognition should use OCR engines.
 #. Translators: The title of the OCR engine settings panel.
 #: addon\globalPlugins\visAware\recogHandler.py:38
-#: addon\globalPlugins\visAware\recogHandler.py:1043
+#: addon\globalPlugins\visAware\recogHandler.py:1074
 #: addon\globalPlugins\visAware\recognitionSettings.py:49
 msgid "OCR"
 msgstr "OCR"
@@ -549,47 +549,54 @@ msgstr "OCR"
 msgid "AI Agent"
 msgstr "AI Agent"
 
+#. Translators: Recognition mode for reading video subtitles.
+#. Translators: Settings for video subtitle recognition.
+#: addon\globalPlugins\visAware\recogHandler.py:42
+#: addon\globalPlugins\visAware\_videoAccessGui.py:87
+msgid "VideoAccess"
+msgstr "字幕识别"
+
 #. Translators: A recognition source type
-#: addon\globalPlugins\visAware\recogHandler.py:45
+#: addon\globalPlugins\visAware\recogHandler.py:47
 msgid "Navigator object"
 msgstr "导航对象"
 
 #. Translators: A recognition source type
-#: addon\globalPlugins\visAware\recogHandler.py:47
+#: addon\globalPlugins\visAware\recogHandler.py:49
 msgid "Whole screen"
 msgstr "整个屏幕"
 
 #. Translators: A recognition source type
-#: addon\globalPlugins\visAware\recogHandler.py:49
+#: addon\globalPlugins\visAware\recogHandler.py:51
 msgid "Foreground window"
 msgstr "前台窗口"
 
 #. Translators: A recognition source type
-#: addon\globalPlugins\visAware\recogHandler.py:51
+#: addon\globalPlugins\visAware\recogHandler.py:53
 msgid "Image or image file on the clipboard"
 msgstr "剪贴板中的图像或图像文件"
 
 #. Translators: An error when an engine is called automatically but only supports manual recognition.
-#: addon\globalPlugins\visAware\recogHandler.py:456
+#: addon\globalPlugins\visAware\recogHandler.py:475
 msgid "This engine does not support automatic recognition."
 msgstr "此引擎不支持自动识别。"
 
 #. Translators: An error message when failing to prepare the image for upload.
-#: addon\globalPlugins\visAware\recogHandler.py:460
+#: addon\globalPlugins\visAware\recogHandler.py:479
 msgid "Failed to prepare image content for upload."
 msgstr "未能准备好上传的图像内容。"
 
 #. Translators: An error message when failing to prepare the image object.
-#: addon\globalPlugins\visAware\recogHandler.py:497
-#: addon\globalPlugins\visAware\recogHandler.py:520
+#: addon\globalPlugins\visAware\recogHandler.py:515
+#: addon\globalPlugins\visAware\recogHandler.py:538
 msgid "Failed to prepare image object."
 msgstr "无法准备图像对象。"
 
 #. Translators: An error message for a blank recognition result.
-#: addon\globalPlugins\visAware\recogHandler.py:557
-#: addon\globalPlugins\visAware\recogHandler.py:564
-#: addon\globalPlugins\visAware\recogHandler.py:590
-#: addon\globalPlugins\visAware\recogHandler.py:625
+#: addon\globalPlugins\visAware\recogHandler.py:575
+#: addon\globalPlugins\visAware\recogHandler.py:582
+#: addon\globalPlugins\visAware\recogHandler.py:608
+#: addon\globalPlugins\visAware\recogHandler.py:643
 #: addon\globalPlugins\visAware\contentRecognizers\baimiaoOCR.py:181
 #: addon\globalPlugins\visAware\contentRecognizers\paddleOCR.py:403
 #: addon\globalPlugins\visAware\contentRecognizers\paddleOCR.py:411
@@ -599,128 +606,130 @@ msgid "Recognition result is blank."
 msgstr "识别结果为空。"
 
 #. Translators: An error message when the image is too large to upload.
-#: addon\globalPlugins\visAware\recogHandler.py:715
+#: addon\globalPlugins\visAware\recogHandler.py:733
 msgid "Image is too large to upload."
 msgstr "图像过大，无法上传。"
 
 #. Translators: An error message when the image has too many pixels after resizing.
-#: addon\globalPlugins\visAware\recogHandler.py:783
+#: addon\globalPlugins\visAware\recogHandler.py:801
 msgid "Image has too many pixels after resizing."
 msgstr "调整尺寸后的图像像素数仍然过多。"
 
 #. Translators: The label for an engine setting to control image quality.
-#: addon\globalPlugins\visAware\recogHandler.py:801
+#: addon\globalPlugins\visAware\recogHandler.py:819
 msgid "Upload image quality"
 msgstr "上传图像的质量"
 
-#: addon\globalPlugins\visAware\recogHandler.py:808
+#: addon\globalPlugins\visAware\recogHandler.py:826
 msgid "Automatic recognition &prompt"
 msgstr "自动识别提示词(&P)"
 
 #. Translators: The label for an engine setting to override the model used for automatic recognition.
-#: addon\globalPlugins\visAware\recogHandler.py:818
+#: addon\globalPlugins\visAware\recogHandler.py:836
 msgid "Automatic recognition &model"
 msgstr "自动识别模型(&M)"
 
 #. Translators: Reported when the previous image is unavailable for a follow-up question.
-#: addon\globalPlugins\visAware\recogHandler.py:994
+#: addon\globalPlugins\visAware\recogHandler.py:1025
 msgid "The previous image is no longer available for follow-up questions."
 msgstr "上一次识别的图像已不可用于追问。"
 
 #. Translators: An error message for a blank follow-up answer.
-#: addon\globalPlugins\visAware\recogHandler.py:1001
+#: addon\globalPlugins\visAware\recogHandler.py:1032
 msgid "Answer is blank."
 msgstr "回答为空。"
 
 #. Translators: A choice meaning automatic recognition is disabled.
-#: addon\globalPlugins\visAware\recogHandler.py:1039
+#: addon\globalPlugins\visAware\recogHandler.py:1070
 msgid "Off"
 msgstr "关闭"
 
 #. Translators: A choice for automatic recognition to use the current image description engine.
-#: addon\globalPlugins\visAware\recogHandler.py:1093
+#: addon\globalPlugins\visAware\recogHandler.py:1124
 msgid "Current image description engine"
 msgstr "当前图像描述引擎"
 
 #. Translators: A choice for automatic recognition to use the current OCR engine.
-#: addon\globalPlugins\visAware\recogHandler.py:1100
+#: addon\globalPlugins\visAware\recogHandler.py:1131
 msgid "Current OCR engine"
 msgstr "当前 OCR 引擎"
 
-#: addon\globalPlugins\visAware\recognitionRuntime.py:86
+#: addon\globalPlugins\visAware\recognitionRuntime.py:92
 msgid "Content is not visible"
 msgstr "内容不可见"
 
-#: addon\globalPlugins\visAware\recognitionRuntime.py:117
+#: addon\globalPlugins\visAware\recognitionRuntime.py:129
 msgid "Failed to capture screen image."
 msgstr "无法捕获屏幕图像。"
 
 #. Translators: Reported when a recognition task is cancelled by the user.
-#: addon\globalPlugins\visAware\recognitionRuntime.py:136
-#: addon\globalPlugins\visAware\recognitionRuntime.py:258
-#: addon\globalPlugins\visAware\__init__.py:652
+#: addon\globalPlugins\visAware\recognitionRuntime.py:148
+#: addon\globalPlugins\visAware\recognitionRuntime.py:270
+#: addon\globalPlugins\visAware\__init__.py:669
 msgid "Recognition cancelled"
 msgstr "识别已取消"
 
-#: addon\globalPlugins\visAware\recognitionRuntime.py:187
+#: addon\globalPlugins\visAware\recognitionRuntime.py:199
 msgid "No image in clipboard"
 msgstr "剪贴板中没有图像"
 
 #. Translators: Reported when recognition is attempted while reading a recognition result.
-#: addon\globalPlugins\visAware\recognitionRuntime.py:227
-#: addon\globalPlugins\visAware\recognitionRuntime.py:370
+#: addon\globalPlugins\visAware\recognitionRuntime.py:239
+#: addon\globalPlugins\visAware\recognitionRuntime.py:394
 msgid "Already in a content recognition result"
 msgstr "已处于内容识别结果区域"
 
 #. Translators: The title for the browsable message showing the recognition result.
-#: addon\globalPlugins\visAware\recognitionRuntime.py:237
-#: addon\globalPlugins\visAware\recognitionRuntime.py:291
-#: addon\globalPlugins\visAware\__init__.py:497
+#: addon\globalPlugins\visAware\recognitionRuntime.py:249
+#: addon\globalPlugins\visAware\recognitionRuntime.py:303
+#: addon\globalPlugins\visAware\__init__.py:513
 msgid "Recognition result"
 msgstr "识别结果"
 
-#: addon\globalPlugins\visAware\recognitionRuntime.py:261
+#: addon\globalPlugins\visAware\recognitionRuntime.py:273
 #, python-brace-format
 msgid "Authentication failed: {}"
 msgstr "身份验证失败：{}"
 
-#: addon\globalPlugins\visAware\recognitionRuntime.py:263
+#: addon\globalPlugins\visAware\recognitionRuntime.py:275
 #, python-brace-format
 msgid "Network error: {}"
 msgstr "网络错误：{}"
 
-#: addon\globalPlugins\visAware\recognitionRuntime.py:265
+#: addon\globalPlugins\visAware\recognitionRuntime.py:277
 #, python-brace-format
 msgid "Recognition failed: {}"
 msgstr "识别失败：{}"
 
-#: addon\globalPlugins\visAware\recognitionRuntime.py:268
+#: addon\globalPlugins\visAware\recognitionRuntime.py:280
 msgid "Recognition failed with an unexpected error."
 msgstr "识别失败，发生意外错误。"
 
-#: addon\globalPlugins\visAware\recognitionRuntime.py:273
-#: addon\globalPlugins\visAware\recognitionRuntime.py:329
+#: addon\globalPlugins\visAware\recognitionRuntime.py:285
+#: addon\globalPlugins\visAware\recognitionRuntime.py:341
+#: addon\globalPlugins\visAware\videoAccess.py:237
 msgid "Recognition returned an unknown result type."
 msgstr "识别返回了未知的结果类型。"
 
-#: addon\globalPlugins\visAware\recognitionRuntime.py:315
+#: addon\globalPlugins\visAware\recognitionRuntime.py:327
 msgid "Recognition was interrupted. The result may be incomplete."
 msgstr "识别过程中断，结果可能不完整。"
 
-#: addon\globalPlugins\visAware\recognitionRuntime.py:384
+#: addon\globalPlugins\visAware\recognitionRuntime.py:408
 msgid "No recognition engine is configured."
 msgstr "未配置识别引擎。"
 
-#: addon\globalPlugins\visAware\recognitionRuntime.py:392
-#: addon\globalPlugins\visAware\__init__.py:575
+#: addon\globalPlugins\visAware\recognitionRuntime.py:416
+#: addon\globalPlugins\visAware\videoAccess.py:352
+#: addon\globalPlugins\visAware\__init__.py:591
 msgid "Please disable screen curtain before recognition."
 msgstr "请在识别之前关闭黑屏。"
 
-#: addon\globalPlugins\visAware\recognitionRuntime.py:413
+#: addon\globalPlugins\visAware\recognitionRuntime.py:437
 msgid "Recognizing"
 msgstr "正在识别"
 
-#: addon\globalPlugins\visAware\recognitionRuntime.py:431
+#: addon\globalPlugins\visAware\recognitionRuntime.py:459
 msgid ""
 "An error occurred before starting recognition. Please check your settings "
 "and try again."
@@ -761,7 +770,7 @@ msgstr "自动识别模型(&M)："
 #: addon\globalPlugins\visAware\recognitionSettings.py:160
 #: addon\globalPlugins\visAware\_geminiEngine.py:175
 #: addon\globalPlugins\visAware\_openaiEngine.py:95
-#: addon\globalPlugins\visAware\contentRecognizers\ollamaOCR.py:133
+#: addon\globalPlugins\visAware\contentRecognizers\ollamaOCR.py:137
 #: addon\globalPlugins\visAware\imageDescribers\ollama.py:93
 msgid "&Fetch models"
 msgstr "获取模型(&F)"
@@ -828,6 +837,73 @@ msgstr "至少需要选择一个识别来源。"
 #: addon\globalPlugins\visAware\recognitionSettings.py:500
 msgid "Recognition sources included when cycling"
 msgstr "循环切换时包含的识别来源"
+
+#. Translators: A previous subtitle request is still returning after cancellation.
+#: addon\globalPlugins\visAware\videoAccess.py:93
+msgid "Video Access is stopping. Try again shortly."
+msgstr "正在停止字幕识别，请稍后重试。"
+
+#. Translators: No usable foreground window was found for screen capture.
+#: addon\globalPlugins\visAware\videoAccess.py:98
+msgid "Open the video window, then start Video Access again."
+msgstr "请打开视频窗口，然后重新启动字幕识别。"
+
+#: addon\globalPlugins\visAware\videoAccess.py:123
+msgid "Video Access requires the selected subtitle locator and RapidOCR."
+msgstr "字幕识别需要所选的字幕定位引擎和 RapidOCR，请检查引擎设置。"
+
+#: addon\globalPlugins\visAware\videoAccess.py:156
+#: addon\globalPlugins\visAware\videoAccess.py:347
+#: addon\globalPlugins\visAware\videoAccess.py:449
+msgid "Video Access stopped."
+msgstr "字幕识别已停止。"
+
+#: addon\globalPlugins\visAware\videoAccess.py:286
+msgid "Video window changed. Return to the video and start Video Access again."
+msgstr "视频窗口已改变，请返回视频并重新启动字幕识别。"
+
+#. Translators: Video Access is beginning to locate subtitles in the screenshot.
+#: addon\globalPlugins\visAware\videoAccess.py:304
+msgid "Looking for subtitle area."
+msgstr "正在寻找字幕区域。"
+
+#. Translators: Saved subtitle coordinates are invalid after a screen size change.
+#: addon\globalPlugins\visAware\videoAccess.py:328
+msgid "Screen size changed. Start Video Access again."
+msgstr "屏幕尺寸已改变，请重新启动字幕识别。"
+
+#. Translators: A temporary failure during continuous subtitle recognition.
+#: addon\globalPlugins\visAware\videoAccess.py:341
+msgid "Subtitle recognition failed. Retrying."
+msgstr "字幕识别失败，正在重试。"
+
+#. Translators: A failure that prevents subtitle recognition from starting or continuing.
+#: addon\globalPlugins\visAware\videoAccess.py:351
+#: addon\globalPlugins\visAware\videoAccess.py:358
+#, python-brace-format
+msgid "Video Access stopped: {error}"
+msgstr "字幕识别已停止：{error}"
+
+#. Translators: No subtitle area was found; followed by a short description of the screenshot.
+#: addon\globalPlugins\visAware\videoAccess.py:388
+msgid "No subtitles found."
+msgstr "未找到字幕。"
+
+#. Translators: Subtitle reading cannot start because its language dialog failed.
+#: addon\globalPlugins\visAware\videoAccess.py:447
+msgid "Could not select a subtitle language. Video Access stopped."
+msgstr "无法选择字幕语言，字幕识别已停止。"
+
+#. Translators: Announces the language selected for subtitle reading.
+#: addon\globalPlugins\visAware\videoAccess.py:454
+#, python-brace-format
+msgid "Reading subtitles: {language}."
+msgstr "正在朗读字幕：{language}。"
+
+#. Translators: Subtitle coordinates are ready for continuous reading.
+#: addon\globalPlugins\visAware\videoAccess.py:459
+msgid "Subtitle area locked."
+msgstr "字幕区域已锁定。"
 
 #: addon\globalPlugins\visAware\vivoAuth.py:43
 msgid ""
@@ -898,6 +974,7 @@ msgstr "无法获取 {engine} 模型列表：{message}"
 #. Translators: The label for an OpenAI-compatible API key.
 #. Translators: The label for the DeepSeek API key used by the Agent.
 #. Translators: The label for the Ollama API key field.
+#. Translators: API key for the shared decision service.
 #. Translators: The label for the DeepSeek API key used by the image describer.
 #. Translators: The label for the Ollama API key field.
 #: addon\globalPlugins\visAware\_geminiEngine.py:169
@@ -905,7 +982,8 @@ msgstr "无法获取 {engine} 模型列表：{message}"
 #: addon\globalPlugins\visAware\_openaiEngine.py:81
 #: addon\globalPlugins\visAware\agent\engines\deepseek.py:41
 #: addon\globalPlugins\visAware\contentRecognizers\baiduOCR.py:66
-#: addon\globalPlugins\visAware\contentRecognizers\ollamaOCR.py:128
+#: addon\globalPlugins\visAware\contentRecognizers\ollamaOCR.py:132
+#: addon\globalPlugins\visAware\decision\engines\gemini.py:38
 #: addon\globalPlugins\visAware\imageDescribers\deepseek.py:61
 #: addon\globalPlugins\visAware\imageDescribers\ollama.py:88
 msgid "API &key"
@@ -923,7 +1001,7 @@ msgstr "API 密钥(&K)"
 #: addon\globalPlugins\visAware\_kimiEngine.py:206
 #: addon\globalPlugins\visAware\_openaiEngine.py:103
 #: addon\globalPlugins\visAware\agent\engines\deepseek.py:52
-#: addon\globalPlugins\visAware\contentRecognizers\ollamaOCR.py:138
+#: addon\globalPlugins\visAware\contentRecognizers\ollamaOCR.py:142
 #: addon\globalPlugins\visAware\contentRecognizers\paddleOCR.py:105
 #: addon\globalPlugins\visAware\imageDescribers\deepseek.py:72
 #: addon\globalPlugins\visAware\imageDescribers\ollama.py:98
@@ -980,7 +1058,7 @@ msgstr "思考强度(&T)"
 #: addon\globalPlugins\visAware\_ollamaClient.py:123
 #: addon\globalPlugins\visAware\_ollamaClient.py:221
 #: addon\globalPlugins\visAware\_ollamaClient.py:243
-#: addon\globalPlugins\visAware\contentRecognizers\ollamaOCR.py:214
+#: addon\globalPlugins\visAware\contentRecognizers\ollamaOCR.py:261
 #: addon\globalPlugins\visAware\imageDescribers\ollama.py:174
 #, python-brace-format
 msgid "Ollama API error: {}"
@@ -995,8 +1073,8 @@ msgstr "Ollama 返回了无效的模型列表。"
 #. Translators: An error message for malformed Ollama response data.
 #: addon\globalPlugins\visAware\_ollamaClient.py:158
 #: addon\globalPlugins\visAware\_ollamaClient.py:161
-#: addon\globalPlugins\visAware\contentRecognizers\ollamaOCR.py:207
-#: addon\globalPlugins\visAware\contentRecognizers\ollamaOCR.py:210
+#: addon\globalPlugins\visAware\contentRecognizers\ollamaOCR.py:254
+#: addon\globalPlugins\visAware\contentRecognizers\ollamaOCR.py:257
 #: addon\globalPlugins\visAware\imageDescribers\ollama.py:167
 #: addon\globalPlugins\visAware\imageDescribers\ollama.py:170
 msgid "Ollama returned malformed response data."
@@ -1034,160 +1112,239 @@ msgstr "无法获取 Ollama 模型列表：{message}"
 msgid "No Ollama models are available. Pull a vision model in Ollama first."
 msgstr "没有可用的 Ollama 模型。请先在 Ollama 中拉取视觉模型。"
 
+#. Translators: Read all subtitle languages, without filtering.
+#: addon\globalPlugins\visAware\_videoAccessGui.py:40
+msgid "All subtitles"
+msgstr "全部字幕"
+
+#: addon\globalPlugins\visAware\_videoAccessGui.py:52
+#, python-brace-format
+msgid ""
+"Subtitle area locked. Detected {count} subtitle language. Please choose "
+"which to read."
+msgid_plural ""
+"Subtitle area locked. Detected {count} subtitle languages. Please choose "
+"which to read."
+msgstr[0] "字幕区域已锁定。识别到 {count} 种字幕语言，请选择要朗读的语言。"
+
+#. Translators: Title of the subtitle language selection dialog.
+#: addon\globalPlugins\visAware\_videoAccessGui.py:57
+msgid "Video Access subtitle language"
+msgstr "Video Access 字幕语言"
+
+#. Translators: The language choices returned by subtitle location.
+#: addon\globalPlugins\visAware\_videoAccessGui.py:67
+msgid "Subtitle &language:"
+msgstr "字幕语言(&L)："
+
+#. Translators: Save a preferred subtitle language for future Video Access sessions.
+#: addon\globalPlugins\visAware\_videoAccessGui.py:74
+msgid "&Remember this language choice"
+msgstr "记住此语言选择(&R)"
+
+#: addon\globalPlugins\visAware\_videoAccessGui.py:97
+#, python-brace-format
+msgid "Unavailable engine: {engine}"
+msgstr "不可用的引擎：{engine}"
+
+#: addon\globalPlugins\visAware\_videoAccessGui.py:101
+msgid "Subtitle location &engine:"
+msgstr "字幕定位引擎(&E)："
+
+#: addon\globalPlugins\visAware\_videoAccessGui.py:110
+msgid "Ask at startup"
+msgstr "启动时询问"
+
+#. Translators: The saved subtitle preference; changes apply next time Video Access starts.
+#: addon\globalPlugins\visAware\_videoAccessGui.py:120
+msgid "Subtitle language (next start):"
+msgstr "字幕语言（下次启动时生效）："
+
+#. Translators: Stop on switching apps or moving/resizing the video window; applies next session.
+#: addon\globalPlugins\visAware\_videoAccessGui.py:130
+msgid "Stop recognition when the &window changes (next start)"
+msgstr "窗口改变后停止识别（下次启动时生效）(&W)"
+
+#: addon\globalPlugins\visAware\_videoAccessGui.py:137
+msgid ""
+"When unchecked, recognition continues in the original screen area. Covering "
+"windows may be read or sent to the locator. Restart recognition after moving "
+"or resizing the video window."
+msgstr ""
+"取消勾选后，继续识别原屏幕区域。遮挡视频的其他窗口可能被朗读或发送给定位引"
+"擎。移动或调整视频窗口大小后，请重新启动识别。"
+
+#: addon\globalPlugins\visAware\_videoAccessGui.py:147
+msgid ""
+"Focus the video window with subtitles visible before starting Video Access. "
+"Windowed and fullscreen players are supported. The selected engine locates "
+"subtitles and bundled RapidOCR reads them. The locator uses the model and "
+"credentials from that engine's settings."
+msgstr ""
+"请将视频窗口置于前台，在字幕可见时启动字幕识别；支持窗口和全屏播放。所选引擎"
+"沿用已配置的模型和凭据定位字幕，内置 RapidOCR 负责识别。"
+
 #. Translators: The name of the category for this add-on's commands in the Input Gestures dialog.
 #. Add-on summary/title, usually the user visible name of the add-on
 #. Translators: Summary/title for this add-on
 #. to be shown on installation and add-on information found in add-on store
-#: addon\globalPlugins\visAware\__init__.py:66 buildVars.py:27
+#: addon\globalPlugins\visAware\__init__.py:69 buildVars.py:27
 msgid "Vis Aware"
 msgstr "Vis Aware"
 
 #. Translators: The title of the settings dialog for the Vis Aware add-on.
-#: addon\globalPlugins\visAware\__init__.py:130
+#: addon\globalPlugins\visAware\__init__.py:136
 msgid "Vis Aware Settings"
 msgstr "Vis Aware 设置"
 
 #. Translators: The label for the menu item to open the Vis Aware settings dialog.
-#: addon\globalPlugins\visAware\__init__.py:201
+#: addon\globalPlugins\visAware\__init__.py:216
 msgid "&Vis Aware settings..."
 msgstr "Vis Aware 设置(&V)..."
 
 #. Translators: The help text for the menu item to open the Vis Aware settings dialog.
-#: addon\globalPlugins\visAware\__init__.py:203
+#: addon\globalPlugins\visAware\__init__.py:218
 msgid "Vis Aware settings"
 msgstr "Vis Aware 设置"
 
 #. Translators: Describes a command in the Input Gestures dialog for the Vis Aware add-on.
-#: addon\globalPlugins\visAware\__init__.py:380
+#: addon\globalPlugins\visAware\__init__.py:404
 msgid "Describes the content of the current navigator object"
 msgstr "描述当前导航对象的内容"
 
 #. Translators: Describes a command in the Input Gestures dialog for the Vis Aware add-on.
-#: addon\globalPlugins\visAware\__init__.py:394
+#: addon\globalPlugins\visAware\__init__.py:418
 msgid "Describes images on the clipboard"
 msgstr "描述剪贴板中的图像"
 
 #. Translators: Describes a command in the Input Gestures dialog for the Vis Aware add-on.
-#: addon\globalPlugins\visAware\__init__.py:412
+#: addon\globalPlugins\visAware\__init__.py:436
 msgid "Recognizes the content of the current navigator object using OCR"
 msgstr "使用 OCR 识别当前导航对象的内容"
 
 #. Translators: Describes a command in the Input Gestures dialog for the Vis Aware add-on.
-#: addon\globalPlugins\visAware\__init__.py:426
+#: addon\globalPlugins\visAware\__init__.py:450
 msgid "Recognizes text in images on the clipboard using OCR"
 msgstr "使用 OCR 识别剪贴板图像中的文字"
 
 #. Translators: Describes a command in the Input Gestures dialog for the Vis Aware add-on.
-#: addon\globalPlugins\visAware\__init__.py:476
+#: addon\globalPlugins\visAware\__init__.py:492
 msgid "Shows the previous recognition result"
 msgstr "显示上一次识别结果"
 
 #. Translators: Reported when there is no previous recognition result to show.
-#: addon\globalPlugins\visAware\__init__.py:484
+#: addon\globalPlugins\visAware\__init__.py:500
 msgid "No previous recognition result"
 msgstr "没有上一次识别结果"
 
 #. Translators: Reported when the previous recognition result is blank.
-#: addon\globalPlugins\visAware\__init__.py:489
+#: addon\globalPlugins\visAware\__init__.py:505
 msgid "Previous recognition result is blank."
 msgstr "上一次识别结果为空。"
 
 #. Translators: Describes a command in the Input Gestures dialog for the Vis Aware add-on.
-#: addon\globalPlugins\visAware\__init__.py:503
+#: addon\globalPlugins\visAware\__init__.py:519
 msgid "Asks a follow-up question about the previous image description"
 msgstr "对上一次图像描述进行追问"
 
 #. Translators: Reported when there is no previous recognition result to ask about.
-#: addon\globalPlugins\visAware\__init__.py:511
+#: addon\globalPlugins\visAware\__init__.py:527
 msgid "There is no previous recognition result to ask about."
 msgstr "没有可追问的上一次识别结果。"
 
 #. Translators: Reported when the follow-up question dialog cannot be opened.
-#: addon\globalPlugins\visAware\__init__.py:527
-#: addon\globalPlugins\visAware\__init__.py:605
+#: addon\globalPlugins\visAware\__init__.py:543
+#: addon\globalPlugins\visAware\__init__.py:621
 msgid "Could not open the follow-up question dialog."
 msgstr "无法打开追问对话框。"
 
 #. Translators: Describes the command to ask a question before image description.
-#: addon\globalPlugins\visAware\__init__.py:544
+#: addon\globalPlugins\visAware\__init__.py:560
 msgid "Asks a question before image description"
 msgstr "在图像描述前提问"
 
 #. Translators: Reported when asking a question before recognition is invoked outside of image description mode.
-#: addon\globalPlugins\visAware\__init__.py:553
+#: addon\globalPlugins\visAware\__init__.py:569
 msgid "This operation is only supported in image description mode."
 msgstr "该操作仅在图像描述模式下受支持。"
 
 #. Translators: Reported when the active model does not support initial custom prompts.
-#: addon\globalPlugins\visAware\__init__.py:558
+#: addon\globalPlugins\visAware\__init__.py:574
 msgid "This model doesn't support the operation."
 msgstr "当前模型不支持该操作。"
 
 #. Translators: The engine changed while the initial question window was open.
-#: addon\globalPlugins\visAware\__init__.py:586
+#: addon\globalPlugins\visAware\__init__.py:602
 msgid "The recognition engine has changed. Close this window and try again."
 msgstr "识别引擎已更改。请关闭此窗口后重试。"
 
 #. Translators: Describes the command to cancel an ongoing recognition task.
-#: addon\globalPlugins\visAware\__init__.py:687
+#: addon\globalPlugins\visAware\__init__.py:704
 msgid "Cancels the current recognition"
 msgstr "取消当前识别"
 
 #. Translators: Reported when the cancel command is used but no recognition is in progress.
-#: addon\globalPlugins\visAware\__init__.py:694
+#: addon\globalPlugins\visAware\__init__.py:711
 msgid "No recognition is in progress."
 msgstr "当前没有正在进行的识别。"
 
-#: addon\globalPlugins\visAware\__init__.py:720
+#: addon\globalPlugins\visAware\__init__.py:739
 msgid ""
 "Performs recognition using the current settings. In OCR and image "
 "description modes, press once for a recognition result document. Press twice "
 "to show the result in a browsable message or have NVDA announce it, "
-"depending on the General setting. In AI Agent mode, starts or stops the Agent. "
-"In VideoAccess mode, starts or stops subtitle recognition"
+"depending on the General setting. In AI Agent mode, starts or stops the "
+"Agent. In VideoAccess mode, starts or stops subtitle recognition"
 msgstr ""
 "按当前设置执行识别。在 OCR 和图像描述模式下，按一次用 NVDA 的识别结果文档呈"
 "现；连按两次时，根据“在浏览模式下显示文本结果”设置，在浏览模式下显示或仅朗读"
-"识别结果。在 AI Agent 模式下启动或终止 Agent；在字幕识别模式下启动或停止字幕识别"
+"识别结果。在 AI Agent 模式下启动或终止 Agent；在字幕识别模式下启动或停止字幕"
+"识别"
+
+#. Translators: Describes the command to start or stop Video Access subtitle recognition.
+#: addon\globalPlugins\visAware\__init__.py:759
+msgid "Starts or stops Video Access subtitle recognition"
+msgstr "启动或停止字幕识别"
 
 #. Translators: Describes a command in the Input Gestures dialog for the Vis Aware add-on.
-#: addon\globalPlugins\visAware\__init__.py:740
+#: addon\globalPlugins\visAware\__init__.py:774
 msgid "Cycles through recognition modes"
 msgstr "循环切换识别模式"
 
 #. Translators: Describes a command in the Input Gestures dialog for the Vis Aware add-on.
-#: addon\globalPlugins\visAware\__init__.py:750
+#: addon\globalPlugins\visAware\__init__.py:784
 msgid ""
 "Cycles through automatic recognition modes: off, image description, and OCR"
 msgstr "循环切换自动识别模式：关闭、图像描述和 OCR"
 
 #. Translators: Describes a command in the Input Gestures dialog for the Vis Aware add-on.
-#: addon\globalPlugins\visAware\__init__.py:766
+#: addon\globalPlugins\visAware\__init__.py:800
 msgid "Cycles through recognition sources"
 msgstr "循环切换识别来源"
 
 #. Translators: Reported when recognition source cycling is requested while AI Agent mode is active.
-#: addon\globalPlugins\visAware\__init__.py:774
+#: addon\globalPlugins\visAware\__init__.py:809
 msgid "Changing recognition source is not supported in AI Agent mode."
 msgstr "AI Agent 模式下不支持切换识别来源。"
 
 #. Translators: VideoAccess always captures the foreground video window.
+#: addon\globalPlugins\visAware\__init__.py:813
 msgid "VideoAccess uses the foreground window."
 msgstr "字幕识别固定使用前台窗口。"
 
 #. Translators: Reported when there are no alternative engines to switch to.
-#: addon\globalPlugins\visAware\__init__.py:814
+#: addon\globalPlugins\visAware\__init__.py:853
 msgid "No other engines to switch to."
 msgstr "没有其他可切换的引擎。"
 
 #. Translators: Reports the name of the only available engine.
-#: addon\globalPlugins\visAware\__init__.py:819
+#: addon\globalPlugins\visAware\__init__.py:858
 #, python-brace-format
 msgid "Current engine: {engine_name}"
 msgstr "当前引擎：{engine_name}"
 
 #. Translators: Describes a command to cycle through available recognition engines.
-#: addon\globalPlugins\visAware\__init__.py:837
+#: addon\globalPlugins\visAware\__init__.py:876
 msgid "Cycles through engines for the current mode"
 msgstr "循环切换当前模式的引擎"
 
@@ -1280,7 +1437,7 @@ msgid "{} returned malformed agent action data."
 msgstr "{} 返回的 Agent 动作数据格式错误。"
 
 #: addon\globalPlugins\visAware\agent\deepseek.py:46
-#: addon\globalPlugins\visAware\agent\gemini.py:50
+#: addon\globalPlugins\visAware\agent\gemini.py:51
 #: addon\globalPlugins\visAware\agent\kimi.py:86
 #: addon\globalPlugins\visAware\agent\openai.py:49
 #: addon\globalPlugins\visAware\agent\openaiCompatible.py:59
@@ -1341,7 +1498,7 @@ msgid "Screenshot quality"
 msgstr "截图质量"
 
 #. Translators: An error message returned from the Gemini API.
-#: addon\globalPlugins\visAware\agent\gemini.py:277
+#: addon\globalPlugins\visAware\agent\gemini.py:282
 #: addon\globalPlugins\visAware\contentRecognizers\geminiOCR.py:201
 #: addon\globalPlugins\visAware\imageDescribers\gemini.py:200
 #: addon\globalPlugins\visAware\imageDescribers\gemini.py:294
@@ -1349,22 +1506,22 @@ msgstr "截图质量"
 msgid "Gemini API error: {}"
 msgstr "Gemini API 错误：{}"
 
-#: addon\globalPlugins\visAware\agent\gemini.py:280
-#: addon\globalPlugins\visAware\agent\gemini.py:288
-#: addon\globalPlugins\visAware\agent\gemini.py:297
-#: addon\globalPlugins\visAware\agent\gemini.py:304
+#: addon\globalPlugins\visAware\agent\gemini.py:285
+#: addon\globalPlugins\visAware\agent\gemini.py:293
+#: addon\globalPlugins\visAware\agent\gemini.py:302
+#: addon\globalPlugins\visAware\agent\gemini.py:309
 msgid "Gemini returned malformed agent action data."
 msgstr "Gemini 返回了格式错误的 Agent 动作数据。"
 
-#: addon\globalPlugins\visAware\agent\gemini.py:285
+#: addon\globalPlugins\visAware\agent\gemini.py:290
 msgid "Gemini returned an unsupported agent tool call."
 msgstr "Gemini 返回了不支持的 Agent 工具调用。"
 
-#: addon\globalPlugins\visAware\agent\gemini.py:290
+#: addon\globalPlugins\visAware\agent\gemini.py:295
 msgid "Gemini did not return an agent tool call."
 msgstr "Gemini 未返回 Agent 工具调用。"
 
-#: addon\globalPlugins\visAware\agent\gemini.py:302
+#: addon\globalPlugins\visAware\agent\gemini.py:307
 msgid "Gemini returned invalid agent action JSON."
 msgstr "Gemini 返回了无效的 Agent 动作 JSON。"
 
@@ -1587,27 +1744,28 @@ msgid "Executing action."
 msgstr "正在执行动作。"
 
 #. Translators: An error message for an invalid server response.
-#: addon\globalPlugins\visAware\agent\vivo.py:74
+#: addon\globalPlugins\visAware\agent\vivo.py:79
 #: addon\globalPlugins\visAware\imageDescribers\deepseek.py:229
 #: addon\globalPlugins\visAware\imageDescribers\vivoBlueLLM.py:299
+#: addon\globalPlugins\visAware\imageDescribers\vivoBlueLLM.py:301
 msgid "Invalid response from server."
 msgstr "服务器响应无效。"
 
-#: addon\globalPlugins\visAware\agent\vivo.py:137
-#: addon\globalPlugins\visAware\agent\vivo.py:147
-#: addon\globalPlugins\visAware\agent\vivo.py:157
+#: addon\globalPlugins\visAware\agent\vivo.py:142
+#: addon\globalPlugins\visAware\agent\vivo.py:152
+#: addon\globalPlugins\visAware\agent\vivo.py:162
 msgid "Vivo returned malformed agent action data."
 msgstr "Vivo 返回了格式错误的 Agent 动作数据。"
 
-#: addon\globalPlugins\visAware\agent\vivo.py:140
+#: addon\globalPlugins\visAware\agent\vivo.py:145
 msgid "Vivo did not return an agent tool call."
 msgstr "Vivo 未返回 Agent 工具调用。"
 
-#: addon\globalPlugins\visAware\agent\vivo.py:142
+#: addon\globalPlugins\visAware\agent\vivo.py:147
 msgid "Vivo returned an unsupported agent tool call."
 msgstr "Vivo 返回了不支持的 Agent 工具调用。"
 
-#: addon\globalPlugins\visAware\agent\vivo.py:155
+#: addon\globalPlugins\visAware\agent\vivo.py:160
 msgid "Vivo returned invalid agent action JSON."
 msgstr "Vivo 返回了无效的 Agent 动作 JSON。"
 
@@ -2119,7 +2277,7 @@ msgstr "Gemini OCR 返回的结构化数据格式错误。"
 #. Translators: An error message for an empty but successful Ollama response.
 #. Translators: An error message for an empty but successful server response.
 #: addon\globalPlugins\visAware\contentRecognizers\geminiOCR.py:260
-#: addon\globalPlugins\visAware\contentRecognizers\ollamaOCR.py:218
+#: addon\globalPlugins\visAware\contentRecognizers\ollamaOCR.py:265
 #: addon\globalPlugins\visAware\contentRecognizers\openaiCompatibleOCR.py:156
 #: addon\globalPlugins\visAware\imageDescribers\deepseek.py:225
 #: addon\globalPlugins\visAware\imageDescribers\gemini.py:300
@@ -2127,7 +2285,7 @@ msgstr "Gemini OCR 返回的结构化数据格式错误。"
 #: addon\globalPlugins\visAware\imageDescribers\kimi.py:369
 #: addon\globalPlugins\visAware\imageDescribers\ollama.py:178
 #: addon\globalPlugins\visAware\imageDescribers\openaiCompatibleImage.py:137
-#: addon\globalPlugins\visAware\imageDescribers\vivoBlueLLM.py:313
+#: addon\globalPlugins\visAware\imageDescribers\vivoBlueLLM.py:310
 msgid "Server returned a successful but empty response."
 msgstr "服务器返回了成功但为空的响应。"
 
@@ -2172,14 +2330,14 @@ msgstr "Kimi OCR 返回了空响应。"
 msgid "Kimi OCR returned invalid JSON."
 msgstr "Kimi OCR 返回了无效的 JSON。"
 
-#: addon\globalPlugins\visAware\contentRecognizers\ollamaOCR.py:37
+#: addon\globalPlugins\visAware\contentRecognizers\ollamaOCR.py:40
 msgid ""
 "Extract only the visible text from this image. Preserve line breaks. Do not "
 "describe the image or add any extra words."
 msgstr ""
 "仅提取此图像中的可见文本。保留换行。不要描述图像，也不要添加任何额外内容。"
 
-#: addon\globalPlugins\visAware\contentRecognizers\ollamaOCR.py:43
+#: addon\globalPlugins\visAware\contentRecognizers\ollamaOCR.py:46
 msgid ""
 "You are an OCR engine. Follow the requested output format exactly. Do not "
 "describe the image, infer hidden text, add explanations, or use Markdown."
@@ -2189,7 +2347,7 @@ msgstr ""
 
 #. Translators: The description of the Ollama OCR engine.
 #. Translators: The description of the Ollama image describer engine.
-#: addon\globalPlugins\visAware\contentRecognizers\ollamaOCR.py:103
+#: addon\globalPlugins\visAware\contentRecognizers\ollamaOCR.py:106
 #: addon\globalPlugins\visAware\imageDescribers\ollama.py:59
 msgid "Ollama"
 msgstr "Ollama"
@@ -2197,14 +2355,19 @@ msgstr "Ollama"
 #. Translators: The label for the Ollama API URL field.
 #. Translators: The label for the PaddleOCR API URL field.
 #. Translators: The label for the Ollama API URL field.
-#: addon\globalPlugins\visAware\contentRecognizers\ollamaOCR.py:123
+#: addon\globalPlugins\visAware\contentRecognizers\ollamaOCR.py:127
 #: addon\globalPlugins\visAware\contentRecognizers\paddleOCR.py:112
 #: addon\globalPlugins\visAware\imageDescribers\ollama.py:83
 msgid "API &URL"
 msgstr "API 地址(&U)"
 
+#. Translators: Selects whether Ollama OCR requests text alone or text with screen coordinates.
+#: addon\globalPlugins\visAware\contentRecognizers\ollamaOCR.py:149
+msgid "Output &content"
+msgstr "输出内容(&C)"
+
 #. Translators: The label for an engine setting to enable streaming output.
-#: addon\globalPlugins\visAware\contentRecognizers\ollamaOCR.py:145
+#: addon\globalPlugins\visAware\contentRecognizers\ollamaOCR.py:155
 #: addon\globalPlugins\visAware\imageDescribers\ollama.py:105
 msgid "&Enable streaming output"
 msgstr "启用流式输出(&E)"
@@ -2216,7 +2379,7 @@ msgstr "启用流式输出(&E)"
 #. Translators: The label for a setting to customize the prompt for the model.
 #. Translators: The label for a setting to customize the image description prompt.
 #. Translators: The label for an engine setting to customize the prompt for the vision model.
-#: addon\globalPlugins\visAware\contentRecognizers\ollamaOCR.py:151
+#: addon\globalPlugins\visAware\contentRecognizers\ollamaOCR.py:161
 #: addon\globalPlugins\visAware\contentRecognizers\openaiCompatibleOCR.py:85
 #: addon\globalPlugins\visAware\imageDescribers\deepseek.py:79
 #: addon\globalPlugins\visAware\imageDescribers\gemini.py:86
@@ -2228,43 +2391,38 @@ msgstr "启用流式输出(&E)"
 msgid "Custom &prompt"
 msgstr "自定义提示词(&P)"
 
-#. Translators: An error message for an empty Ollama OCR response.
-#: addon\globalPlugins\visAware\contentRecognizers\ollamaOCR.py:284
-msgid "Ollama OCR returned an empty response."
-msgstr "Ollama OCR 返回了空响应。"
-
-#. Translators: Selects whether Ollama OCR requests text alone or text with screen coordinates.
-#: addon/globalPlugins/visAware/contentRecognizers/ollamaOCR.py
-msgid "Output &content"
-msgstr "输出内容(&C)"
-
 #. Translators: OCR output containing text without screen coordinates.
-#: addon/globalPlugins/visAware/contentRecognizers/ollamaOCR.py
+#: addon\globalPlugins\visAware\contentRecognizers\ollamaOCR.py:172
 msgid "Text"
 msgstr "文字"
 
 #. Translators: OCR output containing text and its screen coordinates.
-#: addon/globalPlugins/visAware/contentRecognizers/ollamaOCR.py
+#: addon\globalPlugins\visAware\contentRecognizers\ollamaOCR.py:174
 msgid "Text and coordinates"
 msgstr "文字和坐标"
 
+#. Translators: An error message for an empty Ollama OCR response.
+#: addon\globalPlugins\visAware\contentRecognizers\ollamaOCR.py:331
+msgid "Ollama OCR returned an empty response."
+msgstr "Ollama OCR 返回了空响应。"
+
 #. Translators: An error message for malformed Ollama OCR structured JSON.
-#: addon\globalPlugins\visAware\contentRecognizers\ollamaOCR.py:289
+#: addon\globalPlugins\visAware\contentRecognizers\ollamaOCR.py:336
 msgid "Ollama OCR returned invalid JSON."
 msgstr "Ollama OCR 返回了无效 JSON。"
 
 #. Translators: An error message for malformed Ollama OCR structured data.
-#: addon\globalPlugins\visAware\contentRecognizers\ollamaOCR.py:320
-#: addon\globalPlugins\visAware\contentRecognizers\ollamaOCR.py:324
-#: addon\globalPlugins\visAware\contentRecognizers\ollamaOCR.py:328
-#: addon\globalPlugins\visAware\contentRecognizers\ollamaOCR.py:332
-#: addon\globalPlugins\visAware\contentRecognizers\ollamaOCR.py:337
+#: addon\globalPlugins\visAware\contentRecognizers\ollamaOCR.py:367
+#: addon\globalPlugins\visAware\contentRecognizers\ollamaOCR.py:371
+#: addon\globalPlugins\visAware\contentRecognizers\ollamaOCR.py:375
+#: addon\globalPlugins\visAware\contentRecognizers\ollamaOCR.py:379
+#: addon\globalPlugins\visAware\contentRecognizers\ollamaOCR.py:384
 msgid "Ollama OCR returned malformed structured data."
 msgstr "Ollama OCR 返回了格式错误的结构化数据。"
 
 #. Translators: An error message when coordinate conversion cannot be completed.
-#: addon\globalPlugins\visAware\contentRecognizers\ollamaOCR.py:351
-#: addon\globalPlugins\visAware\contentRecognizers\ollamaOCR.py:355
+#: addon\globalPlugins\visAware\contentRecognizers\ollamaOCR.py:398
+#: addon\globalPlugins\visAware\contentRecognizers\ollamaOCR.py:402
 msgid "Ollama OCR cannot convert coordinates without the uploaded image size."
 msgstr "Ollama OCR 缺少上传图像尺寸，无法转换坐标。"
 
@@ -2776,6 +2934,71 @@ msgstr "PaddleOCR 返回了无效响应。"
 msgid "PaddleOCR API error: {}"
 msgstr "PaddleOCR API 错误：{}"
 
+#. Translators: A decision became obsolete after settings changed or the add-on stopped.
+#: addon\globalPlugins\visAware\decision\engine.py:44
+msgid "Decision request cancelled."
+msgstr "决策请求已取消。"
+
+#. Translators: No decision engine is available in the running add-on.
+#: addon\globalPlugins\visAware\decision\engine.py:87
+msgid "No decision engine is available."
+msgstr "没有可用的决策引擎。"
+
+#. Translators: A Decision API request exceeded its caller's time budget.
+#: addon\globalPlugins\visAware\decision\gemini.py:221
+msgid "Decision request timed out."
+msgstr "决策请求超时。"
+
+#. Translators: A decision was requested without configuring the service key.
+#: addon\globalPlugins\visAware\decision\gemini.py:226
+msgid "Configure an API key in AI decisions settings first."
+msgstr "请先在“AI 决策”设置中配置 API 密钥。"
+
+#. Translators: The Decision API returned an incomplete or malformed result.
+#: addon\globalPlugins\visAware\decision\gemini.py:244
+msgid "The decision service returned an invalid response."
+msgstr "决策服务返回了无效响应。"
+
+#. Translators: Settings for the decision service shared by recognition features.
+#: addon\globalPlugins\visAware\decision\settings.py:23
+msgid "AI decisions"
+msgstr "AI 决策"
+
+#. Translators: A fixed text request to the decision service succeeded.
+#: addon\globalPlugins\visAware\decision\settings.py:60
+msgid "Decision service connection succeeded."
+msgstr "决策服务连接成功。"
+
+#. Translators: A fixed text request to the decision service failed.
+#: addon\globalPlugins\visAware\decision\settings.py:62
+#, python-brace-format
+msgid "Decision service connection failed: {error}"
+msgstr "决策服务连接失败：{error}"
+
+#. Translators: The Gemini engine in AI decisions settings.
+#: addon\globalPlugins\visAware\decision\engines\gemini.py:23
+msgid "Google Gemini Decision"
+msgstr "Google Gemini Decision"
+
+#. Translators: The fixed model used by the decision service.
+#: addon\globalPlugins\visAware\decision\engines\gemini.py:42
+msgid "Model"
+msgstr "模型"
+
+#. Translators: Sends a fixed text question to check decision service access.
+#: addon\globalPlugins\visAware\decision\engines\gemini.py:44
+msgid "&Test connection"
+msgstr "测试连接(&T)"
+
+#. Translators: The decision service key could not be encrypted for storage.
+#: addon\globalPlugins\visAware\decision\engines\gemini.py:95
+msgid "Could not save the Decision API key securely."
+msgstr "无法安全保存 Decision API 密钥。"
+
+#: addon\globalPlugins\visAware\decision\engines\gemini.py:104
+msgid "The stored Decision API key could not be read. Please enter it again."
+msgstr "无法读取已保存的 Decision API 密钥，请重新输入。"
+
 #. Translators: The Be My AI image description engine.
 #: addon\globalPlugins\visAware\imageDescribers\beMyEyes.py:26
 msgid "Be My AI"
@@ -3206,16 +3429,46 @@ msgstr "为 NVDA 提供 OCR、AI 图像描述、自动识别和 AI 辅助计算�
 
 #: buildVars.py:38
 msgid ""
-"### 1.1.1\n"
+"### 1.2.0\n"
 "\n"
-"* Fixed OCR results stacking when recognition was triggered again while "
-"reading a result. visAware now announces that you are already in a "
-"recognition result instead of opening another."
+"* Added AI-powered subtitle recognition across video platforms, with support "
+"for fullscreen and windowed playback and a choice of Chinese, English, or "
+"all subtitles.\n"
+"* Added a plain text recognition mode for Ollama to address recognition "
+"hangs with some models.\n"
+"* Fixed missing line breaks in image descriptions displayed in the virtual "
+"recognition results document.\n"
+"* Fixed incorrect click positions in some recognition results and prevented "
+"results without coordinates from triggering clicks.\n"
+"* Fixed screen capture issues when using multiple monitors.\n"
+"* Improved cancellation responsiveness and prevented cancelled tasks from "
+"retrying.\n"
+"* Fixed incorrect display of the add-on settings panels in newer NVDA "
+"versions.\n"
+"* Updated the local RapidOCR engine."
 msgstr ""
-"### 1.1.1\n"
+"### 1.2.0\n"
 "\n"
-"* 修复阅读识别结果时再次触发 OCR 导致结果文档叠加的问题。现在 visAware 会提示"
-"“已处于内容识别结果区域”，不再打开新的结果文档。"
+"* 新增基于 AI 的字幕识别，全屏/非全屏播放均可识别，可选择朗读中文、英文或全部字幕，不区分平台。\n"
+"* 新增 Ollama 纯文本识别模式，改善部分模型识别卡住的问题。\n"
+"* 修复图像描述结果在虚拟文档中未正确分行的问题。\n"
+"* 修复部分识别结果点击位置异常，以及无坐标结果触发错误点击的问题。\n"
+"* 修复多显示器环境下的截图问题。\n"
+"* 改善任务取消响应，避免取消后仍继续重试。\n"
+"* 修复新版 NVDA 中插件设置面板显示异常的问题。\n"
+"* 更新本地 RapidOCR 引擎。"
+
+#~ msgid ""
+#~ "### 1.1.1\n"
+#~ "\n"
+#~ "* Fixed OCR results stacking when recognition was triggered again while "
+#~ "reading a result. visAware now announces that you are already in a "
+#~ "recognition result instead of opening another."
+#~ msgstr ""
+#~ "### 1.1.1\n"
+#~ "\n"
+#~ "* 修复阅读识别结果时再次触发 OCR 导致结果文档叠加的问题。现在 visAware 会"
+#~ "提示“已处于内容识别结果区域”，不再打开新的结果文档。"
 
 #~ msgid ""
 #~ "### 0.9.10\n"
@@ -3551,194 +3804,26 @@ msgstr ""
 #~ msgid "API &Key:"
 #~ msgstr "API 密钥(&K):"
 
-#. Translators: Video Access is beginning to locate subtitles in the screenshot.
-msgid "Looking for subtitle area."
-msgstr "正在寻找字幕区域。"
+#~ msgid ""
+#~ "AI subtitle area checking is unavailable for this session. Subtitle "
+#~ "reading will continue."
+#~ msgstr "本次会话的 AI 字幕区域检查不可用，将继续朗读原区域的字幕。"
 
-#. Translators: Subtitle coordinates are ready for continuous reading.
-msgid "Subtitle area locked."
-msgstr "字幕区域已锁定。"
+#~ msgid ""
+#~ "AI subtitle area checking is unavailable. Start Video Access again to "
+#~ "resume reading."
+#~ msgstr "AI 字幕区域检查不可用，请重新启动字幕识别以恢复朗读。"
 
-#. Translators: No subtitle area was found; followed by a short description of the screenshot.
-msgid "No subtitles found."
-msgstr "未找到字幕。"
+#~ msgid "Subtitle area changed. Looking again."
+#~ msgstr "字幕区域已改变，正在重新定位。"
 
-#. Translators: Subtitle location succeeded. Count is the number of available languages.
-#, python-brace-format
-msgid "Subtitle area locked. Detected {count} subtitle language. Please choose which to read."
-msgid_plural "Subtitle area locked. Detected {count} subtitle languages. Please choose which to read."
-msgstr[0] "字幕区域已锁定。识别到 {count} 种字幕语言，请选择要朗读的语言。"
+#~ msgid ""
+#~ "Could not confirm the subtitle area. Reading is paused; restart Video "
+#~ "Access if it does not recover."
+#~ msgstr "无法确认字幕区域，已暂停朗读；若未自动恢复，请重新启动字幕识别。"
 
-#. Translators: Announces the language selected for subtitle reading.
-#, python-brace-format
-msgid "Reading subtitles: {language}."
-msgstr "正在朗读字幕：{language}。"
+#~ msgid "Subtitle area could not be confirmed. Start Video Access again."
+#~ msgstr "无法确认字幕区域，请重新启动字幕识别。"
 
-#. Translators: Read all subtitle languages, without filtering.
-msgid "All subtitles"
-msgstr "全部字幕"
-
-#. Translators: Title of the subtitle language selection dialog.
-msgid "Video Access subtitle language"
-msgstr "Video Access 字幕语言"
-
-#. Translators: The language choices returned by subtitle location.
-msgid "Subtitle &language:"
-msgstr "字幕语言(&L)："
-
-#. Translators: Save a preferred subtitle language for future Video Access sessions.
-msgid "&Remember this language choice"
-msgstr "记住此语言选择(&R)"
-
-#. Translators: Describes the command to start or stop Video Access subtitle recognition.
-msgid "Starts or stops Video Access subtitle recognition"
-msgstr "启动或停止字幕识别"
-
-msgid "Video Access stopped."
-msgstr "字幕识别已停止。"
-
-#. Translators: A previous subtitle request is still returning after cancellation.
-msgid "Video Access is stopping. Try again shortly."
-msgstr "正在停止字幕识别，请稍后重试。"
-
-msgid "Video Access requires the selected subtitle locator and RapidOCR."
-msgstr "字幕识别需要所选的字幕定位引擎和 RapidOCR，请检查引擎设置。"
-
-#. Translators: A failure that prevents subtitle recognition from starting or continuing.
-#, python-brace-format
-msgid "Video Access stopped: {error}"
-msgstr "字幕识别已停止：{error}"
-
-#. Translators: Saved subtitle coordinates are invalid after a screen size change.
-msgid "Screen size changed. Start Video Access again."
-msgstr "屏幕尺寸已改变，请重新启动字幕识别。"
-
-#. Translators: A temporary failure during continuous subtitle recognition.
-msgid "Subtitle recognition failed. Retrying."
-msgstr "字幕识别失败，正在重试。"
-
-#. Translators: Subtitle reading cannot start because its language dialog failed.
-msgid "Could not select a subtitle language. Video Access stopped."
-msgstr "无法选择字幕语言，字幕识别已停止。"
-
-#. Translators: A saved engine that is disabled, missing, or cannot accept a location prompt.
-#, python-brace-format
-msgid "Unavailable engine: {engine}"
-msgstr "不可用的引擎：{engine}"
-
-msgid "Subtitle location &engine:"
-msgstr "字幕定位引擎(&E)："
-
-#. Translators: Ask which detected subtitle language to read whenever Video Access starts.
-msgid "Ask at startup"
-msgstr "启动时询问"
-
-#. Translators: The saved subtitle preference; changes apply next time Video Access starts.
-msgid "Subtitle language (next start):"
-msgstr "字幕语言（下次启动时生效）："
-
-#. Translators: Stop on switching apps or moving/resizing the video window; applies next session.
-msgid "Stop recognition when the &window changes (next start)"
-msgstr "窗口改变后停止识别（下次启动时生效）(&W)"
-
-msgid ""
-"When unchecked, recognition continues in the original screen area. "
-"Covering windows may be read or sent to the locator. "
-"Restart recognition after moving or resizing the video window."
-msgstr "取消勾选后，继续识别原屏幕区域。遮挡视频的其他窗口可能被朗读或发送给定位引擎。移动或调整视频窗口大小后，请重新启动识别。"
-
-msgid ""
-"AI subtitle area checking is unavailable for this session. Subtitle reading "
-"will continue."
-msgstr "本次会话的 AI 字幕区域检查不可用，将继续朗读原区域的字幕。"
-
-#. Translators: No usable foreground window was found for screen capture.
-msgid "Open the video window, then start Video Access again."
-msgstr "请打开视频窗口，然后重新启动字幕识别。"
-
-msgid ""
-"AI subtitle area checking is unavailable. Start Video Access again to resume "
-"reading."
-msgstr "AI 字幕区域检查不可用，请重新启动字幕识别以恢复朗读。"
-
-msgid "Video window changed. Return to the video and start Video Access again."
-msgstr "视频窗口已改变，请返回视频并重新启动字幕识别。"
-
-#. Translators: The saved subtitle area failed a background check.
-msgid "Subtitle area changed. Looking again."
-msgstr "字幕区域已改变，正在重新定位。"
-
-msgid ""
-"Could not confirm the subtitle area. Reading is paused; restart Video Access "
-"if it does not recover."
-msgstr "无法确认字幕区域，已暂停朗读；若未自动恢复，请重新启动字幕识别。"
-
-msgid "Subtitle area could not be confirmed. Start Video Access again."
-msgstr "无法确认字幕区域，请重新启动字幕识别。"
-
-#. Translators: Recognition mode and settings for reading video subtitles.
-msgid "VideoAccess"
-msgstr "字幕识别"
-
-msgid ""
-"Focus the video window with subtitles visible before starting Video Access. "
-"Windowed and fullscreen players are supported. The selected engine locates "
-"subtitles and bundled RapidOCR reads them. The locator uses the model and "
-"credentials from that engine's settings."
-msgstr "请将视频窗口置于前台，在字幕可见时启动字幕识别；支持窗口和全屏播放。所选引擎沿用已配置的模型和凭据定位字幕，内置 RapidOCR 负责识别。"
-
-#. Translators: Optional checks and relocation; changes apply next time Video Access starts.
-msgid "AI subtitle area checking (experimental, next start)"
-msgstr "AI 字幕区域检查（实验性，下次启动时生效）"
-
-#. Translators: No decision engine is available in the running add-on.
-msgid "No decision engine is available."
-msgstr "没有可用的决策引擎。"
-
-#. Translators: A decision became obsolete after settings changed or the add-on stopped.
-msgid "Decision request cancelled."
-msgstr "决策请求已取消。"
-
-#. Translators: A decision was requested without configuring the service key.
-msgid "Configure an API key in AI decisions settings first."
-msgstr "请先在“AI 决策”设置中配置 API 密钥。"
-
-#. Translators: A Decision API request exceeded its caller's time budget.
-msgid "Decision request timed out."
-msgstr "决策请求超时。"
-
-#. Translators: The Decision API returned an incomplete or malformed result.
-msgid "The decision service returned an invalid response."
-msgstr "决策服务返回了无效响应。"
-
-#. Translators: Settings for the decision service shared by recognition features.
-msgid "AI decisions"
-msgstr "AI 决策"
-
-#. Translators: A fixed text request to the decision service succeeded.
-msgid "Decision service connection succeeded."
-msgstr "决策服务连接成功。"
-
-#. Translators: A fixed text request to the decision service failed.
-#, python-brace-format
-msgid "Decision service connection failed: {error}"
-msgstr "决策服务连接失败：{error}"
-
-#. Translators: The Gemini engine in AI decisions settings.
-msgid "Google Gemini Decision"
-msgstr "Google Gemini Decision"
-
-#. Translators: The fixed model used by the decision service.
-msgid "Model"
-msgstr "模型"
-
-#. Translators: Sends a fixed text question to check decision service access.
-msgid "&Test connection"
-msgstr "测试连接(&T)"
-
-msgid "The stored Decision API key could not be read. Please enter it again."
-msgstr "无法读取已保存的 Decision API 密钥，请重新输入。"
-
-#. Translators: The decision service key could not be encrypted for storage.
-msgid "Could not save the Decision API key securely."
-msgstr "无法安全保存 Decision API 密钥。"
+#~ msgid "AI subtitle area checking (experimental, next start)"
+#~ msgstr "AI 字幕区域检查（实验性，下次启动时生效）"

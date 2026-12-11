@@ -31,13 +31,20 @@ addon_info = AddonInfo(
 		"""NVDA add-on for OCR, AI-powered image description, automatic recognition, and AI-assisted computer control.""",
 	),
 	# version
-	addon_version="1.1.1",
+	addon_version="1.2.0",
 	# Brief changelog for this version
 	# Translators: what's new content for the add-on version to be shown in the add-on store
 	addon_changelog=_(
-		"""### 1.1.1
+		"""### 1.2.0
 
-* Fixed OCR results stacking when recognition was triggered again while reading a result. visAware now announces that you are already in a recognition result instead of opening another.""",
+* Added AI-powered subtitle recognition across video platforms, with support for fullscreen and windowed playback and a choice of Chinese, English, or all subtitles.
+* Added a plain text recognition mode for Ollama to address recognition hangs with some models.
+* Fixed missing line breaks in image descriptions displayed in the virtual recognition results document.
+* Fixed incorrect click positions in some recognition results and prevented results without coordinates from triggering clicks.
+* Fixed screen capture issues when using multiple monitors.
+* Improved cancellation responsiveness and prevented cancelled tasks from retrying.
+* Fixed incorrect display of the add-on settings panels in newer NVDA versions.
+* Updated the local RapidOCR engine.""",
 	),
 	# Author(s)
 	addon_author="cary-rowen <cary-rowen@outlook.com>",

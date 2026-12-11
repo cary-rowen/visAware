@@ -61,6 +61,7 @@ class InitialQuestionTests(unittest.TestCase):
 			"recogHistory": self.history,
 			"RecognitionResult": Result,
 			"SimpleTextResult": Result,
+			"LinesWordsResult": type("LinesWordsResult", (Result,), {}),
 			"CancellationError": exceptions.CancellationError,
 			"AuthenticationError": exceptions.AuthenticationError,
 			"NetworkError": exceptions.NetworkError,

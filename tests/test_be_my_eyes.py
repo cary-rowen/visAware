@@ -171,7 +171,6 @@ class BeMyEyesTest(unittest.TestCase):
 		)
 		resultModule = sys.modules["contentRecog"]
 		resultModule.SimpleTextResult = lambda text: types.SimpleNamespace(text=text)
-		self.handler.LinesWordsResult = lambda data, info: types.SimpleNamespace(data=data, imageInfo=info)
 		engine = self.engineModule.CustomContentRecognizer()
 		engine.originalImage = object()
 		params = engine._buildRequestParams(b"image", self.handler.RecognitionRequest(True, False))
@@ -215,8 +214,9 @@ class BeMyEyesTest(unittest.TestCase):
 				Event(),
 				self.handler.RecognitionRequest(False, False),
 			)
-		self.assertEqual(richResult.data[0][0]["text"], result.text)
-		self.assertEqual(richResult.imageInfo, "geometry")
+		self.assertEqual(richResult.text, result.text)
+		self.assertTrue(richResult.forceVirtualDocument)
+		self.assertFalse(hasattr(richResult, "imageInfo"))
 
 	def test_login_validation_storage_and_failed_save(self):
 		for payload, message in (
