@@ -153,7 +153,7 @@ class OCRMultiCategorySettingsDialog(NVDASettingsDialog):
 		if ImageDescriberHandler.getConfigurableEngineList():
 			categoryList.append(ImageDescriberPanel)
 		self.categoryClasses = categoryList
-		super().__init__(parent)
+		super(NVDASettingsDialog, self).__init__(parent)
 
 	def _enterActivatesOk_ctrlSActivatesApply(self, evt: wx.KeyEvent) -> None:
 		focusedControl = wx.Window.FindFocus()
