@@ -135,7 +135,7 @@ class VideoAccessPanel(SettingsPanel):
 			self,
 			label=_(
 				"When unchecked, recognition continues in the original screen area."
-				" Covering windows may be read or sent to the locator."
+				" Covering windows may be read as subtitles."
 				" Restart recognition after moving or resizing the video window.",
 			),
 		)

@@ -75,9 +75,6 @@ class VideoAccessController:
 		self._regionVersion = 0
 		self._regionValid = True
 		self._stopOnWindowChange = True
-		self._missingResults = 0
-		self._missingLocationAttempts = 0
-		self._nextLocationAt = 0.0
 		self._window: int | None = None
 		self._windowBox: tuple[int, int, int, int] | None = None
 		self._captureBox: tuple[int, int, int, int] | None = None
@@ -132,9 +129,6 @@ class VideoAccessController:
 		self._subtitleLanguage = None
 		self._regionVersion = 0
 		self._regionValid = True
-		self._missingResults = 0
-		self._missingLocationAttempts = 0
-		self._nextLocationAt = 0.0
 		self._thread = Thread(target=self._run, name="VideoAccess", daemon=True)
 		self._thread.start()
 		return True
@@ -378,8 +372,6 @@ class VideoAccessController:
 		self._languageTops = location.languageTops
 		self._regions = location.regions
 		self._regionVersion += 1
-		self._missingResults = 0
-		self._nextLocationAt = time.monotonic() + 30
 		log.debug("Video Access located %d subtitle regions.", len(self._regions))
 		return True
 
@@ -486,23 +478,9 @@ class VideoAccessController:
 			regions=self._regions,
 			cropTop=captureTop,
 		)
-		# 只复用有字幕的成功结果；空结果和错误继续重试，命中时仍更新下方状态。
+		# 只复用有字幕的成功结果；空结果和错误继续尝试本地 OCR。
 		if lines:
 			self._ocrCache = (contentKey, value)
-		if allowSpeech:
-			self._missingResults = 0 if lines else self._missingResults + 1
-			if lines:
-				self._missingLocationAttempts = 0
-			elif (
-				self._regionValid
-				and self._missingResults >= 4
-				and self._missingLocationAttempts < 2
-				and time.monotonic() >= self._nextLocationAt
-			):
-				self._missingLocationAttempts += 1
-				self._nextLocationAt = time.monotonic() + 30
-				if self._locate(image):
-					return True  # 定位使用的旧帧不播报。
 		speechText = self._deduplicator.select(lines) if allowSpeech and self._regionValid else ""
 		if speechText and self._regionValid:
 			self._notify(speechText, cycle=cycle)

@@ -1168,11 +1168,11 @@ msgstr "窗口改变后停止识别（下次启动时生效）(&W)"
 #: addon\globalPlugins\visAware\_videoAccessGui.py:137
 msgid ""
 "When unchecked, recognition continues in the original screen area. Covering "
-"windows may be read or sent to the locator. Restart recognition after moving "
+"windows may be read as subtitles. Restart recognition after moving "
 "or resizing the video window."
 msgstr ""
-"取消勾选后，继续识别原屏幕区域。遮挡视频的其他窗口可能被朗读或发送给定位引"
-"擎。移动或调整视频窗口大小后，请重新启动识别。"
+"取消勾选后，继续识别原屏幕区域。遮挡视频的其他窗口内容可能被当作字幕朗读。"
+"移动或调整视频窗口大小后，请重新启动识别。"
 
 #: addon\globalPlugins\visAware\_videoAccessGui.py:147
 msgid ""

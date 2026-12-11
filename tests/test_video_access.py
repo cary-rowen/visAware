@@ -350,7 +350,6 @@ def test_unchanged_crop_reuses_ocr_but_keeps_first_speech_language(cachedRecogni
 		assert c._recognize(f.image, cycle)
 	c._request.assert_called_once()
 	f.modules.runtime.ui.message.assert_called_once_with("Price 100")
-	assert c._missingResults == 0
 	f.image.crop.assert_called_with((0, 50, 500, 200))
 
 	c._subtitleLanguage = "zh"
@@ -396,14 +395,12 @@ def test_empty_or_failed_ocr_clears_cache_and_retries_unchanged_pixels(cachedRec
 		)
 		assert c._recognize(f.image, 2)
 		assert c._recognize(f.image, 3)
-		assert c._missingResults == 2
 	assert c._ocrCache is None
 	c._request.reset_mock()
 	c._request.return_value = f.value
 	assert c._recognize(f.image, 4)
 	assert c._recognize(f.image, 5)
 	c._request.assert_called_once()
-	assert c._missingResults == 0
 
 
 @pytest.mark.parametrize("reset", ["location", "session"])
@@ -1651,48 +1648,26 @@ def test_location_grounds_ai_in_same_frame_and_preserves_saved_state(outcome):
 		assert c._regionVersion == 0
 
 
-def test_missing_selected_language_relocates_with_cooldown_and_bounded_requests():
-	modules = loadVideoAccessModules()
-	m = modules.runtime
-	c = m.VideoAccessController()
-	c._selectCaptureWindow()
-	c._box = (0, 100, 500, 200)
-	c._languageTops = {"zh": 100, "en": 150}
-	c._regions = [
-		modules.subtitles.SubtitleRegion((0, 100, 500, 140), "zh"),
-		modules.subtitles.SubtitleRegion((0, 150, 500, 190), "en"),
-	]
-	c._subtitleLanguage = "zh"
-	value = SimpleNamespace(
-		text="English",
-		data=[[{"text": "English", "x": 100, "y": 150, "width": 200, "height": 40}]],
+@pytest.mark.parametrize("outcome", ["empty", "other-language"])
+def test_missing_subtitles_keep_original_area_and_resume_reading(cachedRecognition, outcome):
+	f = cachedRecognition
+	m = f.modules.runtime
+	c = f.controller
+	area, regions = c._box, list(c._regions)
+	c._request.return_value = SimpleNamespace(
+		text="价格100" if outcome == "other-language" else "",
+		data=f.value.data[1:] if outcome == "other-language" else [],
 	)
-	c._request = Mock(return_value=value)
 	c._locate = Mock(return_value=False)
-	crop = SimpleNamespace(
-		width=500,
-		height=300,
-		mode="RGB",
-		tobytes=Mock(side_effect=[bytes([i]) for i in range(16)]),
-	)
-	image = SimpleNamespace(width=500, height=1000, crop=lambda box: crop)
-	with patch.object(m.time, "monotonic", return_value=0) as now:
-		for cycle in range(1, 10):
-			assert c._recognize(image, cycle)
-		assert c._locate.call_count == 1
-		now.return_value = 31
-		c._recognize(image, 10)
-		now.return_value = 1000
-		c._recognize(image, 11)
-		assert c._locate.call_count == 2
-		value.text = value.data[0][0]["text"] = "中文"
-		c._recognize(image, 12)
-		assert c._missingLocationAttempts == 0
-		value.text = value.data[0][0]["text"] = "English"
-		c._locate.return_value = True
-		for cycle in range(13, 16):
-			c._recognize(image, cycle)
-		now.return_value = 1030
-		c._recognize(image, 16)
-		assert c._locate.call_count == 3
-	assert [call.args for call in m.ui.message.call_args_list] == [("中文",)]
+	with patch.object(m.time, "monotonic", return_value=1000):
+		for cycle in range(1, 9):
+			assert c._recognize(f.image, cycle)
+	c._locate.assert_not_called()
+	m.ui.message.assert_not_called()
+	c._request.return_value = f.value
+	for cycle in (9, 10):
+		assert c._recognize(f.image, cycle)
+	assert [call.args[2] for call in c._request.call_args_list] == ["ocr"] * 9
+	assert c._box == area and c._regions == regions
+	assert c._subtitleLanguage == "en"
+	m.ui.message.assert_called_once_with("Price 100")
