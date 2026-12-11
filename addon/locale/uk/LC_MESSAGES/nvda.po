@@ -2,14 +2,15 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: 'nvda-translations@groups.io'\n"
-"POT-Creation-Date: 2026-11-28 13:21+0200\n"
-"PO-Revision-Date: \n"
+"POT-Creation-Date: 2026-12-11 07:50+0200\n"
+"PO-Revision-Date: 2026-12-11 08:00+0200\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: uk\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);\n"
 "X-Generator: Poedit 3.10\n"
 
 #. Translators: The sender label for assistant answers in the follow-up dialog.
@@ -48,26 +49,20 @@ msgid "&Close"
 msgstr "&Закрити"
 
 #. Translators: The sender label for the user in the follow-up dialog.
-#: addon\globalPlugins\visAware\askDialog.py:145
-#: addon\globalPlugins\visAware\askDialog.py:151
-#: addon\globalPlugins\visAware\askDialog.py:232
+#: addon\globalPlugins\visAware\askDialog.py:145 addon\globalPlugins\visAware\askDialog.py:151 addon\globalPlugins\visAware\askDialog.py:232
 msgid "You"
 msgstr "Ви"
 
 #. Translators: The sender label for the original image description in the follow-up dialog.
 #. Translators: A choice meaning automatic recognition should use image description engines.
 #. Translators: The title of the Image Describer engine settings panel.
-#: addon\globalPlugins\visAware\askDialog.py:147
-#: addon\globalPlugins\visAware\recogHandler.py:39
-#: addon\globalPlugins\visAware\recogHandler.py:1041
-#: addon\globalPlugins\visAware\recognitionSettings.py:57
+#: addon\globalPlugins\visAware\askDialog.py:147 addon\globalPlugins\visAware\recogHandler.py:39 addon\globalPlugins\visAware\recogHandler.py:1072 addon\globalPlugins\visAware\recognitionSettings.py:57
 msgid "Image description"
 msgstr "Опис зображення"
 
 #. Translators: Reported while a follow-up question is still being answered.
 #. Translators: Reported while a follow-up question is being answered.
-#: addon\globalPlugins\visAware\askDialog.py:219
-#: addon\globalPlugins\visAware\askDialog.py:239
+#: addon\globalPlugins\visAware\askDialog.py:219 addon\globalPlugins\visAware\askDialog.py:239
 msgid "Waiting for answer."
 msgstr "Чекаю на відповідь."
 
@@ -77,15 +72,12 @@ msgid "Enter a question."
 msgstr "Введіть питання."
 
 #. Translators: Reported when a follow-up question fails unexpectedly.
-#: addon\globalPlugins\visAware\askDialog.py:246
-#: addon\globalPlugins\visAware\askDialog.py:260
-#: addon\globalPlugins\visAware\askDialog.py:297
+#: addon\globalPlugins\visAware\askDialog.py:246 addon\globalPlugins\visAware\askDialog.py:260 addon\globalPlugins\visAware\askDialog.py:297
 msgid "Question failed with an unexpected error."
 msgstr "Виконання запиту завершилося невдачею через несподівану помилку."
 
 #. Translators: The sender label for an error shown in the follow-up dialog.
-#: addon\globalPlugins\visAware\askDialog.py:392
-#: addon\globalPlugins\visAware\askDialog.py:400
+#: addon\globalPlugins\visAware\askDialog.py:392 addon\globalPlugins\visAware\askDialog.py:400
 msgid "Error"
 msgstr "Помилка"
 
@@ -106,9 +98,7 @@ msgstr "Сервіс попереднього розпізнавання не п
 #. Translators: Reported when the saved recognition result cannot be reused for follow-up questions.
 #: addon\globalPlugins\visAware\conversation.py:103
 msgid "The previous recognition result cannot be used for follow-up questions."
-msgstr ""
-"Результат попереднього розпізнавання не можна використовувати для додаткових "
-"питань."
+msgstr "Результат попереднього розпізнавання не можна використовувати для додаткових питань."
 
 #. Translators: Reported when the saved recognition result cannot be converted to text.
 #: addon\globalPlugins\visAware\conversation.py:115
@@ -120,7 +110,7 @@ msgstr "Попередній результат розпізнавання не�
 msgid "The previous recognition result is blank."
 msgstr "Попередній результат розпізнавання порожній."
 
-#: addon\globalPlugins\visAware\cues.py:156
+#: addon\globalPlugins\visAware\cues.py:192
 #, python-format
 msgid "%d percent"
 msgstr "%d відсотків"
@@ -136,96 +126,79 @@ msgid "Engine settings"
 msgstr "Налаштування сервісу"
 
 #. Translators: The default title for an engine settings panel.
-#: addon\globalPlugins\visAware\engineSettingsUI.py:532
+#: addon\globalPlugins\visAware\engineSettingsUI.py:533
 msgid "Engine"
 msgstr "Сервіс"
 
 #. Translators: The label for the group box to select an engine.
-#: addon\globalPlugins\visAware\engineSettingsUI.py:551
+#: addon\globalPlugins\visAware\engineSettingsUI.py:552
 msgid "Engines"
 msgstr "Сервіси"
 
 #. Translators: The label for a button to change the current engine.
-#: addon\globalPlugins\visAware\engineSettingsUI.py:567
+#: addon\globalPlugins\visAware\engineSettingsUI.py:568
 msgid "C&hange..."
 msgstr "З&мінити..."
 
 #. Translators: The label for a checkbox that enables or disables the selected engine.
-#: addon\globalPlugins\visAware\engineSettingsUI.py:574
+#: addon\globalPlugins\visAware\engineSettingsUI.py:575
 msgid "&Enable this engine"
 msgstr "&Увімкнути цей сервіс"
 
-#: addon\globalPlugins\visAware\engineSettingsUI.py:649
-#: addon\globalPlugins\visAware\engineSettingsUI.py:789
-#: addon\globalPlugins\visAware\engineSettingsUI.py:907
+#: addon\globalPlugins\visAware\engineSettingsUI.py:650 addon\globalPlugins\visAware\engineSettingsUI.py:790 addon\globalPlugins\visAware\engineSettingsUI.py:908
 #, python-format
 msgid "Could not load the %s engine."
 msgstr "Не вдалося завантажити сервіс %s."
 
 #. Translators: The title of an error dialog.
-#: addon\globalPlugins\visAware\engineSettingsUI.py:651
-#: addon\globalPlugins\visAware\engineSettingsUI.py:791
-#: addon\globalPlugins\visAware\engineSettingsUI.py:909
+#: addon\globalPlugins\visAware\engineSettingsUI.py:652 addon\globalPlugins\visAware\engineSettingsUI.py:792 addon\globalPlugins\visAware\engineSettingsUI.py:910
 msgid "Engine Error"
 msgstr "Помилка сервісу"
 
 #. Translators: A warning shown when trying to disable every engine in a category.
-#: addon\globalPlugins\visAware\engineSettingsUI.py:714
+#: addon\globalPlugins\visAware\engineSettingsUI.py:715
 msgid "At least one engine must remain enabled."
 msgstr "Принаймні один сервіс повинен залишатися ввімкненим."
 
 #. Translators: The title of a warning shown for invalid engine enablement settings.
-#: addon\globalPlugins\visAware\engineSettingsUI.py:716
-#: addon\globalPlugins\visAware\engineSettingsUI.py:736
-#: addon\globalPlugins\visAware\engineSettingsUI.py:758
+#: addon\globalPlugins\visAware\engineSettingsUI.py:717 addon\globalPlugins\visAware\engineSettingsUI.py:737 addon\globalPlugins\visAware\engineSettingsUI.py:759
 msgid "Engine Configuration"
 msgstr "Конфігурація сервісу"
 
-#: addon\globalPlugins\visAware\engineSettingsUI.py:730
+#: addon\globalPlugins\visAware\engineSettingsUI.py:731
 #, python-brace-format
-msgid ""
-"The selected engine {engine} is disabled. Please choose another enabled "
-"engine, or re-enable it."
-msgstr ""
-"Вибраний сервіс {engine} вимкнено. Будь ласка, виберіть інший увімкнений "
-"сервіс або знову увімкніть його."
+msgid "The selected engine {engine} is disabled. Please choose another enabled engine, or re-enable it."
+msgstr "Вибраний сервіс {engine} вимкнено. Будь ласка, виберіть інший увімкнений сервіс або знову увімкніть його."
 
-#: addon\globalPlugins\visAware\engineSettingsUI.py:752
+#: addon\globalPlugins\visAware\engineSettingsUI.py:753
 #, python-brace-format
-msgid ""
-"The current engine {engine} is disabled. Please choose another enabled "
-"engine, or re-enable it."
-msgstr ""
-"Поточний сервіс {engine} вимкнено. Будь ласка, виберіть інший увімкнений "
-"сервіс або знову увімкніть його."
+msgid "The current engine {engine} is disabled. Please choose another enabled engine, or re-enable it."
+msgstr "Поточний сервіс {engine} вимкнено. Будь ласка, виберіть інший увімкнений сервіс або знову увімкніть його."
 
 #. Translators: The title of the engine selection dialog.
-#: addon\globalPlugins\visAware\engineSettingsUI.py:815
+#: addon\globalPlugins\visAware\engineSettingsUI.py:816
 msgid "Select Engine"
 msgstr "Виберіть сервіс"
 
 #. Translators: The label for the choice control to select an engine.
-#: addon\globalPlugins\visAware\engineSettingsUI.py:852
+#: addon\globalPlugins\visAware\engineSettingsUI.py:853
 msgid "&Engines:"
 msgstr "&Сервіси:"
 
 #. Translators: A disabled engine option in the engine selection dialog.
-#: addon\globalPlugins\visAware\engineSettingsUI.py:893
+#: addon\globalPlugins\visAware\engineSettingsUI.py:894
 #, python-brace-format
 msgid "{engine} (disabled)"
 msgstr "{engine} (вимкнено)"
 
 #. Translators: An enabled engine option in the engine selection dialog.
-#: addon\globalPlugins\visAware\engineSettingsUI.py:895
+#: addon\globalPlugins\visAware\engineSettingsUI.py:896
 #, python-brace-format
 msgid "{engine} (enabled)"
 msgstr "{engine} (увімкнено)"
 
 #. Translators: An error message indicating content was blocked by safety filters.
-#: addon\globalPlugins\visAware\geminiGenerateContent.py:97
-#: addon\globalPlugins\visAware\geminiGenerateContent.py:114
-#: addon\globalPlugins\visAware\contentRecognizers\geminiOCR.py:258
-#: addon\globalPlugins\visAware\contentRecognizers\geminiOCR.py:269
+#: addon\globalPlugins\visAware\geminiGenerateContent.py:97 addon\globalPlugins\visAware\geminiGenerateContent.py:114 addon\globalPlugins\visAware\contentRecognizers\geminiOCR.py:258 addon\globalPlugins\visAware\contentRecognizers\geminiOCR.py:269
 msgid "Content blocked due to safety settings."
 msgstr "Контент заблоковано через налаштування безпеки."
 
@@ -320,10 +293,7 @@ msgstr "Середня (збалансовано)"
 msgid "Low (faster, less detail)"
 msgstr "Низька (швидше, менша деталізація)"
 
-#: addon\globalPlugins\visAware\kimiConnection.py:41
-#: addon\globalPlugins\visAware\_geminiEngine.py:63
-#: addon\globalPlugins\visAware\_openaiEngine.py:113
-#: addon\globalPlugins\visAware\_openaiEngine.py:128
+#: addon\globalPlugins\visAware\kimiConnection.py:41 addon\globalPlugins\visAware\_geminiEngine.py:63 addon\globalPlugins\visAware\_openaiEngine.py:113 addon\globalPlugins\visAware\_openaiEngine.py:128
 msgid "API key is missing."
 msgstr "Ключ API відсутній."
 
@@ -333,8 +303,7 @@ msgstr "Сервіс Kimi не повернув жодної моделі."
 
 #: addon\globalPlugins\visAware\kimiConnection.py:102
 msgid "Could not detect models from this service. Enter a model name manually."
-msgstr ""
-"Не вдалося виявити моделі з цього сервісу. Введіть назву моделі вручну."
+msgstr "Не вдалося виявити моделі з цього сервісу. Введіть назву моделі вручну."
 
 #: addon\globalPlugins\visAware\kimiConnection.py:109
 msgid "No Kimi service URL is configured."
@@ -358,29 +327,25 @@ msgstr "Kimi Open Platform (міжнародна версія)"
 
 #. Translators: A choice that disables Kimi model reasoning.
 #. Translators: A choice that disables reasoning for a Kimi K2.x model.
-#: addon\globalPlugins\visAware\kimiProvider.py:39
-#: addon\globalPlugins\visAware\kimiProvider.py:61
+#: addon\globalPlugins\visAware\kimiProvider.py:39 addon\globalPlugins\visAware\kimiProvider.py:61
 msgid "Disabled"
 msgstr "Вимкнено"
 
 #. Translators: A low Kimi model reasoning effort.
 #. Translators: A low Kimi K3 reasoning effort.
-#: addon\globalPlugins\visAware\kimiProvider.py:41
-#: addon\globalPlugins\visAware\kimiProvider.py:51
+#: addon\globalPlugins\visAware\kimiProvider.py:41 addon\globalPlugins\visAware\kimiProvider.py:51
 msgid "Low"
 msgstr "Низький"
 
 #. Translators: A high Kimi model reasoning effort.
 #. Translators: A high Kimi K3 reasoning effort.
-#: addon\globalPlugins\visAware\kimiProvider.py:43
-#: addon\globalPlugins\visAware\kimiProvider.py:53
+#: addon\globalPlugins\visAware\kimiProvider.py:43 addon\globalPlugins\visAware\kimiProvider.py:53
 msgid "High"
 msgstr "Високий"
 
 #. Translators: The maximum Kimi model reasoning effort.
 #. Translators: The maximum Kimi K3 reasoning effort.
-#: addon\globalPlugins\visAware\kimiProvider.py:45
-#: addon\globalPlugins\visAware\kimiProvider.py:55
+#: addon\globalPlugins\visAware\kimiProvider.py:45 addon\globalPlugins\visAware\kimiProvider.py:55
 msgid "Maximum"
 msgstr "Максимальний"
 
@@ -431,8 +396,7 @@ msgstr "Kimi K2.6 (публічний API)"
 
 #: addon\globalPlugins\visAware\kimiProvider.py:234
 msgid "No known Kimi vision model was found. Select a model manually."
-msgstr ""
-"Не знайдено жодної відомої моделі бачення Kimi. Виберіть модель вручну."
+msgstr "Не знайдено жодної відомої моделі бачення Kimi. Виберіть модель вручну."
 
 #: addon\globalPlugins\visAware\kimiProvider.py:251
 msgid "Auto-detect (on first use)"
@@ -443,32 +407,21 @@ msgid "Custom service URL"
 msgstr "URL користувацького сервісу"
 
 #: addon\globalPlugins\visAware\network.py:118
-msgid ""
-"Network connection failed after multiple attempts. Please check your "
-"connection and try again."
-msgstr ""
-"Не вдалося підключитися до мережі після кількох спроб. Перевірте підключення "
-"та повторіть спробу."
+msgid "Network connection failed after multiple attempts. Please check your connection and try again."
+msgstr "Не вдалося підключитися до мережі після кількох спроб. Перевірте підключення та повторіть спробу."
 
-#: addon\globalPlugins\visAware\network.py:121
-#: addon\globalPlugins\visAware\network.py:468
+#: addon\globalPlugins\visAware\network.py:121 addon\globalPlugins\visAware\network.py:468
 msgid "Network connection failed. Please check your connection and try again."
 msgstr "Помилка мережевого з’єднання. Перевірте з’єднання та повторіть спробу."
 
 #: addon\globalPlugins\visAware\network.py:147
 msgid "Authentication failed. Please check your API key or credentials."
-msgstr ""
-"Помилка автентифікації. Будь ласка, перевірте свій ключ API або облікові "
-"дані."
+msgstr "Помилка автентифікації. Будь ласка, перевірте свій ключ API або облікові дані."
 
 #: addon\globalPlugins\visAware\network.py:157
 #, python-brace-format
-msgid ""
-"Service is temporarily unavailable or rate limited: {code} {reason}. Please "
-"try again later."
-msgstr ""
-"Сервіс тимчасово недоступний або обмежений тарифом: {code} {reason}. Будь "
-"ласка, спробуйте пізніше."
+msgid "Service is temporarily unavailable or rate limited: {code} {reason}. Please try again later."
+msgstr "Сервіс тимчасово недоступний або обмежений тарифом: {code} {reason}. Будь ласка, спробуйте пізніше."
 
 #. Translators: Used when an HTTP error response does not include a response body.
 #: addon\globalPlugins\visAware\network.py:166
@@ -488,15 +441,12 @@ msgstr "Сервіс, сумісний з OpenAI, повернув недійс�
 #. Translators: An error message for malformed OpenAI-compatible service Chat Completion data.
 #: addon\globalPlugins\visAware\openaiCompatible.py:155
 msgid "OpenAI-compatible service returned malformed completion data."
-msgstr ""
-"Сервіс, сумісний з OpenAI, повернув дані про завершення з невірним форматом."
+msgstr "Сервіс, сумісний з OpenAI, повернув дані про завершення з невірним форматом."
 
 #. Translators: An error message for malformed data in a OpenAI-compatible service streaming response.
 #: addon\globalPlugins\visAware\openaiCompatible.py:157
 msgid "OpenAI-compatible service streaming response contained malformed data."
-msgstr ""
-"Відповідь потокової передачі сервісу, сумісного з OpenAI, містила спотворені "
-"дані."
+msgstr "Відповідь потокової передачі сервісу, сумісного з OpenAI, містила спотворені дані."
 
 #. Translators: A fallback message when a OpenAI-compatible service API error has no details.
 #: addon\globalPlugins\visAware\openaiCompatible.py:182
@@ -504,53 +454,36 @@ msgid "Unknown API error"
 msgstr "Невідома помилка API"
 
 #. Translators: An error returned by OpenAI-compatible service. The placeholder contains the API's message.
-#: addon\globalPlugins\visAware\openaiCompatible.py:196
-#: addon\globalPlugins\visAware\openaiCompatible.py:303
-#: addon\globalPlugins\visAware\agent\openaiCompatible.py:175
+#: addon\globalPlugins\visAware\openaiCompatible.py:196 addon\globalPlugins\visAware\openaiCompatible.py:303 addon\globalPlugins\visAware\agent\openaiCompatible.py:175
 #, python-brace-format
 msgid "OpenAI-compatible service API error: {}"
 msgstr "Помилка API сервісу, сумісного з OpenAI: {}"
 
 #. Translators: Reported when OpenAI-compatible service stops because the output token limit was reached.
-#: addon\globalPlugins\visAware\openaiCompatible.py:204
-#: addon\globalPlugins\visAware\openaiCompatible.py:445
+#: addon\globalPlugins\visAware\openaiCompatible.py:204 addon\globalPlugins\visAware\openaiCompatible.py:445
 msgid "OpenAI-compatible service response was truncated at the token limit."
-msgstr ""
-"Відповідь сервісу, сумісного з OpenAI, була скорочена до ліміту токенів."
+msgstr "Відповідь сервісу, сумісного з OpenAI, була скорочена до ліміту токенів."
 
 #. Translators: An error for an unsupported OpenAI-compatible service completion finish reason.
-#: addon\globalPlugins\visAware\openaiCompatible.py:207
-#: addon\globalPlugins\visAware\openaiCompatible.py:450
+#: addon\globalPlugins\visAware\openaiCompatible.py:207 addon\globalPlugins\visAware\openaiCompatible.py:450
 msgid "OpenAI-compatible service returned an unsupported completion result."
-msgstr ""
-"Сервіс, сумісний з OpenAI, повернув непідтримуваний результат завершення."
+msgstr "Сервіс, сумісний з OpenAI, повернув непідтримуваний результат завершення."
 
 #: addon\globalPlugins\visAware\openaiCompatible.py:435
 msgid "OpenAI-compatible service streaming response ended before completion."
-msgstr ""
-"Відповідь на потокове передавання сервісу, сумісного з OpenAI, завершилася "
-"до завершення."
+msgstr "Відповідь на потокове передавання сервісу, сумісного з OpenAI, завершилася до завершення."
 
 #: addon\globalPlugins\visAware\openaiCompatible.py:440
-msgid ""
-"OpenAI-compatible service streaming response did not include a finish reason."
-msgstr ""
-"Відповідь на потокову передачу сервісу, сумісного з OpenAI, не містила "
-"причини завершення."
+msgid "OpenAI-compatible service streaming response did not include a finish reason."
+msgstr "Відповідь на потокову передачу сервісу, сумісного з OpenAI, не містила причини завершення."
 
 #: addon\globalPlugins\visAware\openaiCompatible.py:456
 msgid "OpenAI-compatible service streaming response contained no tool call."
-msgstr ""
-"Відповідь на потокове передавання сервісу, сумісного з OpenAI, не містила "
-"виклику інструменту."
+msgstr "Відповідь на потокове передавання сервісу, сумісного з OpenAI, не містила виклику інструменту."
 
 #: addon\globalPlugins\visAware\openaiCompatible.py:462
-msgid ""
-"OpenAI-compatible service streaming response returned an unexpected tool "
-"call."
-msgstr ""
-"Відповідь на потокове передавання сервісу, сумісного з OpenAI, повернула "
-"неочікуваний виклик інструменту."
+msgid "OpenAI-compatible service streaming response returned an unexpected tool call."
+msgstr "Відповідь на потокове передавання сервісу, сумісного з OpenAI, повернула неочікуваний виклик інструменту."
 
 #: addon\globalPlugins\visAware\openaiResponses.py:72
 msgid "Responses API returned an invalid response."
@@ -563,196 +496,180 @@ msgstr "Помилка API відповідей: {}"
 
 #. Translators: A choice meaning automatic recognition should use OCR engines.
 #. Translators: The title of the OCR engine settings panel.
-#: addon\globalPlugins\visAware\recogHandler.py:38
-#: addon\globalPlugins\visAware\recogHandler.py:1043
-#: addon\globalPlugins\visAware\recognitionSettings.py:49
+#: addon\globalPlugins\visAware\recogHandler.py:38 addon\globalPlugins\visAware\recogHandler.py:1074 addon\globalPlugins\visAware\recognitionSettings.py:49
 msgid "OCR"
 msgstr "OCR"
 
 #. Translators: The title of the Agent settings panel.
-#: addon\globalPlugins\visAware\recogHandler.py:40
-#: addon\globalPlugins\visAware\agent\settings.py:17
+#: addon\globalPlugins\visAware\recogHandler.py:40 addon\globalPlugins\visAware\agent\settings.py:17
 msgid "AI Agent"
 msgstr "ШІ помічник"
 
+#. Translators: Recognition mode for reading video subtitles.
+#. Translators: Settings for video subtitle recognition.
+#: addon\globalPlugins\visAware\recogHandler.py:42 addon\globalPlugins\visAware\_videoAccessGui.py:87
+msgid "VideoAccess"
+msgstr "VideoAccess"
+
 #. Translators: A recognition source type
-#: addon\globalPlugins\visAware\recogHandler.py:45
+#: addon\globalPlugins\visAware\recogHandler.py:47
 msgid "Navigator object"
 msgstr "Об'єкт навігатора"
 
 #. Translators: A recognition source type
-#: addon\globalPlugins\visAware\recogHandler.py:47
+#: addon\globalPlugins\visAware\recogHandler.py:49
 msgid "Whole screen"
 msgstr "Весь екран"
 
 #. Translators: A recognition source type
-#: addon\globalPlugins\visAware\recogHandler.py:49
+#: addon\globalPlugins\visAware\recogHandler.py:51
 msgid "Foreground window"
 msgstr "Поточне активне вікно"
 
 #. Translators: A recognition source type
-#: addon\globalPlugins\visAware\recogHandler.py:51
+#: addon\globalPlugins\visAware\recogHandler.py:53
 msgid "Image or image file on the clipboard"
 msgstr "Зображення або файл зображення в буфері обміну"
 
 #. Translators: An error when an engine is called automatically but only supports manual recognition.
-#: addon\globalPlugins\visAware\recogHandler.py:456
+#: addon\globalPlugins\visAware\recogHandler.py:475
 msgid "This engine does not support automatic recognition."
 msgstr "Цей сервіс не підтримує автоматичне розпізнавання."
 
 #. Translators: An error message when failing to prepare the image for upload.
-#: addon\globalPlugins\visAware\recogHandler.py:460
+#: addon\globalPlugins\visAware\recogHandler.py:479
 msgid "Failed to prepare image content for upload."
 msgstr "Не вдалося підготувати вміст зображення для завантаження."
 
 #. Translators: An error message when failing to prepare the image object.
-#: addon\globalPlugins\visAware\recogHandler.py:497
-#: addon\globalPlugins\visAware\recogHandler.py:520
+#: addon\globalPlugins\visAware\recogHandler.py:515 addon\globalPlugins\visAware\recogHandler.py:538
 msgid "Failed to prepare image object."
 msgstr "Не вдалося підготувати об'єкт зображення."
 
 #. Translators: An error message for a blank recognition result.
-#: addon\globalPlugins\visAware\recogHandler.py:557
-#: addon\globalPlugins\visAware\recogHandler.py:564
-#: addon\globalPlugins\visAware\recogHandler.py:590
-#: addon\globalPlugins\visAware\recogHandler.py:625
-#: addon\globalPlugins\visAware\contentRecognizers\baimiaoOCR.py:181
-#: addon\globalPlugins\visAware\contentRecognizers\paddleOCR.py:403
-#: addon\globalPlugins\visAware\contentRecognizers\paddleOCR.py:411
-#: addon\globalPlugins\visAware\contentRecognizers\rapidOCR.py:181
-#: addon\globalPlugins\visAware\contentRecognizers\rapidOCR.py:186
+#: addon\globalPlugins\visAware\recogHandler.py:575 addon\globalPlugins\visAware\recogHandler.py:582 addon\globalPlugins\visAware\recogHandler.py:608 addon\globalPlugins\visAware\recogHandler.py:643 addon\globalPlugins\visAware\contentRecognizers\baimiaoOCR.py:181 addon\globalPlugins\visAware\contentRecognizers\paddleOCR.py:403 addon\globalPlugins\visAware\contentRecognizers\paddleOCR.py:411
+#: addon\globalPlugins\visAware\contentRecognizers\rapidOCR.py:181 addon\globalPlugins\visAware\contentRecognizers\rapidOCR.py:186
 msgid "Recognition result is blank."
 msgstr "Результат розпізнавання порожній."
 
 #. Translators: An error message when the image is too large to upload.
-#: addon\globalPlugins\visAware\recogHandler.py:715
+#: addon\globalPlugins\visAware\recogHandler.py:733
 msgid "Image is too large to upload."
 msgstr "Зображення занадто велике для завантаження."
 
 #. Translators: An error message when the image has too many pixels after resizing.
-#: addon\globalPlugins\visAware\recogHandler.py:783
+#: addon\globalPlugins\visAware\recogHandler.py:801
 msgid "Image has too many pixels after resizing."
 msgstr "Зображення має забагато пікселів після зміни розміру."
 
 #. Translators: The label for an engine setting to control image quality.
-#: addon\globalPlugins\visAware\recogHandler.py:801
+#: addon\globalPlugins\visAware\recogHandler.py:819
 msgid "Upload image quality"
 msgstr "Якість завантаженого зображення"
 
-#: addon\globalPlugins\visAware\recogHandler.py:808
+#: addon\globalPlugins\visAware\recogHandler.py:826
 msgid "Automatic recognition &prompt"
 msgstr "&Підказка для автоматичного розпізнавання"
 
 #. Translators: The label for an engine setting to override the model used for automatic recognition.
-#: addon\globalPlugins\visAware\recogHandler.py:818
+#: addon\globalPlugins\visAware\recogHandler.py:836
 msgid "Automatic recognition &model"
 msgstr "&Модель автоматичного розпізнавання"
 
 #. Translators: Reported when the previous image is unavailable for a follow-up question.
-#: addon\globalPlugins\visAware\recogHandler.py:994
+#: addon\globalPlugins\visAware\recogHandler.py:1025
 msgid "The previous image is no longer available for follow-up questions."
 msgstr "Попереднє зображення більше не доступне для подальших запитань."
 
 #. Translators: An error message for a blank follow-up answer.
-#: addon\globalPlugins\visAware\recogHandler.py:1001
+#: addon\globalPlugins\visAware\recogHandler.py:1032
 msgid "Answer is blank."
 msgstr "Відповідь порожня."
 
 #. Translators: A choice meaning automatic recognition is disabled.
-#: addon\globalPlugins\visAware\recogHandler.py:1039
+#: addon\globalPlugins\visAware\recogHandler.py:1070
 msgid "Off"
 msgstr "Вимкнено"
 
 #. Translators: A choice for automatic recognition to use the current image description engine.
-#: addon\globalPlugins\visAware\recogHandler.py:1093
+#: addon\globalPlugins\visAware\recogHandler.py:1124
 msgid "Current image description engine"
 msgstr "Поточний сервіс опису зображень"
 
 #. Translators: A choice for automatic recognition to use the current OCR engine.
-#: addon\globalPlugins\visAware\recogHandler.py:1100
+#: addon\globalPlugins\visAware\recogHandler.py:1131
 msgid "Current OCR engine"
 msgstr "Поточний сервіс OCR"
 
-#: addon\globalPlugins\visAware\recognitionRuntime.py:86
+#: addon\globalPlugins\visAware\recognitionRuntime.py:92
 msgid "Content is not visible"
 msgstr "Вміст не видно"
 
-#: addon\globalPlugins\visAware\recognitionRuntime.py:117
+#: addon\globalPlugins\visAware\recognitionRuntime.py:129
 msgid "Failed to capture screen image."
 msgstr "Не вдалося зробити знімок екрана."
 
 #. Translators: Reported when a recognition task is cancelled by the user.
-#: addon\globalPlugins\visAware\recognitionRuntime.py:136
-#: addon\globalPlugins\visAware\recognitionRuntime.py:258
-#: addon\globalPlugins\visAware\__init__.py:652
+#: addon\globalPlugins\visAware\recognitionRuntime.py:148 addon\globalPlugins\visAware\recognitionRuntime.py:270 addon\globalPlugins\visAware\__init__.py:669
 msgid "Recognition cancelled"
 msgstr "Розпізнавання скасовано"
 
-#: addon\globalPlugins\visAware\recognitionRuntime.py:187
+#: addon\globalPlugins\visAware\recognitionRuntime.py:199
 msgid "No image in clipboard"
 msgstr "У буфері обміну немає зображення"
 
 #. Translators: Reported when recognition is attempted while reading a recognition result.
-#: addon\globalPlugins\visAware\recognitionRuntime.py:227
-#: addon\globalPlugins\visAware\recognitionRuntime.py:370
+#: addon\globalPlugins\visAware\recognitionRuntime.py:239 addon\globalPlugins\visAware\recognitionRuntime.py:394
 msgid "Already in a content recognition result"
 msgstr "Вже у результатах розпізнавання вмісту"
 
 #. Translators: The title for the browsable message showing the recognition result.
-#: addon\globalPlugins\visAware\recognitionRuntime.py:237
-#: addon\globalPlugins\visAware\recognitionRuntime.py:291
-#: addon\globalPlugins\visAware\__init__.py:497
+#: addon\globalPlugins\visAware\recognitionRuntime.py:249 addon\globalPlugins\visAware\recognitionRuntime.py:303 addon\globalPlugins\visAware\__init__.py:513
 msgid "Recognition result"
 msgstr "Результат розпізнавання"
 
-#: addon\globalPlugins\visAware\recognitionRuntime.py:261
+#: addon\globalPlugins\visAware\recognitionRuntime.py:273
 #, python-brace-format
 msgid "Authentication failed: {}"
 msgstr "Помилка автентифікації: {}"
 
-#: addon\globalPlugins\visAware\recognitionRuntime.py:263
+#: addon\globalPlugins\visAware\recognitionRuntime.py:275
 #, python-brace-format
 msgid "Network error: {}"
 msgstr "Помилка мережі: {}"
 
-#: addon\globalPlugins\visAware\recognitionRuntime.py:265
+#: addon\globalPlugins\visAware\recognitionRuntime.py:277
 #, python-brace-format
 msgid "Recognition failed: {}"
 msgstr "Помилка розпізнавання: {}"
 
-#: addon\globalPlugins\visAware\recognitionRuntime.py:268
+#: addon\globalPlugins\visAware\recognitionRuntime.py:280
 msgid "Recognition failed with an unexpected error."
 msgstr "Розпізнавання не вдалося через неочікувану помилку."
 
-#: addon\globalPlugins\visAware\recognitionRuntime.py:273
-#: addon\globalPlugins\visAware\recognitionRuntime.py:329
+#: addon\globalPlugins\visAware\recognitionRuntime.py:285 addon\globalPlugins\visAware\recognitionRuntime.py:341 addon\globalPlugins\visAware\videoAccess.py:237
 msgid "Recognition returned an unknown result type."
 msgstr "Розпізнавання повернуло невідомий тип результату."
 
-#: addon\globalPlugins\visAware\recognitionRuntime.py:315
+#: addon\globalPlugins\visAware\recognitionRuntime.py:327
 msgid "Recognition was interrupted. The result may be incomplete."
 msgstr "Розпізнавання перервано. Результат може бути неповним."
 
-#: addon\globalPlugins\visAware\recognitionRuntime.py:384
+#: addon\globalPlugins\visAware\recognitionRuntime.py:408
 msgid "No recognition engine is configured."
 msgstr "Сервіс розпізнавання не налаштовано."
 
-#: addon\globalPlugins\visAware\recognitionRuntime.py:392
-#: addon\globalPlugins\visAware\__init__.py:575
+#: addon\globalPlugins\visAware\recognitionRuntime.py:416 addon\globalPlugins\visAware\videoAccess.py:352 addon\globalPlugins\visAware\__init__.py:591
 msgid "Please disable screen curtain before recognition."
 msgstr "Будь ласка, вимкніть екранну завісу перед розпізнаванням."
 
-#: addon\globalPlugins\visAware\recognitionRuntime.py:413
+#: addon\globalPlugins\visAware\recognitionRuntime.py:437
 msgid "Recognizing"
 msgstr "Розпізнавання"
 
-#: addon\globalPlugins\visAware\recognitionRuntime.py:431
-msgid ""
-"An error occurred before starting recognition. Please check your settings "
-"and try again."
-msgstr ""
-"Сталася помилка перед початком розпізнавання. Перевірте налаштування та "
-"повторіть спробу."
+#: addon\globalPlugins\visAware\recognitionRuntime.py:459
+msgid "An error occurred before starting recognition. Please check your settings and try again."
+msgstr "Сталася помилка перед початком розпізнавання. Перевірте налаштування та повторіть спробу."
 
 #. Translators: The title of the automatic recognition settings panel for the add-on.
 #: addon\globalPlugins\visAware\recognitionSettings.py:86
@@ -760,12 +677,8 @@ msgid "Automatic recognition"
 msgstr "Автоматичне розпізнавання"
 
 #: addon\globalPlugins\visAware\recognitionSettings.py:112
-msgid ""
-"The saved engine is unavailable for automatic recognition. Choose another "
-"engine or save with automatic recognition off."
-msgstr ""
-"Збережений сервіс недоступний для автоматичного розпізнавання. Виберіть "
-"інший сервіс або збережіть з вимкненим автоматичним розпізнаванням."
+msgid "The saved engine is unavailable for automatic recognition. Choose another engine or save with automatic recognition off."
+msgstr "Збережений сервіс недоступний для автоматичного розпізнавання. Виберіть інший сервіс або збережіть з вимкненим автоматичним розпізнаванням."
 
 #: addon\globalPlugins\visAware\recognitionSettings.py:120
 msgid "Automatic recognition &type:"
@@ -787,11 +700,7 @@ msgstr "Модель автоматичного &розпізнавання:"
 #. Translators: The label for a button that fetches Gemini model names.
 #. Translators: The label for an OpenAI-compatible model discovery button.
 #. Translators: The label for the button that fetches Ollama model names.
-#: addon\globalPlugins\visAware\recognitionSettings.py:160
-#: addon\globalPlugins\visAware\_geminiEngine.py:175
-#: addon\globalPlugins\visAware\_openaiEngine.py:95
-#: addon\globalPlugins\visAware\contentRecognizers\ollamaOCR.py:133
-#: addon\globalPlugins\visAware\imageDescribers\ollama.py:93
+#: addon\globalPlugins\visAware\recognitionSettings.py:160 addon\globalPlugins\visAware\_geminiEngine.py:175 addon\globalPlugins\visAware\_openaiEngine.py:95 addon\globalPlugins\visAware\contentRecognizers\ollamaOCR.py:137 addon\globalPlugins\visAware\imageDescribers\ollama.py:93
 msgid "&Fetch models"
 msgstr "&Отримати моделі"
 
@@ -858,13 +767,73 @@ msgstr "Потрібно вибрати принаймні одне джерел
 msgid "Recognition sources included when cycling"
 msgstr "Джерела розпізнавання, включені під час циклічного перемикання"
 
+#. Translators: A previous subtitle request is still returning after cancellation.
+#: addon\globalPlugins\visAware\videoAccess.py:93
+msgid "Video Access is stopping. Try again shortly."
+msgstr "VideoAccess зупиняється. Спробуйте ще раз за мить."
+
+#. Translators: No usable foreground window was found for screen capture.
+#: addon\globalPlugins\visAware\videoAccess.py:98
+msgid "Open the video window, then start Video Access again."
+msgstr "Відкрийте вікно відео, а потім знову запустіть VideoAccess."
+
+#: addon\globalPlugins\visAware\videoAccess.py:123
+msgid "Video Access requires the selected subtitle locator and RapidOCR."
+msgstr "Для VideoAccess потрібні вибраний сервіс визначення області субтитрів і RapidOCR."
+
+#: addon\globalPlugins\visAware\videoAccess.py:156 addon\globalPlugins\visAware\videoAccess.py:347 addon\globalPlugins\visAware\videoAccess.py:449
+msgid "Video Access stopped."
+msgstr "VideoAccess зупинено."
+
+#: addon\globalPlugins\visAware\videoAccess.py:286
+msgid "Video window changed. Return to the video and start Video Access again."
+msgstr "Вікно відео змінилося. Поверніться до відео й знову запустіть VideoAccess."
+
+#. Translators: Video Access is beginning to locate subtitles in the screenshot.
+#: addon\globalPlugins\visAware\videoAccess.py:304
+msgid "Looking for subtitle area."
+msgstr "Пошук області субтитрів."
+
+#. Translators: Saved subtitle coordinates are invalid after a screen size change.
+#: addon\globalPlugins\visAware\videoAccess.py:328
+msgid "Screen size changed. Start Video Access again."
+msgstr "Розмір екрана змінився. Запустіть VideoAccess ще раз."
+
+#. Translators: A temporary failure during continuous subtitle recognition.
+#: addon\globalPlugins\visAware\videoAccess.py:341
+msgid "Subtitle recognition failed. Retrying."
+msgstr "Не вдалося розпізнати субтитри. Повторна спроба."
+
+#. Translators: A failure that prevents subtitle recognition from starting or continuing.
+#: addon\globalPlugins\visAware\videoAccess.py:351 addon\globalPlugins\visAware\videoAccess.py:358
+#, python-brace-format
+msgid "Video Access stopped: {error}"
+msgstr "VideoAccess зупинено: {error}"
+
+#. Translators: No subtitle area was found; followed by a short description of the screenshot.
+#: addon\globalPlugins\visAware\videoAccess.py:388
+msgid "No subtitles found."
+msgstr "Субтитрів не знайдено."
+
+#. Translators: Subtitle reading cannot start because its language dialog failed.
+#: addon\globalPlugins\visAware\videoAccess.py:447
+msgid "Could not select a subtitle language. Video Access stopped."
+msgstr "Не вдалося вибрати мову субтитрів. VideoAccess зупинено."
+
+#. Translators: Announces the language selected for subtitle reading.
+#: addon\globalPlugins\visAware\videoAccess.py:454
+#, python-brace-format
+msgid "Reading subtitles: {language}."
+msgstr "Читання субтитрів: {language}."
+
+#. Translators: Subtitle coordinates are ready for continuous reading.
+#: addon\globalPlugins\visAware\videoAccess.py:459
+msgid "Subtitle area locked."
+msgstr "Область субтитрів зафіксовано."
+
 #: addon\globalPlugins\visAware\vivoAuth.py:43
-msgid ""
-"Please configure your NVDACN account in the General panel of Vis Aware "
-"settings."
-msgstr ""
-"Будь ласка, налаштуйте свій обліковий запис NVDACN у загальних налаштуваннях "
-"Vis Aware."
+msgid "Please configure your NVDACN account in the General panel of Vis Aware settings."
+msgstr "Будь ласка, налаштуйте свій обліковий запис NVDACN у загальних налаштуваннях Vis Aware."
 
 #. Translators: An NVDACN API error. {message} is the service message and {code} is the error code.
 #: addon\globalPlugins\visAware\vivoAuth.py:104
@@ -884,9 +853,7 @@ msgstr "Недійсна відповідь від сервера автенти
 
 #. Translators: A VIVO API error message. {message} is the service message and {code} is the error code.
 #. Translators: A Vivo API error. {message} is the service message and {code} is the error code.
-#: addon\globalPlugins\visAware\vivoCompletions.py:53
-#: addon\globalPlugins\visAware\contentRecognizers\vivoOCR.py:125
-#: addon\globalPlugins\visAware\imageDescribers\vivoImageDescriber.py:273
+#: addon\globalPlugins\visAware\vivoCompletions.py:53 addon\globalPlugins\visAware\contentRecognizers\vivoOCR.py:125 addon\globalPlugins\visAware\imageDescribers\vivoImageDescriber.py:273
 #, python-brace-format
 msgid "Vivo API error: {message} (Code: {code})"
 msgstr "Помилка API Vivo: {message} (Код: {code})"
@@ -900,26 +867,22 @@ msgstr "Невідома помилка API Vivo"
 msgid "Gemini returned an invalid model list."
 msgstr "Gemini повернув недійсний список моделей."
 
-#: addon\globalPlugins\visAware\_geminiEngine.py:136
-#: addon\globalPlugins\visAware\_openaiEngine.py:124
+#: addon\globalPlugins\visAware\_geminiEngine.py:136 addon\globalPlugins\visAware\_openaiEngine.py:124
 #, python-brace-format
 msgid "Fetching {engine} model list"
 msgstr "Отримання списку моделей {engine}"
 
-#: addon\globalPlugins\visAware\_geminiEngine.py:143
-#: addon\globalPlugins\visAware\_openaiEngine.py:133
+#: addon\globalPlugins\visAware\_geminiEngine.py:143 addon\globalPlugins\visAware\_openaiEngine.py:133
 #, python-brace-format
 msgid "No models were found for {engine}."
 msgstr "Не знайдено жодної моделі для {engine}."
 
-#: addon\globalPlugins\visAware\_geminiEngine.py:147
-#: addon\globalPlugins\visAware\_openaiEngine.py:137
+#: addon\globalPlugins\visAware\_geminiEngine.py:147 addon\globalPlugins\visAware\_openaiEngine.py:137
 #, python-brace-format
 msgid "{engine} models loaded: {count}"
 msgstr "Завантажено моделей {engine}: {count}"
 
-#: addon\globalPlugins\visAware\_geminiEngine.py:156
-#: addon\globalPlugins\visAware\_openaiEngine.py:146
+#: addon\globalPlugins\visAware\_geminiEngine.py:156 addon\globalPlugins\visAware\_openaiEngine.py:146
 #, python-brace-format
 msgid "Could not fetch {engine} models: {message}"
 msgstr "Не вдалося отримати моделі {engine}: {message}"
@@ -929,16 +892,11 @@ msgstr "Не вдалося отримати моделі {engine}: {message}"
 #. Translators: The label for an OpenAI-compatible API key.
 #. Translators: The label for the DeepSeek API key used by the Agent.
 #. Translators: The label for the Ollama API key field.
+#. Translators: API key for the shared decision service.
 #. Translators: The label for the DeepSeek API key used by the image describer.
 #. Translators: The label for the Ollama API key field.
-#: addon\globalPlugins\visAware\_geminiEngine.py:169
-#: addon\globalPlugins\visAware\_kimiEngine.py:184
-#: addon\globalPlugins\visAware\_openaiEngine.py:81
-#: addon\globalPlugins\visAware\agent\engines\deepseek.py:41
-#: addon\globalPlugins\visAware\contentRecognizers\baiduOCR.py:66
-#: addon\globalPlugins\visAware\contentRecognizers\ollamaOCR.py:128
-#: addon\globalPlugins\visAware\imageDescribers\deepseek.py:61
-#: addon\globalPlugins\visAware\imageDescribers\ollama.py:88
+#: addon\globalPlugins\visAware\_geminiEngine.py:169 addon\globalPlugins\visAware\_kimiEngine.py:184 addon\globalPlugins\visAware\_openaiEngine.py:81 addon\globalPlugins\visAware\agent\engines\deepseek.py:41 addon\globalPlugins\visAware\contentRecognizers\baiduOCR.py:66 addon\globalPlugins\visAware\contentRecognizers\ollamaOCR.py:132 addon\globalPlugins\visAware\decision\engines\gemini.py:38
+#: addon\globalPlugins\visAware\imageDescribers\deepseek.py:61 addon\globalPlugins\visAware\imageDescribers\ollama.py:88
 msgid "API &key"
 msgstr "&Ключ API"
 
@@ -950,20 +908,12 @@ msgstr "&Ключ API"
 #. Translators: The label for selecting a PaddleOCR model.
 #. Translators: The label for the DeepSeek model used by the image describer.
 #. Translators: The label for a setting to select the Ollama model.
-#: addon\globalPlugins\visAware\_geminiEngine.py:180
-#: addon\globalPlugins\visAware\_kimiEngine.py:206
-#: addon\globalPlugins\visAware\_openaiEngine.py:103
-#: addon\globalPlugins\visAware\agent\engines\deepseek.py:52
-#: addon\globalPlugins\visAware\contentRecognizers\ollamaOCR.py:138
-#: addon\globalPlugins\visAware\contentRecognizers\paddleOCR.py:105
-#: addon\globalPlugins\visAware\imageDescribers\deepseek.py:72
+#: addon\globalPlugins\visAware\_geminiEngine.py:180 addon\globalPlugins\visAware\_kimiEngine.py:206 addon\globalPlugins\visAware\_openaiEngine.py:103 addon\globalPlugins\visAware\agent\engines\deepseek.py:52 addon\globalPlugins\visAware\contentRecognizers\ollamaOCR.py:142 addon\globalPlugins\visAware\contentRecognizers\paddleOCR.py:105 addon\globalPlugins\visAware\imageDescribers\deepseek.py:72
 #: addon\globalPlugins\visAware\imageDescribers\ollama.py:98
 msgid "&Model"
 msgstr "&Модель"
 
-#: addon\globalPlugins\visAware\_kimiEngine.py:96
-#: addon\globalPlugins\visAware\_kimiEngine.py:131
-#: addon\globalPlugins\visAware\agent\engines\kimi.py:42
+#: addon\globalPlugins\visAware\_kimiEngine.py:96 addon\globalPlugins\visAware\_kimiEngine.py:131 addon\globalPlugins\visAware\agent\engines\kimi.py:42
 msgid "Auto-select (on first use)"
 msgstr "Автоматичний вибір (під час першого використання)"
 
@@ -979,9 +929,7 @@ msgstr "Завантажено {count} моделей Kimi"
 #: addon\globalPlugins\visAware\_kimiEngine.py:173
 #, python-brace-format
 msgid "Could not detect Kimi service: {message}"
-msgstr ""
-"Не вдалося виявити сервіс Kimi: {message}Не вдалося отримати моделі Kimi: "
-"{message}"
+msgstr "Не вдалося виявити сервіс Kimi: {message}Не вдалося отримати моделі Kimi: {message}"
 
 #. Translators: The label for the Kimi service endpoint.
 #: addon\globalPlugins\visAware\_kimiEngine.py:189
@@ -992,10 +940,7 @@ msgstr "Сервіс &Kimi"
 #. Translators: The label for an OpenAI-compatible base URL.
 #. Translators: The label for the DeepSeek base URL used by the Agent.
 #. Translators: The label for the DeepSeek base URL used by the image describer.
-#: addon\globalPlugins\visAware\_kimiEngine.py:195
-#: addon\globalPlugins\visAware\_openaiEngine.py:86
-#: addon\globalPlugins\visAware\agent\engines\deepseek.py:46
-#: addon\globalPlugins\visAware\imageDescribers\deepseek.py:66
+#: addon\globalPlugins\visAware\_kimiEngine.py:195 addon\globalPlugins\visAware\_openaiEngine.py:86 addon\globalPlugins\visAware\agent\engines\deepseek.py:46 addon\globalPlugins\visAware\imageDescribers\deepseek.py:66
 msgid "Base &URL"
 msgstr "Базова URL"
 
@@ -1010,11 +955,7 @@ msgid "&Thinking effort"
 msgstr "Інтенсивність &міркування"
 
 #. Translators: An error message returned from the Ollama API.
-#: addon\globalPlugins\visAware\_ollamaClient.py:123
-#: addon\globalPlugins\visAware\_ollamaClient.py:221
-#: addon\globalPlugins\visAware\_ollamaClient.py:243
-#: addon\globalPlugins\visAware\contentRecognizers\ollamaOCR.py:214
-#: addon\globalPlugins\visAware\imageDescribers\ollama.py:174
+#: addon\globalPlugins\visAware\_ollamaClient.py:123 addon\globalPlugins\visAware\_ollamaClient.py:221 addon\globalPlugins\visAware\_ollamaClient.py:243 addon\globalPlugins\visAware\contentRecognizers\ollamaOCR.py:261 addon\globalPlugins\visAware\imageDescribers\ollama.py:174
 #, python-brace-format
 msgid "Ollama API error: {}"
 msgstr "Помилка API Ollama: {}"
@@ -1026,12 +967,7 @@ msgstr "Ollama повернув недійсний список моделей."
 
 #. Translators: An error message when Ollama returns malformed JSON.
 #. Translators: An error message for malformed Ollama response data.
-#: addon\globalPlugins\visAware\_ollamaClient.py:158
-#: addon\globalPlugins\visAware\_ollamaClient.py:161
-#: addon\globalPlugins\visAware\contentRecognizers\ollamaOCR.py:207
-#: addon\globalPlugins\visAware\contentRecognizers\ollamaOCR.py:210
-#: addon\globalPlugins\visAware\imageDescribers\ollama.py:167
-#: addon\globalPlugins\visAware\imageDescribers\ollama.py:170
+#: addon\globalPlugins\visAware\_ollamaClient.py:158 addon\globalPlugins\visAware\_ollamaClient.py:161 addon\globalPlugins\visAware\contentRecognizers\ollamaOCR.py:254 addon\globalPlugins\visAware\contentRecognizers\ollamaOCR.py:257 addon\globalPlugins\visAware\imageDescribers\ollama.py:167 addon\globalPlugins\visAware\imageDescribers\ollama.py:170
 msgid "Ollama returned malformed response data."
 msgstr "Ollama повернув некоректно сформовані дані відповіді."
 
@@ -1065,176 +1001,226 @@ msgstr "Не вдалося отримати моделі Ollama: {message}"
 #. Translators: An error message when Ollama has no local models to use.
 #: addon\globalPlugins\visAware\_ollamaEngine.py:118
 msgid "No Ollama models are available. Pull a vision model in Ollama first."
-msgstr ""
-"Немає доступних моделей Ollama. Спочатку створіть модель бачення в Ollama."
+msgstr "Немає доступних моделей Ollama. Спочатку створіть модель бачення в Ollama."
+
+#. Translators: Read all subtitle languages, without filtering.
+#: addon\globalPlugins\visAware\_videoAccessGui.py:40
+msgid "All subtitles"
+msgstr "Усі субтитри"
+
+#: addon\globalPlugins\visAware\_videoAccessGui.py:52
+#, python-brace-format
+msgid "Subtitle area locked. Detected {count} subtitle language. Please choose which to read."
+msgid_plural "Subtitle area locked. Detected {count} subtitle languages. Please choose which to read."
+msgstr[0] "Область субтитрів зафіксовано. Виявлено {count} мову субтитрів. Виберіть мову для читання."
+msgstr[1] "Область субтитрів зафіксовано. Виявлено {count} мови субтитрів. Виберіть мову для читання."
+msgstr[2] "Область субтитрів зафіксовано. Виявлено {count} мов субтитрів. Виберіть мову для читання."
+
+#. Translators: Title of the subtitle language selection dialog.
+#: addon\globalPlugins\visAware\_videoAccessGui.py:57
+msgid "Video Access subtitle language"
+msgstr "Мова субтитрів VideoAccess"
+
+#. Translators: The language choices returned by subtitle location.
+#: addon\globalPlugins\visAware\_videoAccessGui.py:67
+msgid "Subtitle &language:"
+msgstr "&Мова субтитрів:"
+
+#. Translators: Save a preferred subtitle language for future Video Access sessions.
+#: addon\globalPlugins\visAware\_videoAccessGui.py:74
+msgid "&Remember this language choice"
+msgstr "&Запам’ятати вибір мови"
+
+#: addon\globalPlugins\visAware\_videoAccessGui.py:97
+#, python-brace-format
+msgid "Unavailable engine: {engine}"
+msgstr "Недоступний сервіс: {engine}"
+
+#: addon\globalPlugins\visAware\_videoAccessGui.py:101
+msgid "Subtitle location &engine:"
+msgstr "&Сервіс визначення області субтитрів:"
+
+#: addon\globalPlugins\visAware\_videoAccessGui.py:110
+msgid "Ask at startup"
+msgstr "Запитувати під час запуску"
+
+#. Translators: The saved subtitle preference; changes apply next time Video Access starts.
+#: addon\globalPlugins\visAware\_videoAccessGui.py:120
+msgid "Subtitle language (next start):"
+msgstr "Мова субтитрів (під час наступного запуску):"
+
+#. Translators: Stop on switching apps or moving/resizing the video window; applies next session.
+#: addon\globalPlugins\visAware\_videoAccessGui.py:130
+msgid "Stop recognition when the &window changes (next start)"
+msgstr "Зупиняти розпізнавання при зміні &вікна (під час наступного запуску)"
+
+#: addon\globalPlugins\visAware\_videoAccessGui.py:137
+msgid "When unchecked, recognition continues in the original screen area. Covering windows may be read or sent to the locator. Restart recognition after moving or resizing the video window."
+msgstr "Якщо прапорець знято, розпізнавання продовжується у початковій області екрана. Вміст вікон, які перекривають цю область, може бути прочитано або надіслано до сервісу визначення області субтитрів. Перезапустіть розпізнавання після переміщення вікна відео або зміни його розміру."
+
+#: addon\globalPlugins\visAware\_videoAccessGui.py:147
+msgid "Focus the video window with subtitles visible before starting Video Access. Windowed and fullscreen players are supported. The selected engine locates subtitles and bundled RapidOCR reads them. The locator uses the model and credentials from that engine's settings."
+msgstr "Перед запуском VideoAccess переведіть фокус у вікно відео, у якому видно субтитри. Підтримуються віконний і повноекранний режими відтворення. Вибраний сервіс визначає область субтитрів, а вбудований RapidOCR розпізнає їх. Для визначення області використовуються модель та облікові дані з налаштувань цього сервісу."
 
 #. Translators: The name of the category for this add-on's commands in the Input Gestures dialog.
 #. Add-on summary/title, usually the user visible name of the add-on
 #. Translators: Summary/title for this add-on
 #. to be shown on installation and add-on information found in add-on store
-#: addon\globalPlugins\visAware\__init__.py:66 buildVars.py:27
+#: addon\globalPlugins\visAware\__init__.py:69 buildVars.py:27
 msgid "Vis Aware"
 msgstr "Vis Aware"
 
 #. Translators: The title of the settings dialog for the Vis Aware add-on.
-#: addon\globalPlugins\visAware\__init__.py:130
+#: addon\globalPlugins\visAware\__init__.py:136
 msgid "Vis Aware Settings"
 msgstr "Налаштування Vis Aware"
 
 #. Translators: The label for the menu item to open the Vis Aware settings dialog.
-#: addon\globalPlugins\visAware\__init__.py:201
+#: addon\globalPlugins\visAware\__init__.py:216
 msgid "&Vis Aware settings..."
 msgstr "&Налаштування Vis Aware..."
 
 #. Translators: The help text for the menu item to open the Vis Aware settings dialog.
-#: addon\globalPlugins\visAware\__init__.py:203
+#: addon\globalPlugins\visAware\__init__.py:218
 msgid "Vis Aware settings"
 msgstr "Налаштування Vis Aware"
 
 #. Translators: Describes a command in the Input Gestures dialog for the Vis Aware add-on.
-#: addon\globalPlugins\visAware\__init__.py:380
+#: addon\globalPlugins\visAware\__init__.py:404
 msgid "Describes the content of the current navigator object"
 msgstr "Описати вміст поточного об’єкта навігатора"
 
 #. Translators: Describes a command in the Input Gestures dialog for the Vis Aware add-on.
-#: addon\globalPlugins\visAware\__init__.py:394
+#: addon\globalPlugins\visAware\__init__.py:418
 msgid "Describes images on the clipboard"
 msgstr "Описати зображення в буфері обміну"
 
 #. Translators: Describes a command in the Input Gestures dialog for the Vis Aware add-on.
-#: addon\globalPlugins\visAware\__init__.py:412
+#: addon\globalPlugins\visAware\__init__.py:436
 msgid "Recognizes the content of the current navigator object using OCR"
 msgstr "Розпізнає вміст поточного об’єкта навігатора за допомогою OCR"
 
 #. Translators: Describes a command in the Input Gestures dialog for the Vis Aware add-on.
-#: addon\globalPlugins\visAware\__init__.py:426
+#: addon\globalPlugins\visAware\__init__.py:450
 msgid "Recognizes text in images on the clipboard using OCR"
 msgstr "Розпізнає текст на зображенні у буфері обміну за допомогою OCR"
 
 #. Translators: Describes a command in the Input Gestures dialog for the Vis Aware add-on.
-#: addon\globalPlugins\visAware\__init__.py:476
+#: addon\globalPlugins\visAware\__init__.py:492
 msgid "Shows the previous recognition result"
 msgstr "Показати попередній результат розпізнавання"
 
 #. Translators: Reported when there is no previous recognition result to show.
-#: addon\globalPlugins\visAware\__init__.py:484
+#: addon\globalPlugins\visAware\__init__.py:500
 msgid "No previous recognition result"
 msgstr "Немає попереднього результату розпізнавання"
 
 #. Translators: Reported when the previous recognition result is blank.
-#: addon\globalPlugins\visAware\__init__.py:489
+#: addon\globalPlugins\visAware\__init__.py:505
 msgid "Previous recognition result is blank."
 msgstr "Попередній результат розпізнавання порожній."
 
 #. Translators: Describes a command in the Input Gestures dialog for the Vis Aware add-on.
-#: addon\globalPlugins\visAware\__init__.py:503
+#: addon\globalPlugins\visAware\__init__.py:519
 msgid "Asks a follow-up question about the previous image description"
 msgstr "Задати додаткове питання щодо попереднього опису зображення"
 
 #. Translators: Reported when there is no previous recognition result to ask about.
-#: addon\globalPlugins\visAware\__init__.py:511
+#: addon\globalPlugins\visAware\__init__.py:527
 msgid "There is no previous recognition result to ask about."
 msgstr "Для питання немає попереднього результату розпізнавання."
 
 #. Translators: Reported when the follow-up question dialog cannot be opened.
-#: addon\globalPlugins\visAware\__init__.py:527
-#: addon\globalPlugins\visAware\__init__.py:605
+#: addon\globalPlugins\visAware\__init__.py:543 addon\globalPlugins\visAware\__init__.py:621
 msgid "Could not open the follow-up question dialog."
 msgstr "Не вдалося відкрити діалог з додатковим питанням."
 
 #. Translators: Describes the command to ask a question before image description.
-#: addon\globalPlugins\visAware\__init__.py:544
+#: addon\globalPlugins\visAware\__init__.py:560
 msgid "Asks a question before image description"
 msgstr "Задає питання перед описом зображення"
 
 #. Translators: Reported when asking a question before recognition is invoked outside of image description mode.
-#: addon\globalPlugins\visAware\__init__.py:553
+#: addon\globalPlugins\visAware\__init__.py:569
 msgid "This operation is only supported in image description mode."
 msgstr "Ця операція підтримується лише в режимі опису зображення."
 
 #. Translators: Reported when the active model does not support initial custom prompts.
-#: addon\globalPlugins\visAware\__init__.py:558
+#: addon\globalPlugins\visAware\__init__.py:574
 msgid "This model doesn't support the operation."
 msgstr "Ця модель не підтримує цю операцію."
 
 #. Translators: The engine changed while the initial question window was open.
-#: addon\globalPlugins\visAware\__init__.py:586
+#: addon\globalPlugins\visAware\__init__.py:602
 msgid "The recognition engine has changed. Close this window and try again."
-msgstr ""
-"Механізм розпізнавання змінився. Закрийте цей діалог та спробуйте ще раз."
+msgstr "Механізм розпізнавання змінився. Закрийте цей діалог та спробуйте ще раз."
 
 #. Translators: Describes the command to cancel an ongoing recognition task.
-#: addon\globalPlugins\visAware\__init__.py:687
+#: addon\globalPlugins\visAware\__init__.py:704
 msgid "Cancels the current recognition"
 msgstr "Скасувати поточне розпізнавання"
 
 #. Translators: Reported when the cancel command is used but no recognition is in progress.
-#: addon\globalPlugins\visAware\__init__.py:694
+#: addon\globalPlugins\visAware\__init__.py:711
 msgid "No recognition is in progress."
 msgstr "Розпізнавання не виконується."
 
-#: addon\globalPlugins\visAware\__init__.py:720
-msgid ""
-"Performs recognition using the current settings. In OCR and image "
-"description modes, press once for a recognition result document. Press twice "
-"to show the result in a browsable message or have NVDA announce it, "
-"depending on the General setting. In AI Agent mode, starts or stops the Agent"
-msgstr ""
-"Виконує розпізнавання з використанням поточних налаштувань. У режимах OCR та "
-"опису зображень натисніть один раз, щоб отримати документ із результатом "
-"розпізнавання. Натисніть двічі, щоб показати результат у повідомленні з "
-"можливістю навігації або промовити його за допомогою NVDA, залежно від "
-"загальних налаштувань. У режимі ШІ помічника запускає або зупиняє роботу "
-"помічника"
+#: addon\globalPlugins\visAware\__init__.py:739
+msgid "Performs recognition using the current settings. In OCR and image description modes, press once for a recognition result document. Press twice to show the result in a browsable message or have NVDA announce it, depending on the General setting. In AI Agent mode, starts or stops the Agent. In VideoAccess mode, starts or stops subtitle recognition"
+msgstr "Виконує розпізнавання з використанням поточних налаштувань. У режимах OCR та опису зображень натисніть один раз, щоб відкрити документ результатів розпізнавання. Натисніть двічі, щоб показати результат у повідомленні з можливістю перегляду або озвучити його за допомогою NVDA, залежно від загальних налаштувань. У режимі ШІ помічника запускає або зупиняє роботу помічника. У режимі VideoAccess запускає або зупиняє розпізнавання субтитрів"
+
+#. Translators: Describes the command to start or stop Video Access subtitle recognition.
+#: addon\globalPlugins\visAware\__init__.py:759
+msgid "Starts or stops Video Access subtitle recognition"
+msgstr "Запускає або зупиняє розпізнавання субтитрів VideoAccess"
 
 #. Translators: Describes a command in the Input Gestures dialog for the Vis Aware add-on.
-#: addon\globalPlugins\visAware\__init__.py:740
+#: addon\globalPlugins\visAware\__init__.py:774
 msgid "Cycles through recognition modes"
 msgstr "Перемикає режими розпізнавання"
 
 #. Translators: Describes a command in the Input Gestures dialog for the Vis Aware add-on.
-#: addon\globalPlugins\visAware\__init__.py:750
-msgid ""
-"Cycles through automatic recognition modes: off, image description, and OCR"
-msgstr ""
-"Перемикає режими автоматичного розпізнавання: вимкнено, опис зображення або "
-"OCR"
+#: addon\globalPlugins\visAware\__init__.py:784
+msgid "Cycles through automatic recognition modes: off, image description, and OCR"
+msgstr "Перемикає режими автоматичного розпізнавання: вимкнено, опис зображення або OCR"
 
 #. Translators: Describes a command in the Input Gestures dialog for the Vis Aware add-on.
-#: addon\globalPlugins\visAware\__init__.py:766
+#: addon\globalPlugins\visAware\__init__.py:800
 msgid "Cycles through recognition sources"
 msgstr "Перемикає джерела розпізнавання"
 
 #. Translators: Reported when recognition source cycling is requested while AI Agent mode is active.
-#: addon\globalPlugins\visAware\__init__.py:774
+#: addon\globalPlugins\visAware\__init__.py:809
 msgid "Changing recognition source is not supported in AI Agent mode."
 msgstr "Зміна джерела розпізнавання не підтримується в режимі помічника."
 
+#. Translators: VideoAccess always captures the foreground video window.
+#: addon\globalPlugins\visAware\__init__.py:813
+msgid "VideoAccess uses the foreground window."
+msgstr "VideoAccess використовує поточне активне вікно."
+
 #. Translators: Reported when there are no alternative engines to switch to.
-#: addon\globalPlugins\visAware\__init__.py:814
+#: addon\globalPlugins\visAware\__init__.py:853
 msgid "No other engines to switch to."
 msgstr "Немає інших сервісів для перемикання."
 
 #. Translators: Reports the name of the only available engine.
-#: addon\globalPlugins\visAware\__init__.py:819
+#: addon\globalPlugins\visAware\__init__.py:858
 #, python-brace-format
 msgid "Current engine: {engine_name}"
 msgstr "Поточний сервіс: {engine_name}"
 
 #. Translators: Describes a command to cycle through available recognition engines.
-#: addon\globalPlugins\visAware\__init__.py:837
+#: addon\globalPlugins\visAware\__init__.py:876
 msgid "Cycles through engines for the current mode"
 msgstr "Перемикає сервіси для поточного режиму"
 
 #. Translators: A message shown when trying to use the AI agent with screen curtain enabled.
-#: addon\globalPlugins\visAware\agent\actions.py:209
-#: addon\globalPlugins\visAware\agent\controller.py:46
+#: addon\globalPlugins\visAware\agent\actions.py:209 addon\globalPlugins\visAware\agent\controller.py:46
 msgid "Please disable screen curtain before starting the AI Agent."
 msgstr "Будь ласка, вимкніть екранну завісу перед запуском помічника."
 
-#: addon\globalPlugins\visAware\agent\actions.py:213
-#: addon\globalPlugins\visAware\agent\actions.py:245
-#: addon\globalPlugins\visAware\agent\actions.py:365
+#: addon\globalPlugins\visAware\agent\actions.py:213 addon\globalPlugins\visAware\agent\actions.py:245 addon\globalPlugins\visAware\agent\actions.py:365
 msgid "Failed to capture the foreground window."
 msgstr "Не вдалося захопити активне вікно."
 
@@ -1243,9 +1229,7 @@ msgstr "Не вдалося захопити активне вікно."
 msgid "Unsupported agent action: {}"
 msgstr "Непідтримувана дія помічника: {}"
 
-#: addon\globalPlugins\visAware\agent\actions.py:386
-#: addon\globalPlugins\visAware\agent\actions.py:814
-#: addon\globalPlugins\visAware\agent\actions.py:820
+#: addon\globalPlugins\visAware\agent\actions.py:386 addon\globalPlugins\visAware\agent\actions.py:814 addon\globalPlugins\visAware\agent\actions.py:820
 msgid "Agent action is missing screen coordinates."
 msgstr "Для дії помічника відсутні екранні координати."
 
@@ -1253,8 +1237,7 @@ msgstr "Для дії помічника відсутні екранні коо�
 msgid "Agent action is missing a key name."
 msgstr "Для дії помічника відсутня назва клавіші."
 
-#: addon\globalPlugins\visAware\agent\actions.py:683
-#: addon\globalPlugins\visAware\agent\actions.py:693
+#: addon\globalPlugins\visAware\agent\actions.py:683 addon\globalPlugins\visAware\agent\actions.py:693
 #, python-brace-format
 msgid "Could not press key: {}"
 msgstr "Не вдалося натиснути клавішу: {}"
@@ -1278,8 +1261,7 @@ msgid "What should the AI Agent do?"
 msgstr "Що повинен зробити помічник?"
 
 #. Translators: Title for the AI agent command dialog.
-#: addon\globalPlugins\visAware\agent\controller.py:67
-#: addon\globalPlugins\visAware\agent\controller.py:137
+#: addon\globalPlugins\visAware\agent\controller.py:67 addon\globalPlugins\visAware\agent\controller.py:137
 msgid "Vis Aware Agent"
 msgstr "Помічник Vis Aware"
 
@@ -1314,14 +1296,9 @@ msgstr "{} повернув непідтримувану дію помічник
 msgid "{} returned malformed agent action data."
 msgstr "{} повернуто дані про дії помічника з некоректним форматом."
 
-#: addon\globalPlugins\visAware\agent\deepseek.py:46
-#: addon\globalPlugins\visAware\agent\gemini.py:50
-#: addon\globalPlugins\visAware\agent\kimi.py:86
-#: addon\globalPlugins\visAware\agent\openai.py:49
-#: addon\globalPlugins\visAware\agent\openaiCompatible.py:59
+#: addon\globalPlugins\visAware\agent\deepseek.py:46 addon\globalPlugins\visAware\agent\gemini.py:51 addon\globalPlugins\visAware\agent\kimi.py:86 addon\globalPlugins\visAware\agent\openai.py:49 addon\globalPlugins\visAware\agent\openaiCompatible.py:59
 msgid "API key is missing. Please configure it in the AI Agent settings."
-msgstr ""
-"Ключ API відсутній. Будь ласка, налаштуйте його в налаштуваннях ШІ помічника."
+msgstr "Ключ API відсутній. Будь ласка, налаштуйте його в налаштуваннях ШІ помічника."
 
 #: addon\globalPlugins\visAware\agent\deepseek.py:140
 msgid "The current screenshot is too large for the DeepSeek request limit."
@@ -1331,22 +1308,19 @@ msgstr "Поточний знімок екрана занадто великий
 msgid "DeepSeek did not return exactly one agent tool call."
 msgstr "DeepSeek не повернув рівно один виклик інструменту помічника."
 
-#: addon\globalPlugins\visAware\agent\deepseek.py:150
-#: addon\globalPlugins\visAware\agent\deepseek.py:163
+#: addon\globalPlugins\visAware\agent\deepseek.py:150 addon\globalPlugins\visAware\agent\deepseek.py:163
 msgid "DeepSeek returned malformed agent action data."
 msgstr "DeepSeek повернув дані про дії помічника з некоректним форматом."
 
 #: addon\globalPlugins\visAware\agent\deepseek.py:155
 msgid "DeepSeek returned a duplicate agent tool call ID."
-msgstr ""
-"DeepSeek повернув дублікат ідентифікатора виклику інструменту помічника."
+msgstr "DeepSeek повернув дублікат ідентифікатора виклику інструменту помічника."
 
 #: addon\globalPlugins\visAware\agent\deepseek.py:161
 msgid "DeepSeek returned invalid agent action JSON."
 msgstr "DeepSeek повернув недійсний JSON дії помічника."
 
-#: addon\globalPlugins\visAware\agent\deepseek.py:180
-#: addon\globalPlugins\visAware\imageDescribers\deepseek.py:249
+#: addon\globalPlugins\visAware\agent\deepseek.py:180 addon\globalPlugins\visAware\imageDescribers\deepseek.py:249
 #, python-brace-format
 msgid "DeepSeek API error: {}"
 msgstr "Помилка API DeepSeek: {}"
@@ -1361,15 +1335,13 @@ msgstr "Відповідь агента DeepSeek була скорочена д�
 
 #: addon\globalPlugins\visAware\agent\deepseek.py:190
 msgid "DeepSeek agent response was blocked by content filtering."
-msgstr ""
-"Відповідь помічника DeepSeek була заблокована системою фільтрації вмісту."
+msgstr "Відповідь помічника DeepSeek була заблокована системою фільтрації вмісту."
 
 #: addon\globalPlugins\visAware\agent\deepseek.py:191
 msgid "DeepSeek agent response was incomplete."
 msgstr "Відповідь помічника DeepSeek була неповною."
 
-#: addon\globalPlugins\visAware\agent\deepseek.py:193
-#: addon\globalPlugins\visAware\agent\deepseek.py:199
+#: addon\globalPlugins\visAware\agent\deepseek.py:193 addon\globalPlugins\visAware\agent\deepseek.py:199
 msgid "DeepSeek returned an invalid agent response."
 msgstr "DeepSeek повернув недійсну відповідь помічника."
 
@@ -1379,30 +1351,24 @@ msgid "Screenshot quality"
 msgstr "Якість знімка екрана"
 
 #. Translators: An error message returned from the Gemini API.
-#: addon\globalPlugins\visAware\agent\gemini.py:277
-#: addon\globalPlugins\visAware\contentRecognizers\geminiOCR.py:201
-#: addon\globalPlugins\visAware\imageDescribers\gemini.py:200
-#: addon\globalPlugins\visAware\imageDescribers\gemini.py:294
+#: addon\globalPlugins\visAware\agent\gemini.py:282 addon\globalPlugins\visAware\contentRecognizers\geminiOCR.py:201 addon\globalPlugins\visAware\imageDescribers\gemini.py:200 addon\globalPlugins\visAware\imageDescribers\gemini.py:294
 #, python-brace-format
 msgid "Gemini API error: {}"
 msgstr "Помилка API Gemini: {}"
 
-#: addon\globalPlugins\visAware\agent\gemini.py:280
-#: addon\globalPlugins\visAware\agent\gemini.py:288
-#: addon\globalPlugins\visAware\agent\gemini.py:297
-#: addon\globalPlugins\visAware\agent\gemini.py:304
+#: addon\globalPlugins\visAware\agent\gemini.py:285 addon\globalPlugins\visAware\agent\gemini.py:293 addon\globalPlugins\visAware\agent\gemini.py:302 addon\globalPlugins\visAware\agent\gemini.py:309
 msgid "Gemini returned malformed agent action data."
 msgstr "Gemini повернув некоректно сформовані дані про дії помічника."
 
-#: addon\globalPlugins\visAware\agent\gemini.py:285
+#: addon\globalPlugins\visAware\agent\gemini.py:290
 msgid "Gemini returned an unsupported agent tool call."
 msgstr "Gemini повернув непідтримуваний виклик інструменту помічника."
 
-#: addon\globalPlugins\visAware\agent\gemini.py:290
+#: addon\globalPlugins\visAware\agent\gemini.py:295
 msgid "Gemini did not return an agent tool call."
 msgstr "Gemini не відповів на виклик інструменту помічника."
 
-#: addon\globalPlugins\visAware\agent\gemini.py:302
+#: addon\globalPlugins\visAware\agent\gemini.py:307
 msgid "Gemini returned invalid agent action JSON."
 msgstr "Gemini повернув недійсний JSON дії помічника."
 
@@ -1424,8 +1390,7 @@ msgstr "Помилка API Kimi: {}"
 #. Translators: Reported when Kimi cannot finish an Agent action within the token limit.
 #: addon\globalPlugins\visAware\agent\kimi.py:265
 msgid "Kimi agent response was truncated at the token limit."
-msgstr ""
-"Відповідь помічника Kimi була обрізана через обмеження кількості токенів."
+msgstr "Відповідь помічника Kimi була обрізана через обмеження кількості токенів."
 
 #. Translators: Reported when Kimi returns zero or multiple actions for one Agent step.
 #: addon\globalPlugins\visAware\agent\kimi.py:273
@@ -1440,8 +1405,7 @@ msgstr "Kimi повернув непідтримуваний виклик інс
 #. Translators: Reported when Kimi reuses an Agent tool-call identifier.
 #: addon\globalPlugins\visAware\agent\kimi.py:292
 msgid "Kimi returned a duplicate agent tool call ID."
-msgstr ""
-"Kimi повернув повторюваний ідентифікатор виклику інструменту помічника."
+msgstr "Kimi повернув повторюваний ідентифікатор виклику інструменту помічника."
 
 #. Translators: Reported when Kimi returns invalid JSON for an Agent action.
 #: addon\globalPlugins\visAware\agent\kimi.py:299
@@ -1453,8 +1417,7 @@ msgstr "Kimi повернув недійсний JSON дії помічника.
 msgid "Kimi returned incomplete preserved thinking data."
 msgstr "Kimi повернув неповні дані збереженого міркування."
 
-#: addon\globalPlugins\visAware\agent\openai.py:71
-#: addon\globalPlugins\visAware\agent\session.py:152
+#: addon\globalPlugins\visAware\agent\openai.py:71 addon\globalPlugins\visAware\agent\session.py:152
 msgid "Agent finished."
 msgstr "Помічник завершив роботу."
 
@@ -1475,20 +1438,17 @@ msgid "OpenAI returned an empty user question."
 msgstr "OpenAI повернув порожнє питання користувача."
 
 #. Translators: Reported when the Agent waits.
-#: addon\globalPlugins\visAware\agent\openai.py:278
-#: addon\globalPlugins\visAware\agent\session.py:535
+#: addon\globalPlugins\visAware\agent\openai.py:278 addon\globalPlugins\visAware\agent\session.py:535
 msgid "Waiting."
 msgstr "Очікування."
 
 #. Translators: Reported before the Agent types text.
-#: addon\globalPlugins\visAware\agent\openai.py:286
-#: addon\globalPlugins\visAware\agent\session.py:523
+#: addon\globalPlugins\visAware\agent\openai.py:286 addon\globalPlugins\visAware\agent\session.py:523
 msgid "Typing text."
 msgstr "Набір тексту."
 
 #. Translators: Reported before the Agent scrolls.
-#: addon\globalPlugins\visAware\agent\openai.py:296
-#: addon\globalPlugins\visAware\agent\session.py:532
+#: addon\globalPlugins\visAware\agent\openai.py:296 addon\globalPlugins\visAware\agent\session.py:532
 msgid "Scrolling."
 msgstr "Прокручування."
 
@@ -1497,8 +1457,7 @@ msgid "Moving mouse."
 msgstr "Переміщення миші."
 
 #. Translators: Reported before the Agent clicks the mouse.
-#: addon\globalPlugins\visAware\agent\openai.py:316
-#: addon\globalPlugins\visAware\agent\session.py:526
+#: addon\globalPlugins\visAware\agent\openai.py:316 addon\globalPlugins\visAware\agent\session.py:526
 msgid "Clicking."
 msgstr "Клацання."
 
@@ -1528,9 +1487,7 @@ msgid "OpenAI returned malformed keypress action data."
 msgstr "OpenAI повернув некоректно сформовані дані дій натискання клавіш."
 
 #. Translators: Reported before the Agent presses keys.
-#: addon\globalPlugins\visAware\agent\openai.py:441
-#: addon\globalPlugins\visAware\agent\openai.py:445
-#: addon\globalPlugins\visAware\agent\session.py:529
+#: addon\globalPlugins\visAware\agent\openai.py:441 addon\globalPlugins\visAware\agent\openai.py:445 addon\globalPlugins\visAware\agent\session.py:529
 msgid "Pressing keys."
 msgstr "Натискання клавіш."
 
@@ -1550,36 +1507,24 @@ msgid "Model is missing. Please configure it in the AI Agent settings."
 msgstr "Модель відсутня. Будь ласка, налаштуйте її в налаштуваннях агента ШІ."
 
 #: addon\globalPlugins\visAware\agent\openaiCompatible.py:170
-msgid ""
-"The current screenshot is too large for the OpenAI-compatible request limit."
-msgstr ""
-"Поточний знімок екрана занадто великий для ліміту запитів, сумісних з OpenAI."
+msgid "The current screenshot is too large for the OpenAI-compatible request limit."
+msgstr "Поточний знімок екрана занадто великий для ліміту запитів, сумісних з OpenAI."
 
-#: addon\globalPlugins\visAware\agent\openaiCompatible.py:179
-#: addon\globalPlugins\visAware\agent\openaiCompatible.py:185
-#: addon\globalPlugins\visAware\agent\openaiCompatible.py:191
-#: addon\globalPlugins\visAware\agent\openaiCompatible.py:205
+#: addon\globalPlugins\visAware\agent\openaiCompatible.py:179 addon\globalPlugins\visAware\agent\openaiCompatible.py:185 addon\globalPlugins\visAware\agent\openaiCompatible.py:191 addon\globalPlugins\visAware\agent\openaiCompatible.py:205
 msgid "OpenAI-compatible service returned malformed agent action data."
-msgstr ""
-"Сервіс, сумісний з OpenAI, повернув дані про дії агента з некоректним "
-"форматом."
+msgstr "Сервіс, сумісний з OpenAI, повернув дані про дії агента з некоректним форматом."
 
 #: addon\globalPlugins\visAware\agent\openaiCompatible.py:182
 msgid "OpenAI-compatible service did not return exactly one agent tool call."
-msgstr ""
-"Сервіс, сумісний з OpenAI, не повернув рівно один виклик інструменту агента."
+msgstr "Сервіс, сумісний з OpenAI, не повернув рівно один виклик інструменту агента."
 
 #: addon\globalPlugins\visAware\agent\openaiCompatible.py:188
 msgid "OpenAI-compatible service returned an unsupported agent tool call."
-msgstr ""
-"Сервіс, сумісний з OpenAI, повернув непідтримуваний виклик інструменту "
-"агента."
+msgstr "Сервіс, сумісний з OpenAI, повернув непідтримуваний виклик інструменту агента."
 
 #: addon\globalPlugins\visAware\agent\openaiCompatible.py:197
 msgid "OpenAI-compatible service returned a duplicate agent tool call ID."
-msgstr ""
-"Сервіс, сумісний з OpenAI, повернув дублікат ідентифікатора виклику "
-"інструменту агента."
+msgstr "Сервіс, сумісний з OpenAI, повернув дублікат ідентифікатора виклику інструменту агента."
 
 #: addon\globalPlugins\visAware\agent\openaiCompatible.py:203
 msgid "OpenAI-compatible service returned invalid agent action JSON."
@@ -1601,8 +1546,7 @@ msgstr "Аналіз екрана."
 msgid "Agent needs more information."
 msgstr "Помічнику потрібна додаткова інформація."
 
-#: addon\globalPlugins\visAware\agent\session.py:166
-#: addon\globalPlugins\visAware\agent\session.py:258
+#: addon\globalPlugins\visAware\agent\session.py:166 addon\globalPlugins\visAware\agent\session.py:258
 msgid "Agent did not return an action."
 msgstr "Помічник не виконав жодної дії."
 
@@ -1614,8 +1558,7 @@ msgstr "Перевірка результату."
 msgid "Agent stopped after reaching the maximum number of steps."
 msgstr "Помічника зупинено після досягнення максимальної кількості кроків."
 
-#: addon\globalPlugins\visAware\agent\session.py:204
-#: addon\globalPlugins\visAware\agent\session.py:284
+#: addon\globalPlugins\visAware\agent\session.py:204 addon\globalPlugins\visAware\agent\session.py:284
 msgid "Agent stopped."
 msgstr "Помічника зупинено."
 
@@ -1635,57 +1578,48 @@ msgid "Executing action."
 msgstr "Виконання дії."
 
 #. Translators: An error message for an invalid server response.
-#: addon\globalPlugins\visAware\agent\vivo.py:74
-#: addon\globalPlugins\visAware\imageDescribers\deepseek.py:229
-#: addon\globalPlugins\visAware\imageDescribers\vivoBlueLLM.py:299
+#: addon\globalPlugins\visAware\agent\vivo.py:79 addon\globalPlugins\visAware\imageDescribers\deepseek.py:229 addon\globalPlugins\visAware\imageDescribers\vivoBlueLLM.py:299 addon\globalPlugins\visAware\imageDescribers\vivoBlueLLM.py:301
 msgid "Invalid response from server."
 msgstr "Недійсна відповідь від сервера."
 
-#: addon\globalPlugins\visAware\agent\vivo.py:137
-#: addon\globalPlugins\visAware\agent\vivo.py:147
-#: addon\globalPlugins\visAware\agent\vivo.py:157
+#: addon\globalPlugins\visAware\agent\vivo.py:142 addon\globalPlugins\visAware\agent\vivo.py:152 addon\globalPlugins\visAware\agent\vivo.py:162
 msgid "Vivo returned malformed agent action data."
 msgstr "Vivo повернув некоректно сформовані дані про дії помічника."
 
-#: addon\globalPlugins\visAware\agent\vivo.py:140
+#: addon\globalPlugins\visAware\agent\vivo.py:145
 msgid "Vivo did not return an agent tool call."
 msgstr "Vivo не повернув виклик інструменту помічника."
 
-#: addon\globalPlugins\visAware\agent\vivo.py:142
+#: addon\globalPlugins\visAware\agent\vivo.py:147
 msgid "Vivo returned an unsupported agent tool call."
 msgstr "Vivo повернув непідтримуваний виклик інструменту помічника."
 
-#: addon\globalPlugins\visAware\agent\vivo.py:155
+#: addon\globalPlugins\visAware\agent\vivo.py:160
 msgid "Vivo returned invalid agent action JSON."
 msgstr "Vivo повернув недійсний JSON дії помічника."
 
 #. Translators: The description of the DeepSeek Agent engine.
 #. Translators: The description of the DeepSeek image describer engine.
-#: addon\globalPlugins\visAware\agent\engines\deepseek.py:29
-#: addon\globalPlugins\visAware\imageDescribers\deepseek.py:41
+#: addon\globalPlugins\visAware\agent\engines\deepseek.py:29 addon\globalPlugins\visAware\imageDescribers\deepseek.py:41
 msgid "DeepSeek"
 msgstr "DeepSeek"
 
 #. Translators: The description of the Google Gemini Agent engine.
 #. Translators: The description of the Google Gemini engine.
-#: addon\globalPlugins\visAware\agent\engines\gemini.py:33
-#: addon\globalPlugins\visAware\imageDescribers\gemini.py:43
+#: addon\globalPlugins\visAware\agent\engines\gemini.py:33 addon\globalPlugins\visAware\imageDescribers\gemini.py:43
 msgid "Google Gemini"
 msgstr "Google Gemini"
 
 #. Translators: The label for the Gemini media resolution used by the Agent.
 #. Translators: The label for a setting to control image detail sent to Gemini.
-#: addon\globalPlugins\visAware\agent\engines\gemini.py:50
-#: addon\globalPlugins\visAware\imageDescribers\gemini.py:79
+#: addon\globalPlugins\visAware\agent\engines\gemini.py:50 addon\globalPlugins\visAware\imageDescribers\gemini.py:79
 msgid "Media &resolution"
 msgstr "&Роздільна здатність медіа"
 
 #. Translators: The description of the Kimi Agent engine.
 #. Translators: The description of the Kimi OCR engine.
 #. Translators: The description of the Kimi engine.
-#: addon\globalPlugins\visAware\agent\engines\kimi.py:30
-#: addon\globalPlugins\visAware\contentRecognizers\kimiOCR.py:102
-#: addon\globalPlugins\visAware\imageDescribers\kimi.py:60
+#: addon\globalPlugins\visAware\agent\engines\kimi.py:30 addon\globalPlugins\visAware\contentRecognizers\kimiOCR.py:102 addon\globalPlugins\visAware\imageDescribers\kimi.py:60
 msgid "Kimi"
 msgstr "Kimi"
 
@@ -1697,18 +1631,14 @@ msgstr "OpenAI"
 #. Translators: The description of the OpenAI-compatible Agent engine.
 #. Translators: The description of the OpenAI-compatible OCR engine.
 #. Translators: The description of the OpenAI-compatible image description engine.
-#: addon\globalPlugins\visAware\agent\engines\openaiCompatibleAgent.py:26
-#: addon\globalPlugins\visAware\contentRecognizers\openaiCompatibleOCR.py:66
-#: addon\globalPlugins\visAware\imageDescribers\openaiCompatibleImage.py:47
+#: addon\globalPlugins\visAware\agent\engines\openaiCompatibleAgent.py:26 addon\globalPlugins\visAware\contentRecognizers\openaiCompatibleOCR.py:66 addon\globalPlugins\visAware\imageDescribers\openaiCompatibleImage.py:47
 msgid "OpenAI-compatible"
 msgstr "Сумісний з OpenAI"
 
 #. Translators: The description of the Vivo Agent engine.
 #. Translators: The description of the Vivo OCR engine.
 #. Translators: The description of the Vivo Image Describer engine.
-#: addon\globalPlugins\visAware\agent\engines\vivo.py:25
-#: addon\globalPlugins\visAware\contentRecognizers\vivoOCR.py:25
-#: addon\globalPlugins\visAware\imageDescribers\vivoImageDescriber.py:29
+#: addon\globalPlugins\visAware\agent\engines\vivo.py:25 addon\globalPlugins\visAware\contentRecognizers\vivoOCR.py:25 addon\globalPlugins\visAware\imageDescribers\vivoImageDescriber.py:29
 msgid "Vivo"
 msgstr "Vivo"
 
@@ -1734,10 +1664,7 @@ msgid "Please configure a valid OCR Server address in the engine settings."
 msgstr "Будь ласка, налаштуйте дійсну адресу OCR Server у налаштуваннях рушія."
 
 #. Translators: The OCR Server app returned data that was not in the expected format.
-#: addon\globalPlugins\visAware\contentRecognizers\appleOCRServer.py:126
-#: addon\globalPlugins\visAware\contentRecognizers\appleOCRServer.py:129
-#: addon\globalPlugins\visAware\contentRecognizers\appleOCRServer.py:144
-#: addon\globalPlugins\visAware\contentRecognizers\appleOCRServer.py:170
+#: addon\globalPlugins\visAware\contentRecognizers\appleOCRServer.py:126 addon\globalPlugins\visAware\contentRecognizers\appleOCRServer.py:129 addon\globalPlugins\visAware\contentRecognizers\appleOCRServer.py:144 addon\globalPlugins\visAware\contentRecognizers\appleOCRServer.py:170
 msgid "OCR Server returned an invalid response."
 msgstr "OCR Server повернув недійсну відповідь."
 
@@ -1837,10 +1764,8 @@ msgid "Unexpected response from Baidu OAuth: {response}"
 msgstr "Несподівана відповідь від Baidu OAuth: {response}"
 
 #: addon\globalPlugins\visAware\contentRecognizers\baiduOCR.py:184
-msgid ""
-"Cannot refresh token. Please check your network connection or credentials."
-msgstr ""
-"Не вдається оновити токен. Перевірте мережеве з’єднання або облікові дані."
+msgid "Cannot refresh token. Please check your network connection or credentials."
+msgstr "Не вдається оновити токен. Перевірте мережеве з’єднання або облікові дані."
 
 #. Translators: An error message for an invalid server response during token refresh.
 #: addon\globalPlugins\visAware\contentRecognizers\baiduOCR.py:188
@@ -1970,17 +1895,8 @@ msgid "Log in to Baimiao..."
 msgstr "Увійти до Baimiao..."
 
 #: addon\globalPlugins\visAware\contentRecognizers\baimiaoOCR.py:117
-msgid ""
-"Are you sure you want to log out of Baimiao in Vis Aware? This deletes the "
-"Baimiao login saved on this computer, but does not automatically sign this "
-"device out of your Baimiao account. If you no longer use this device, sign "
-"it out in the Baimiao mobile app."
-msgstr ""
-"Ви впевнені, що хочете вийти з Baimiao у Vis Aware? Це видаляє дані для "
-"входу в Baimiao, збережені на цьому комп’ютері, але не призводить до "
-"автоматичного виходу цього пристрою з вашого облікового запису Baimiao. Якщо "
-"ви більше не користуєтеся цим пристроєм, вийдіть з нього в мобільному "
-"додатку Baimiao."
+msgid "Are you sure you want to log out of Baimiao in Vis Aware? This deletes the Baimiao login saved on this computer, but does not automatically sign this device out of your Baimiao account. If you no longer use this device, sign it out in the Baimiao mobile app."
+msgstr "Ви впевнені, що хочете вийти з Baimiao у Vis Aware? Це видаляє дані для входу в Baimiao, збережені на цьому комп’ютері, але не призводить до автоматичного виходу цього пристрою з вашого облікового запису Baimiao. Якщо ви більше не користуєтеся цим пристроєм, вийдіть з нього в мобільному додатку Baimiao."
 
 #. Translators: The title of a confirmation dialog shown before logging out of Baimiao.
 #: addon\globalPlugins\visAware\contentRecognizers\baimiaoOCR.py:123
@@ -1994,8 +1910,7 @@ msgstr "Не вдалося вийти з Baimiao"
 
 #. Translators: An error when Baimiao receives invalid image content.
 #. Translators: An error when an empty image is passed to Baimiao.
-#: addon\globalPlugins\visAware\contentRecognizers\baimiaoOCR.py:168
-#: addon\globalPlugins\visAware\contentRecognizers\_baimiaoWeb.py:369
+#: addon\globalPlugins\visAware\contentRecognizers\baimiaoOCR.py:168 addon\globalPlugins\visAware\contentRecognizers\_baimiaoWeb.py:369
 msgid "Invalid image content for Baimiao."
 msgstr "Недійсний вміст зображення для Baimiao."
 
@@ -2079,8 +1994,7 @@ msgstr "2Captcha"
 
 #. Translators: A CAPTCHA answer type setting option.
 #. Translators: A CAPTCHA language setting option.
-#: addon\globalPlugins\visAware\contentRecognizers\captchaText.py:242
-#: addon\globalPlugins\visAware\contentRecognizers\captchaText.py:263
+#: addon\globalPlugins\visAware\contentRecognizers\captchaText.py:242 addon\globalPlugins\visAware\contentRecognizers\captchaText.py:263
 msgid "Unspecified"
 msgstr "Не вказано"
 
@@ -2127,18 +2041,14 @@ msgid "Could not get CAPTCHA balance: {}"
 msgstr "Не вдалося отримати баланс CAPTCHA: {}"
 
 #. Translators: An error message if the CAPTCHA API key is missing.
-#: addon\globalPlugins\visAware\contentRecognizers\captchaText.py:405
-#: addon\globalPlugins\visAware\contentRecognizers\_captchaTextClient.py:301
+#: addon\globalPlugins\visAware\contentRecognizers\captchaText.py:405 addon\globalPlugins\visAware\contentRecognizers\_captchaTextClient.py:301
 msgid "API key is missing. Please configure it in CAPTCHA settings."
-msgstr ""
-"Ключ API відсутній. Будь ласка, налаштуйте його в налаштуваннях CAPTCHA."
+msgstr "Ключ API відсутній. Будь ласка, налаштуйте його в налаштуваннях CAPTCHA."
 
 #. Translators: An error message when the configured CAPTCHA answer length range is invalid.
 #: addon\globalPlugins\visAware\contentRecognizers\captchaText.py:408
 msgid "Minimum answer length cannot be greater than maximum answer length."
-msgstr ""
-"Мінімальна довжина відповіді не може перевищувати максимальну довжину "
-"відповіді."
+msgstr "Мінімальна довжина відповіді не може перевищувати максимальну довжину відповіді."
 
 #. Translators: An error message for a blank CAPTCHA recognition result.
 #: addon\globalPlugins\visAware\contentRecognizers\captchaText.py:456
@@ -2151,19 +2061,11 @@ msgid "Gemini"
 msgstr "Gemini"
 
 #: addon\globalPlugins\visAware\contentRecognizers\geminiOCR.py:155
-msgid ""
-"API key is missing. Please configure it in the Gemini OCR engine settings."
-msgstr ""
-"Відсутній ключ API. Будь ласка, налаштуйте його в налаштуваннях сервісу "
-"Gemini OCR."
+msgid "API key is missing. Please configure it in the Gemini OCR engine settings."
+msgstr "Відсутній ключ API. Будь ласка, налаштуйте його в налаштуваннях сервісу Gemini OCR."
 
 #. Translators: An error message for malformed Gemini OCR structured data.
-#: addon\globalPlugins\visAware\contentRecognizers\geminiOCR.py:194
-#: addon\globalPlugins\visAware\contentRecognizers\geminiOCR.py:265
-#: addon\globalPlugins\visAware\contentRecognizers\geminiOCR.py:325
-#: addon\globalPlugins\visAware\contentRecognizers\geminiOCR.py:329
-#: addon\globalPlugins\visAware\contentRecognizers\geminiOCR.py:333
-#: addon\globalPlugins\visAware\contentRecognizers\geminiOCR.py:337
+#: addon\globalPlugins\visAware\contentRecognizers\geminiOCR.py:194 addon\globalPlugins\visAware\contentRecognizers\geminiOCR.py:265 addon\globalPlugins\visAware\contentRecognizers\geminiOCR.py:325 addon\globalPlugins\visAware\contentRecognizers\geminiOCR.py:329 addon\globalPlugins\visAware\contentRecognizers\geminiOCR.py:333 addon\globalPlugins\visAware\contentRecognizers\geminiOCR.py:337
 #: addon\globalPlugins\visAware\contentRecognizers\geminiOCR.py:342
 msgid "Gemini OCR returned malformed structured data."
 msgstr "Gemini OCR повернув некоректно сформовані структуровані дані."
@@ -2174,16 +2076,8 @@ msgstr "Gemini OCR повернув некоректно сформовані с
 #. Translators: An error message for an empty response from an image-description server.
 #. Translators: An error message for an empty but successful Ollama response.
 #. Translators: An error message for an empty but successful server response.
-#: addon\globalPlugins\visAware\contentRecognizers\geminiOCR.py:260
-#: addon\globalPlugins\visAware\contentRecognizers\ollamaOCR.py:218
-#: addon\globalPlugins\visAware\contentRecognizers\openaiCompatibleOCR.py:156
-#: addon\globalPlugins\visAware\imageDescribers\deepseek.py:225
-#: addon\globalPlugins\visAware\imageDescribers\gemini.py:300
-#: addon\globalPlugins\visAware\imageDescribers\gemma.py:406
-#: addon\globalPlugins\visAware\imageDescribers\kimi.py:369
-#: addon\globalPlugins\visAware\imageDescribers\ollama.py:178
-#: addon\globalPlugins\visAware\imageDescribers\openaiCompatibleImage.py:137
-#: addon\globalPlugins\visAware\imageDescribers\vivoBlueLLM.py:313
+#: addon\globalPlugins\visAware\contentRecognizers\geminiOCR.py:260 addon\globalPlugins\visAware\contentRecognizers\ollamaOCR.py:265 addon\globalPlugins\visAware\contentRecognizers\openaiCompatibleOCR.py:156 addon\globalPlugins\visAware\imageDescribers\deepseek.py:225 addon\globalPlugins\visAware\imageDescribers\gemini.py:300 addon\globalPlugins\visAware\imageDescribers\gemma.py:406 addon\globalPlugins\visAware\imageDescribers\kimi.py:369
+#: addon\globalPlugins\visAware\imageDescribers\ollama.py:178 addon\globalPlugins\visAware\imageDescribers\openaiCompatibleImage.py:137 addon\globalPlugins\visAware\imageDescribers\vivoBlueLLM.py:310
 msgid "Server returned a successful but empty response."
 msgstr "Сервер повернув успішну, але порожню відповідь."
 
@@ -2198,12 +2092,9 @@ msgid "Gemini OCR returned invalid JSON."
 msgstr "Gemini OCR повернув недійсний JSON."
 
 #. Translators: An error message when coordinate conversion cannot be completed.
-#: addon\globalPlugins\visAware\contentRecognizers\geminiOCR.py:356
-#: addon\globalPlugins\visAware\contentRecognizers\geminiOCR.py:360
+#: addon\globalPlugins\visAware\contentRecognizers\geminiOCR.py:356 addon\globalPlugins\visAware\contentRecognizers\geminiOCR.py:360
 msgid "Gemini OCR cannot convert coordinates without the uploaded image size."
-msgstr ""
-"Gemini OCR не може конвертувати координати без розміру завантаженого "
-"зображення."
+msgstr "Gemini OCR не може конвертувати координати без розміру завантаженого зображення."
 
 #. Translators: An error message for malformed Kimi OCR structured data.
 #: addon\globalPlugins\visAware\contentRecognizers\kimiOCR.py:55
@@ -2213,16 +2104,11 @@ msgstr "Kimi OCR повернув некоректно сформовані ст
 #. Translators: Reported when OCR coordinates cannot be mapped because the image size is unavailable.
 #: addon\globalPlugins\visAware\contentRecognizers\kimiOCR.py:57
 msgid "Kimi OCR cannot convert coordinates without the uploaded image size."
-msgstr ""
-"Kimi OCR не може конвертувати координати без розміру завантаженого "
-"зображення."
+msgstr "Kimi OCR не може конвертувати координати без розміру завантаженого зображення."
 
 #: addon\globalPlugins\visAware\contentRecognizers\kimiOCR.py:133
-msgid ""
-"API key is missing. Please configure it in the Kimi OCR engine settings."
-msgstr ""
-"Відсутній ключ API. Будь ласка, налаштуйте його в налаштуваннях сервісу Kimi "
-"OCR."
+msgid "API key is missing. Please configure it in the Kimi OCR engine settings."
+msgstr "Відсутній ключ API. Будь ласка, налаштуйте його в налаштуваннях сервісу Kimi OCR."
 
 #. Translators: An error message for an empty Kimi OCR response.
 #: addon\globalPlugins\visAware\contentRecognizers\kimiOCR.py:229
@@ -2234,42 +2120,34 @@ msgstr "Kimi OCR повернув порожню відповідь."
 msgid "Kimi OCR returned invalid JSON."
 msgstr "Kimi OCR повернув недійсний JSON."
 
-#: addon\globalPlugins\visAware\contentRecognizers\ollamaOCR.py:37
-msgid ""
-"Extract only the visible text from this image. Preserve line breaks. Do not "
-"describe the image or add any extra words."
-msgstr ""
-"Витягни лише видимий текст із цього зображення. Збережи розриви рядків. Не "
-"описуй зображення і не додавай жодних зайвих слів."
+#: addon\globalPlugins\visAware\contentRecognizers\ollamaOCR.py:40
+msgid "Extract only the visible text from this image. Preserve line breaks. Do not describe the image or add any extra words."
+msgstr "Витягни лише видимий текст із цього зображення. Збережи розриви рядків. Не описуй зображення і не додавай жодних зайвих слів."
 
-#: addon\globalPlugins\visAware\contentRecognizers\ollamaOCR.py:43
-msgid ""
-"You are an OCR engine. Follow the requested output format exactly. Do not "
-"describe the image, infer hidden text, add explanations, or use Markdown."
-msgstr ""
-"Ти — система OCR. Точно дотримуйся указаного формату виведення. Не описуй "
-"зображення, не додумуй прихований текст, не додавай пояснень і не "
-"використовуй Markdown."
+#: addon\globalPlugins\visAware\contentRecognizers\ollamaOCR.py:46
+msgid "You are an OCR engine. Follow the requested output format exactly. Do not describe the image, infer hidden text, add explanations, or use Markdown."
+msgstr "Ти — система OCR. Точно дотримуйся указаного формату виведення. Не описуй зображення, не додумуй прихований текст, не додавай пояснень і не використовуй Markdown."
 
 #. Translators: The description of the Ollama OCR engine.
 #. Translators: The description of the Ollama image describer engine.
-#: addon\globalPlugins\visAware\contentRecognizers\ollamaOCR.py:103
-#: addon\globalPlugins\visAware\imageDescribers\ollama.py:59
+#: addon\globalPlugins\visAware\contentRecognizers\ollamaOCR.py:106 addon\globalPlugins\visAware\imageDescribers\ollama.py:59
 msgid "Ollama"
 msgstr "Ollama"
 
 #. Translators: The label for the Ollama API URL field.
 #. Translators: The label for the PaddleOCR API URL field.
 #. Translators: The label for the Ollama API URL field.
-#: addon\globalPlugins\visAware\contentRecognizers\ollamaOCR.py:123
-#: addon\globalPlugins\visAware\contentRecognizers\paddleOCR.py:112
-#: addon\globalPlugins\visAware\imageDescribers\ollama.py:83
+#: addon\globalPlugins\visAware\contentRecognizers\ollamaOCR.py:127 addon\globalPlugins\visAware\contentRecognizers\paddleOCR.py:112 addon\globalPlugins\visAware\imageDescribers\ollama.py:83
 msgid "API &URL"
 msgstr "API &URL"
 
+#. Translators: Selects whether Ollama OCR requests text alone or text with screen coordinates.
+#: addon\globalPlugins\visAware\contentRecognizers\ollamaOCR.py:149
+msgid "Output &content"
+msgstr "&Вміст результату"
+
 #. Translators: The label for an engine setting to enable streaming output.
-#: addon\globalPlugins\visAware\contentRecognizers\ollamaOCR.py:145
-#: addon\globalPlugins\visAware\imageDescribers\ollama.py:105
+#: addon\globalPlugins\visAware\contentRecognizers\ollamaOCR.py:155 addon\globalPlugins\visAware\imageDescribers\ollama.py:105
 msgid "&Enable streaming output"
 msgstr "&Увімкнути потоковий вивід"
 
@@ -2280,75 +2158,60 @@ msgstr "&Увімкнути потоковий вивід"
 #. Translators: The label for a setting to customize the prompt for the model.
 #. Translators: The label for a setting to customize the image description prompt.
 #. Translators: The label for an engine setting to customize the prompt for the vision model.
-#: addon\globalPlugins\visAware\contentRecognizers\ollamaOCR.py:151
-#: addon\globalPlugins\visAware\contentRecognizers\openaiCompatibleOCR.py:85
-#: addon\globalPlugins\visAware\imageDescribers\deepseek.py:79
-#: addon\globalPlugins\visAware\imageDescribers\gemini.py:86
-#: addon\globalPlugins\visAware\imageDescribers\gemma.py:127
-#: addon\globalPlugins\visAware\imageDescribers\kimi.py:87
-#: addon\globalPlugins\visAware\imageDescribers\ollama.py:111
-#: addon\globalPlugins\visAware\imageDescribers\openaiCompatibleImage.py:73
-#: addon\globalPlugins\visAware\imageDescribers\vivoBlueLLM.py:87
+#: addon\globalPlugins\visAware\contentRecognizers\ollamaOCR.py:161 addon\globalPlugins\visAware\contentRecognizers\openaiCompatibleOCR.py:85 addon\globalPlugins\visAware\imageDescribers\deepseek.py:79 addon\globalPlugins\visAware\imageDescribers\gemini.py:86 addon\globalPlugins\visAware\imageDescribers\gemma.py:127 addon\globalPlugins\visAware\imageDescribers\kimi.py:87 addon\globalPlugins\visAware\imageDescribers\ollama.py:111
+#: addon\globalPlugins\visAware\imageDescribers\openaiCompatibleImage.py:73 addon\globalPlugins\visAware\imageDescribers\vivoBlueLLM.py:87
 msgid "Custom &prompt"
 msgstr "&Користувацька підказка"
 
+#. Translators: OCR output containing text without screen coordinates.
+#: addon\globalPlugins\visAware\contentRecognizers\ollamaOCR.py:172
+msgid "Text"
+msgstr "Текст"
+
+#. Translators: OCR output containing text and its screen coordinates.
+#: addon\globalPlugins\visAware\contentRecognizers\ollamaOCR.py:174
+msgid "Text and coordinates"
+msgstr "Текст і координати"
+
 #. Translators: An error message for an empty Ollama OCR response.
-#: addon\globalPlugins\visAware\contentRecognizers\ollamaOCR.py:284
+#: addon\globalPlugins\visAware\contentRecognizers\ollamaOCR.py:331
 msgid "Ollama OCR returned an empty response."
 msgstr "Ollama OCR повернула порожню відповідь."
 
 #. Translators: An error message for malformed Ollama OCR structured JSON.
-#: addon\globalPlugins\visAware\contentRecognizers\ollamaOCR.py:289
+#: addon\globalPlugins\visAware\contentRecognizers\ollamaOCR.py:336
 msgid "Ollama OCR returned invalid JSON."
 msgstr "Ollama OCR повернула недійсний JSON."
 
 #. Translators: An error message for malformed Ollama OCR structured data.
-#: addon\globalPlugins\visAware\contentRecognizers\ollamaOCR.py:320
-#: addon\globalPlugins\visAware\contentRecognizers\ollamaOCR.py:324
-#: addon\globalPlugins\visAware\contentRecognizers\ollamaOCR.py:328
-#: addon\globalPlugins\visAware\contentRecognizers\ollamaOCR.py:332
-#: addon\globalPlugins\visAware\contentRecognizers\ollamaOCR.py:337
+#: addon\globalPlugins\visAware\contentRecognizers\ollamaOCR.py:367 addon\globalPlugins\visAware\contentRecognizers\ollamaOCR.py:371 addon\globalPlugins\visAware\contentRecognizers\ollamaOCR.py:375 addon\globalPlugins\visAware\contentRecognizers\ollamaOCR.py:379 addon\globalPlugins\visAware\contentRecognizers\ollamaOCR.py:384
 msgid "Ollama OCR returned malformed structured data."
 msgstr "Ollama OCR повернула некоректно сформовані структуровані дані."
 
 #. Translators: An error message when coordinate conversion cannot be completed.
-#: addon\globalPlugins\visAware\contentRecognizers\ollamaOCR.py:351
-#: addon\globalPlugins\visAware\contentRecognizers\ollamaOCR.py:355
+#: addon\globalPlugins\visAware\contentRecognizers\ollamaOCR.py:398 addon\globalPlugins\visAware\contentRecognizers\ollamaOCR.py:402
 msgid "Ollama OCR cannot convert coordinates without the uploaded image size."
-msgstr ""
-"Ollama OCR не може конвертувати координати без розміру завантаженого "
-"зображення."
+msgstr "Ollama OCR не може конвертувати координати без розміру завантаженого зображення."
 
 #: addon\globalPlugins\visAware\contentRecognizers\openaiCompatibleOCR.py:54
 msgid "OpenAI-compatible OCR returned malformed structured data."
 msgstr "OCR, сумісний з OpenAI, повернув структуровані дані з помилками."
 
 #: addon\globalPlugins\visAware\contentRecognizers\openaiCompatibleOCR.py:56
-msgid ""
-"OpenAI-compatible OCR cannot convert coordinates without the uploaded image "
-"size."
-msgstr ""
-"OCR, сумісний з OpenAI, не може конвертувати координати без інформації про "
-"розмір завантаженого зображення."
+msgid "OpenAI-compatible OCR cannot convert coordinates without the uploaded image size."
+msgstr "OCR, сумісний з OpenAI, не може конвертувати координати без інформації про розмір завантаженого зображення."
 
 #: addon\globalPlugins\visAware\contentRecognizers\openaiCompatibleOCR.py:165
 msgid "OpenAI-compatible OCR returned an empty response."
 msgstr "OCR, сумісний з OpenAI, повернув порожню відповідь."
 
 #: addon\globalPlugins\visAware\contentRecognizers\openaiCompatibleOCR.py:194
-msgid ""
-"API key is missing. Please configure it in the OpenAI-compatible OCR "
-"settings."
-msgstr ""
-"Ключ API відсутній. Будь ласка, налаштуйте його в налаштуваннях OCR, "
-"сумісного з OpenAI."
+msgid "API key is missing. Please configure it in the OpenAI-compatible OCR settings."
+msgstr "Ключ API відсутній. Будь ласка, налаштуйте його в налаштуваннях OCR, сумісного з OpenAI."
 
 #: addon\globalPlugins\visAware\contentRecognizers\openaiCompatibleOCR.py:198
-msgid ""
-"Model is missing. Please configure it in the OpenAI-compatible OCR settings."
-msgstr ""
-"Модель відсутня. Будь ласка, налаштуйте її в налаштуваннях OCR, сумісного з "
-"OpenAI."
+msgid "Model is missing. Please configure it in the OpenAI-compatible OCR settings."
+msgstr "Модель відсутня. Будь ласка, налаштуйте її в налаштуваннях OCR, сумісного з OpenAI."
 
 #. Translators: The description of the PaddleOCR engine.
 #: addon\globalPlugins\visAware\contentRecognizers\paddleOCR.py:48
@@ -2422,18 +2285,14 @@ msgid "PP-StructureV3"
 msgstr "PP-StructureV3"
 
 #. Translators: An error message if the PaddleOCR token is missing.
-#: addon\globalPlugins\visAware\contentRecognizers\paddleOCR.py:419
-#: addon\globalPlugins\visAware\contentRecognizers\_paddleOCRClient.py:274
+#: addon\globalPlugins\visAware\contentRecognizers\paddleOCR.py:419 addon\globalPlugins\visAware\contentRecognizers\_paddleOCRClient.py:274
 msgid "API token is missing. Please configure it in PaddleOCR settings."
-msgstr ""
-"Токен API відсутній. Будь ласка, налаштуйте його в налаштуваннях PaddleOCR."
+msgstr "Токен API відсутній. Будь ласка, налаштуйте його в налаштуваннях PaddleOCR."
 
 #. Translators: An error message if the PaddleOCR API URL is missing.
-#: addon\globalPlugins\visAware\contentRecognizers\paddleOCR.py:424
-#: addon\globalPlugins\visAware\contentRecognizers\_paddleOCRClient.py:84
+#: addon\globalPlugins\visAware\contentRecognizers\paddleOCR.py:424 addon\globalPlugins\visAware\contentRecognizers\_paddleOCRClient.py:84
 msgid "API URL is missing. Please configure it in PaddleOCR settings."
-msgstr ""
-"URL API відсутній. Будь ласка, налаштуйте його в налаштуваннях PaddleOCR."
+msgstr "URL API відсутній. Будь ласка, налаштуйте його в налаштуваннях PaddleOCR."
 
 #. Translators: An error shown when RapidOCR receives invalid image bytes.
 #: addon\globalPlugins\visAware\contentRecognizers\rapidOCR.py:151
@@ -2487,34 +2346,29 @@ msgid "&Email or mobile number"
 msgstr "&Електронна адреса або номер мобільного телефону"
 
 #. Translators: Be My Eyes account password field.
-#: addon\globalPlugins\visAware\contentRecognizers\_baimiaoGui.py:43
-#: addon\globalPlugins\visAware\imageDescribers\_beMyEyesGui.py:38
+#: addon\globalPlugins\visAware\contentRecognizers\_baimiaoGui.py:43 addon\globalPlugins\visAware\imageDescribers\_beMyEyesGui.py:38
 msgid "&Password"
 msgstr "&Пароль"
 
 #. Translators: The label for a button that submits Baimiao login information.
 #. Translators: Button for submitting the account credentials.
-#: addon\globalPlugins\visAware\contentRecognizers\_baimiaoGui.py:50
-#: addon\globalPlugins\visAware\imageDescribers\_beMyEyesGui.py:41
+#: addon\globalPlugins\visAware\contentRecognizers\_baimiaoGui.py:50 addon\globalPlugins\visAware\imageDescribers\_beMyEyesGui.py:41
 msgid "&Log in"
 msgstr "&Увійти"
 
 #. Translators: The label for a button that cancels Baimiao login.
 #. Translators: Button for cancelling login.
-#: addon\globalPlugins\visAware\contentRecognizers\_baimiaoGui.py:52
-#: addon\globalPlugins\visAware\imageDescribers\_beMyEyesGui.py:43
+#: addon\globalPlugins\visAware\contentRecognizers\_baimiaoGui.py:52 addon\globalPlugins\visAware\imageDescribers\_beMyEyesGui.py:43
 msgid "&Cancel"
 msgstr "&Скасувати"
 
 #. Translators: An error when a Baimiao login field is empty.
-#: addon\globalPlugins\visAware\contentRecognizers\_baimiaoGui.py:72
-#: addon\globalPlugins\visAware\contentRecognizers\_baimiaoWeb.py:328
+#: addon\globalPlugins\visAware\contentRecognizers\_baimiaoGui.py:72 addon\globalPlugins\visAware\contentRecognizers\_baimiaoWeb.py:328
 msgid "Enter your Baimiao account and password."
 msgstr "Введіть свій обліковий запис Baimiao та пароль."
 
 #. Translators: The title of a Baimiao login error dialog.
-#: addon\globalPlugins\visAware\contentRecognizers\_baimiaoGui.py:74
-#: addon\globalPlugins\visAware\contentRecognizers\_baimiaoGui.py:137
+#: addon\globalPlugins\visAware\contentRecognizers\_baimiaoGui.py:74 addon\globalPlugins\visAware\contentRecognizers\_baimiaoGui.py:137
 msgid "Baimiao Login Failed"
 msgstr "Не вдалося ввійти в систему Baimiao"
 
@@ -2534,16 +2388,12 @@ msgid "Baimiao login failed with an unexpected error."
 msgstr "Вхід до Baimiao не вдався через неочікувану помилку."
 
 #. Translators: An error when Baimiao returns invalid login information.
-#: addon\globalPlugins\visAware\contentRecognizers\_baimiaoWeb.py:157
-#: addon\globalPlugins\visAware\contentRecognizers\_baimiaoWeb.py:350
+#: addon\globalPlugins\visAware\contentRecognizers\_baimiaoWeb.py:157 addon\globalPlugins\visAware\contentRecognizers\_baimiaoWeb.py:350
 msgid "Baimiao returned invalid login information."
 msgstr "Baimiao повернув недійсну інформацію для входу."
 
 #. Translators: An error when Baimiao login information cannot be stored securely.
-#: addon\globalPlugins\visAware\contentRecognizers\_baimiaoWeb.py:166
-#: addon\globalPlugins\visAware\contentRecognizers\_baimiaoWeb.py:169
-#: addon\globalPlugins\visAware\contentRecognizers\_baimiaoWeb.py:172
-#: addon\globalPlugins\visAware\contentRecognizers\_baimiaoWeb.py:185
+#: addon\globalPlugins\visAware\contentRecognizers\_baimiaoWeb.py:166 addon\globalPlugins\visAware\contentRecognizers\_baimiaoWeb.py:169 addon\globalPlugins\visAware\contentRecognizers\_baimiaoWeb.py:172 addon\globalPlugins\visAware\contentRecognizers\_baimiaoWeb.py:185
 msgid "Could not save Baimiao login information securely."
 msgstr "Не вдалося безпечно зберегти дані для входу в Baimiao."
 
@@ -2563,8 +2413,7 @@ msgid "Baimiao did not start the OCR task."
 msgstr "Baimiao не розпочав виконання завдання OCR."
 
 #. Translators: An error when the stored Baimiao login is no longer valid.
-#: addon\globalPlugins\visAware\contentRecognizers\_baimiaoWeb.py:438
-#: addon\globalPlugins\visAware\contentRecognizers\_baimiaoWeb.py:447
+#: addon\globalPlugins\visAware\contentRecognizers\_baimiaoWeb.py:438 addon\globalPlugins\visAware\contentRecognizers\_baimiaoWeb.py:447
 msgid "Baimiao login has expired. Please log in again."
 msgstr "Термін дії входу в Baimiao закінчився. Будь ласка, увійдіть ще раз."
 
@@ -2575,8 +2424,7 @@ msgstr "Baimiao повернув недійсний статус завданн�
 
 #. Translators: An error when a completed Baimiao task has no OCR result.
 #. Translators: An error when a completed Baimiao task has no usable OCR result.
-#: addon\globalPlugins\visAware\contentRecognizers\_baimiaoWeb.py:487
-#: addon\globalPlugins\visAware\contentRecognizers\_baimiaoWeb.py:726
+#: addon\globalPlugins\visAware\contentRecognizers\_baimiaoWeb.py:487 addon\globalPlugins\visAware\contentRecognizers\_baimiaoWeb.py:726
 msgid "Baimiao returned an invalid OCR response."
 msgstr "Baimiao повернув недійсну відповідь OCR."
 
@@ -2587,9 +2435,7 @@ msgstr "Час очікування OCR Baimiao минув."
 
 #. Translators: An error when Baimiao returns data that is not valid JSON.
 #. Translators: An error when Baimiao returns malformed API data.
-#: addon\globalPlugins\visAware\contentRecognizers\_baimiaoWeb.py:525
-#: addon\globalPlugins\visAware\contentRecognizers\_baimiaoWeb.py:528
-#: addon\globalPlugins\visAware\contentRecognizers\_baimiaoWeb.py:562
+#: addon\globalPlugins\visAware\contentRecognizers\_baimiaoWeb.py:525 addon\globalPlugins\visAware\contentRecognizers\_baimiaoWeb.py:528 addon\globalPlugins\visAware\contentRecognizers\_baimiaoWeb.py:562
 msgid "Baimiao returned an invalid API response."
 msgstr "Baimiao повернув недійсну відповідь API."
 
@@ -2600,12 +2446,8 @@ msgid "Baimiao login failed: {message}"
 msgstr "Не вдалося ввійти в Baimiao: {message}"
 
 #: addon\globalPlugins\visAware\contentRecognizers\_baimiaoWeb.py:549
-msgid ""
-"In the Baimiao mobile app, log out any devices you no longer use, then try "
-"again."
-msgstr ""
-"У мобільному додатку Baimiao вийдіть із будь-яких пристроїв, які ви більше "
-"не використовуєте, а потім спробуйте ще раз."
+msgid "In the Baimiao mobile app, log out any devices you no longer use, then try again."
+msgstr "У мобільному додатку Baimiao вийдіть із будь-яких пристроїв, які ви більше не використовуєте, а потім спробуйте ще раз."
 
 #: addon\globalPlugins\visAware\contentRecognizers\_baimiaoWeb.py:556
 #, python-brace-format
@@ -2630,11 +2472,7 @@ msgid "Baimiao returned an unknown API error."
 msgstr "Baimiao повернув невідому помилку API."
 
 #. Translators: An error when a Baimiao OCR task reports a failure.
-#: addon\globalPlugins\visAware\contentRecognizers\_baimiaoWeb.py:592
-#: addon\globalPlugins\visAware\contentRecognizers\_baimiaoWeb.py:596
-#: addon\globalPlugins\visAware\contentRecognizers\_baimiaoWeb.py:601
-#: addon\globalPlugins\visAware\contentRecognizers\_baimiaoWeb.py:678
-#: addon\globalPlugins\visAware\contentRecognizers\_baimiaoWeb.py:711
+#: addon\globalPlugins\visAware\contentRecognizers\_baimiaoWeb.py:592 addon\globalPlugins\visAware\contentRecognizers\_baimiaoWeb.py:596 addon\globalPlugins\visAware\contentRecognizers\_baimiaoWeb.py:601 addon\globalPlugins\visAware\contentRecognizers\_baimiaoWeb.py:678 addon\globalPlugins\visAware\contentRecognizers\_baimiaoWeb.py:711
 msgid "Baimiao OCR task failed."
 msgstr "Завдання OCR Baimiao не вдалося."
 
@@ -2654,8 +2492,7 @@ msgid "CAPTCHA recognition did not finish before the timeout."
 msgstr "Розпізнавання CAPTCHA не завершилося до закінчення часу очікування."
 
 #. Translators: An error message for malformed CAPTCHA service response data.
-#: addon\globalPlugins\visAware\contentRecognizers\_captchaTextClient.py:185
-#: addon\globalPlugins\visAware\contentRecognizers\_captchaTextClient.py:188
+#: addon\globalPlugins\visAware\contentRecognizers\_captchaTextClient.py:185 addon\globalPlugins\visAware\contentRecognizers\_captchaTextClient.py:188
 msgid "CAPTCHA service returned malformed response data."
 msgstr "Сервіс CAPTCHA повернув неправильно сформовані дані відповіді."
 
@@ -2742,8 +2579,7 @@ msgstr "Не вдалося розгадати капчу."
 #. Translators: An error message when the CAPTCHA service cannot get enough matching answers.
 #: addon\globalPlugins\visAware\contentRecognizers\_captchaTextClient.py:243
 msgid "The CAPTCHA service could not get enough matching answers."
-msgstr ""
-"Служба CAPTCHA не змогла отримати достатню кількість правильних відповідей."
+msgstr "Служба CAPTCHA не змогла отримати достатню кількість правильних відповідей."
 
 #. Translators: An error message when the CAPTCHA image is blocked by the service.
 #: addon\globalPlugins\visAware\contentRecognizers\_captchaTextClient.py:245
@@ -2751,11 +2587,8 @@ msgid "This CAPTCHA image cannot be recognized."
 msgstr "Це зображення CAPTCHA не розпізнано."
 
 #: addon\globalPlugins\visAware\contentRecognizers\_captchaTextClient.py:248
-msgid ""
-"Too many unrecognizable CAPTCHA images were sent. Please try again later."
-msgstr ""
-"Було надіслано занадто багато зображень CAPTCHA, які неможливо розпізнати. "
-"Спробуйте ще раз пізніше."
+msgid "Too many unrecognizable CAPTCHA images were sent. Please try again later."
+msgstr "Було надіслано занадто багато зображень CAPTCHA, які неможливо розпізнати. Спробуйте ще раз пізніше."
 
 #. Translators: A generic CAPTCHA service error. {error} is the service error code or message.
 #: addon\globalPlugins\visAware\contentRecognizers\_captchaTextClient.py:254
@@ -2771,9 +2604,7 @@ msgstr "Непідтримуваний сервіс CAPTCHA."
 #: addon\globalPlugins\visAware\contentRecognizers\_captchaTextClient.py:283
 #, python-brace-format
 msgid "CAPTCHA answer length must be between {minLength} and {maxLength}."
-msgstr ""
-"Довжина відповіді на CAPTCHA повинна бути в межах від {minLength} до "
-"{maxLength}."
+msgstr "Довжина відповіді на CAPTCHA повинна бути в межах від {minLength} до {maxLength}."
 
 #. Translators: An error message when CAPTCHA image data cannot be sent to the service.
 #: addon\globalPlugins\visAware\contentRecognizers\_captchaTextClient.py:296
@@ -2842,6 +2673,71 @@ msgstr "PaddleOCR повернув недійсну відповідь."
 msgid "PaddleOCR API error: {}"
 msgstr "Помилка API PaddleOCR: {}"
 
+#. Translators: A decision became obsolete after settings changed or the add-on stopped.
+#: addon\globalPlugins\visAware\decision\engine.py:44
+msgid "Decision request cancelled."
+msgstr "Запит на прийняття рішення скасовано."
+
+#. Translators: No decision engine is available in the running add-on.
+#: addon\globalPlugins\visAware\decision\engine.py:87
+msgid "No decision engine is available."
+msgstr "Немає доступного сервісу прийняття рішень."
+
+#. Translators: A Decision API request exceeded its caller's time budget.
+#: addon\globalPlugins\visAware\decision\gemini.py:221
+msgid "Decision request timed out."
+msgstr "Час очікування відповіді на запит щодо прийняття рішення минув."
+
+#. Translators: A decision was requested without configuring the service key.
+#: addon\globalPlugins\visAware\decision\gemini.py:226
+msgid "Configure an API key in AI decisions settings first."
+msgstr "Спочатку налаштуйте ключ API в налаштуваннях прийняття рішень ШІ."
+
+#. Translators: The Decision API returned an incomplete or malformed result.
+#: addon\globalPlugins\visAware\decision\gemini.py:244
+msgid "The decision service returned an invalid response."
+msgstr "Сервіс прийняття рішень повернув недійсну відповідь."
+
+#. Translators: Settings for the decision service shared by recognition features.
+#: addon\globalPlugins\visAware\decision\settings.py:23
+msgid "AI decisions"
+msgstr "Прийняття рішень ШІ"
+
+#. Translators: A fixed text request to the decision service succeeded.
+#: addon\globalPlugins\visAware\decision\settings.py:60
+msgid "Decision service connection succeeded."
+msgstr "Підключення до сервісу прийняття рішень успішне."
+
+#. Translators: A fixed text request to the decision service failed.
+#: addon\globalPlugins\visAware\decision\settings.py:62
+#, python-brace-format
+msgid "Decision service connection failed: {error}"
+msgstr "Не вдалося підключитися до сервісу прийняття рішень: {error}"
+
+#. Translators: The Gemini engine in AI decisions settings.
+#: addon\globalPlugins\visAware\decision\engines\gemini.py:23
+msgid "Google Gemini Decision"
+msgstr "Google Gemini (прийняття рішень)"
+
+#. Translators: The fixed model used by the decision service.
+#: addon\globalPlugins\visAware\decision\engines\gemini.py:42
+msgid "Model"
+msgstr "Модель"
+
+#. Translators: Sends a fixed text question to check decision service access.
+#: addon\globalPlugins\visAware\decision\engines\gemini.py:44
+msgid "&Test connection"
+msgstr "&Перевірити підключення"
+
+#. Translators: The decision service key could not be encrypted for storage.
+#: addon\globalPlugins\visAware\decision\engines\gemini.py:95
+msgid "Could not save the Decision API key securely."
+msgstr "Не вдалося безпечно зберегти ключ API сервісу прийняття рішень."
+
+#: addon\globalPlugins\visAware\decision\engines\gemini.py:104
+msgid "The stored Decision API key could not be read. Please enter it again."
+msgstr "Не вдалося прочитати збережений ключ API сервісу прийняття рішень. Введіть його ще раз."
+
 #. Translators: The Be My AI image description engine.
 #: addon\globalPlugins\visAware\imageDescribers\beMyEyes.py:26
 msgid "Be My AI"
@@ -2855,8 +2751,7 @@ msgstr "Вийти з облікового запису Be My Eyes ({account})"
 
 #. Translators: Button for logging out of Be My Eyes.
 #. Translators: Title of the Be My Eyes logout confirmation.
-#: addon\globalPlugins\visAware\imageDescribers\beMyEyes.py:43
-#: addon\globalPlugins\visAware\imageDescribers\beMyEyes.py:60
+#: addon\globalPlugins\visAware\imageDescribers\beMyEyes.py:43 addon\globalPlugins\visAware\imageDescribers\beMyEyes.py:60
 msgid "Log out of Be My Eyes"
 msgstr "Вийти з Be My Eyes"
 
@@ -2879,30 +2774,19 @@ msgstr "Ви впевнені, що хочете вийти з Be My Eyes?"
 #. Translators: An error when a saved Be My Eyes result has no conversation to continue.
 #: addon\globalPlugins\visAware\imageDescribers\beMyEyes.py:97
 msgid "The previous Be My Eyes result cannot be used for follow-up questions."
-msgstr ""
-"Попередній результат Be My Eyes не можна використовувати для подальших "
-"питань."
+msgstr "Попередній результат Be My Eyes не можна використовувати для подальших питань."
 
-#: addon\globalPlugins\visAware\imageDescribers\deepseek.py:126
-#: addon\globalPlugins\visAware\imageDescribers\deepseek.py:179
-msgid ""
-"API key is missing. Please configure it in the DeepSeek engine settings."
-msgstr ""
-"Ключ API відсутній. Будь ласка, налаштуйте його в налаштуваннях сервіса "
-"DeepSeek."
+#: addon\globalPlugins\visAware\imageDescribers\deepseek.py:126 addon\globalPlugins\visAware\imageDescribers\deepseek.py:179
+msgid "API key is missing. Please configure it in the DeepSeek engine settings."
+msgstr "Ключ API відсутній. Будь ласка, налаштуйте його в налаштуваннях сервіса DeepSeek."
 
 #. Translators: An error message for malformed Gemini response data.
 #. Translators: An error message for malformed Gemma response data.
-#: addon\globalPlugins\visAware\imageDescribers\deepseek.py:222
-#: addon\globalPlugins\visAware\imageDescribers\gemini.py:290
-#: addon\globalPlugins\visAware\imageDescribers\gemma.py:392
-#: addon\globalPlugins\visAware\imageDescribers\gemma.py:395
+#: addon\globalPlugins\visAware\imageDescribers\deepseek.py:222 addon\globalPlugins\visAware\imageDescribers\gemini.py:290 addon\globalPlugins\visAware\imageDescribers\gemma.py:392 addon\globalPlugins\visAware\imageDescribers\gemma.py:395
 msgid "Server returned an invalid response."
 msgstr "Сервер повернув недійсну відповідь."
 
-#: addon\globalPlugins\visAware\imageDescribers\deepseek.py:252
-#: addon\globalPlugins\visAware\imageDescribers\deepseek.py:255
-#: addon\globalPlugins\visAware\imageDescribers\deepseek.py:262
+#: addon\globalPlugins\visAware\imageDescribers\deepseek.py:252 addon\globalPlugins\visAware\imageDescribers\deepseek.py:255 addon\globalPlugins\visAware\imageDescribers\deepseek.py:262
 msgid "DeepSeek returned an invalid response."
 msgstr "DeepSeek повернув недійсну відповідь."
 
@@ -2915,35 +2799,17 @@ msgid "DeepSeek response was blocked by content filtering."
 msgstr "Відповідь DeepSeek була заблокована фільтрацією контенту."
 
 #. Translators: The label for an engine setting to enable streaming output.
-#: addon\globalPlugins\visAware\imageDescribers\gemini.py:73
-#: addon\globalPlugins\visAware\imageDescribers\kimi.py:79
-#: addon\globalPlugins\visAware\imageDescribers\openaiCompatibleImage.py:67
-#: addon\globalPlugins\visAware\imageDescribers\vivoBlueLLM.py:76
+#: addon\globalPlugins\visAware\imageDescribers\gemini.py:73 addon\globalPlugins\visAware\imageDescribers\kimi.py:79 addon\globalPlugins\visAware\imageDescribers\openaiCompatibleImage.py:67 addon\globalPlugins\visAware\imageDescribers\vivoBlueLLM.py:76
 msgid "&Enable streaming output (if available)"
 msgstr "&Увімкнути голосовий вивід (якщо доступно)"
 
-#: addon\globalPlugins\visAware\imageDescribers\gemini.py:164
-#: addon\globalPlugins\visAware\imageDescribers\gemini.py:219
-#: addon\globalPlugins\visAware\imageDescribers\gemini.py:255
+#: addon\globalPlugins\visAware\imageDescribers\gemini.py:164 addon\globalPlugins\visAware\imageDescribers\gemini.py:219 addon\globalPlugins\visAware\imageDescribers\gemini.py:255
 msgid "API key is missing. Please configure it in the Gemini engine settings."
-msgstr ""
-"Відсутній ключ API. Будь ласка, налаштуйте його в налаштуваннях сервісу "
-"Gemini."
+msgstr "Відсутній ключ API. Будь ласка, налаштуйте його в налаштуваннях сервісу Gemini."
 
 #: addon\globalPlugins\visAware\imageDescribers\gemma.py:56
-msgid ""
-"You are an image description engine for a screen reader. Return only the "
-"final user-facing answer in the JSON answer field. Do not include reasoning, "
-"planning, drafts, internal notes, task restatements, constraints lists, "
-"translations for internal understanding, or analysis labels. Do not say what "
-"you need to do. Follow the language of the user's image-description request."
-msgstr ""
-"Ви є рушієм опису зображень для користувача програми читання з екрана. "
-"Повертайте лише остаточну відповідь для користувача в полі JSON answer. Не "
-"включайте міркування, планування, чернетки, внутрішні примітки, "
-"переформулювання завдання, переліки обмежень, переклади для внутрішнього "
-"розуміння або позначки аналізу. Не кажіть, що вам потрібно зробити. "
-"Дотримуйтеся мови запиту користувача щодо опису зображення."
+msgid "You are an image description engine for a screen reader. Return only the final user-facing answer in the JSON answer field. Do not include reasoning, planning, drafts, internal notes, task restatements, constraints lists, translations for internal understanding, or analysis labels. Do not say what you need to do. Follow the language of the user's image-description request."
+msgstr "Ви є рушієм опису зображень для користувача програми читання з екрана. Повертайте лише остаточну відповідь для користувача в полі JSON answer. Не включайте міркування, планування, чернетки, внутрішні примітки, переформулювання завдання, переліки обмежень, переклади для внутрішнього розуміння або позначки аналізу. Не кажіть, що вам потрібно зробити. Дотримуйтеся мови запиту користувача щодо опису зображення."
 
 #. Translators: The description of the Google Gemma engine.
 #: addon\globalPlugins\visAware\imageDescribers\gemma.py:90
@@ -2952,8 +2818,7 @@ msgstr "Google Gemma"
 
 #. Translators: The label for a setting to control Gemma thinking mode.
 #. Translators: The label for a setting to control model thinking mode.
-#: addon\globalPlugins\visAware\imageDescribers\gemma.py:120
-#: addon\globalPlugins\visAware\imageDescribers\vivoBlueLLM.py:81
+#: addon\globalPlugins\visAware\imageDescribers\gemma.py:120 addon\globalPlugins\visAware\imageDescribers\vivoBlueLLM.py:81
 msgid "Thinking &level"
 msgstr "Рівень &міркування"
 
@@ -2965,23 +2830,17 @@ msgstr "Gemma 4 26B A4B IT (рекомендовано, швидше)"
 msgid "Gemma 4 31B IT (higher quality, slower)"
 msgstr "Gemma 4 31B IT (вища якість, повільніше)"
 
-#: addon\globalPlugins\visAware\imageDescribers\gemma.py:177
-#: addon\globalPlugins\visAware\imageDescribers\vivoBlueLLM.py:143
+#: addon\globalPlugins\visAware\imageDescribers\gemma.py:177 addon\globalPlugins\visAware\imageDescribers\vivoBlueLLM.py:143
 msgid "Off (faster)"
 msgstr "Вимкнено (швидше)"
 
-#: addon\globalPlugins\visAware\imageDescribers\gemma.py:178
-#: addon\globalPlugins\visAware\imageDescribers\vivoBlueLLM.py:144
+#: addon\globalPlugins\visAware\imageDescribers\gemma.py:178 addon\globalPlugins\visAware\imageDescribers\vivoBlueLLM.py:144
 msgid "High (better reasoning, slower)"
 msgstr "Високий (краще міркування, повільніше)"
 
-#: addon\globalPlugins\visAware\imageDescribers\gemma.py:258
-#: addon\globalPlugins\visAware\imageDescribers\gemma.py:320
-#: addon\globalPlugins\visAware\imageDescribers\gemma.py:337
+#: addon\globalPlugins\visAware\imageDescribers\gemma.py:258 addon\globalPlugins\visAware\imageDescribers\gemma.py:320 addon\globalPlugins\visAware\imageDescribers\gemma.py:337
 msgid "API key is missing. Please configure it in the Gemma engine settings."
-msgstr ""
-"Ключ API відсутній. Будь ласка, налаштуйте його в налаштуваннях сервісу "
-"Gemma."
+msgstr "Ключ API відсутній. Будь ласка, налаштуйте його в налаштуваннях сервісу Gemma."
 
 #. Translators: An error message returned from the Gemma API.
 #: addon\globalPlugins\visAware\imageDescribers\gemma.py:400
@@ -2991,8 +2850,7 @@ msgstr "Помилка API Gemma: {}"
 
 #: addon\globalPlugins\visAware\imageDescribers\kimi.py:126
 msgid "API key is missing. Please configure it in the Kimi engine settings."
-msgstr ""
-"Відсутній ключ API. Будь ласка, налаштуйте його в налаштуваннях сервісу Kimi."
+msgstr "Відсутній ключ API. Будь ласка, налаштуйте його в налаштуваннях сервісу Kimi."
 
 #: addon\globalPlugins\visAware\imageDescribers\kimi.py:185
 msgid "Kimi returned a successful but empty response."
@@ -3004,42 +2862,25 @@ msgid "The Kimi conversation is too large for the selected model."
 msgstr "Розмова Kimi завелика для вибраної моделі."
 
 #. Translators: Reported when Kimi cannot continue without preserved reasoning.
-#: addon\globalPlugins\visAware\imageDescribers\kimi.py:249
-#: addon\globalPlugins\visAware\imageDescribers\kimi.py:257
+#: addon\globalPlugins\visAware\imageDescribers\kimi.py:249 addon\globalPlugins\visAware\imageDescribers\kimi.py:257
 msgid "Kimi follow-up history is missing the complete assistant response."
 msgstr "В історії додаткових питань Kimi відсутня повна відповідь помічника."
 
 #: addon\globalPlugins\visAware\imageDescribers\ollama.py:39
-msgid ""
-"Describe only the attached image for a screen reader user. If readable text "
-"is visible, transcribe it as accurately as possible. If text is unclear, say "
-"so instead of guessing. Never quote or describe the user's prompt or these "
-"instructions as image text."
-msgstr ""
-"Опиши лише додане зображення для програми зчитування з екрана. Якщо на "
-"зображенні видно текст, який можна прочитати, перепиши його якомога точніше. "
-"Якщо текст нечіткий, вкажи це, а не намагайся вгадати. Ніколи не цитуй та не "
-"описуй запит користувача чи ці інструкції як текст на зображенні."
+msgid "Describe only the attached image for a screen reader user. If readable text is visible, transcribe it as accurately as possible. If text is unclear, say so instead of guessing. Never quote or describe the user's prompt or these instructions as image text."
+msgstr "Опиши лише додане зображення для програми зчитування з екрана. Якщо на зображенні видно текст, який можна прочитати, перепиши його якомога точніше. Якщо текст нечіткий, вкажи це, а не намагайся вгадати. Ніколи не цитуй та не описуй запит користувача чи ці інструкції як текст на зображенні."
 
 #: addon\globalPlugins\visAware\imageDescribers\openaiCompatibleImage.py:158
 msgid "OpenAI-compatible service returned a successful but empty response."
 msgstr "Сервіс, сумісний з OpenAI, повернув успішну, але порожню відповідь."
 
 #: addon\globalPlugins\visAware\imageDescribers\openaiCompatibleImage.py:243
-msgid ""
-"API key is missing. Please configure it in the OpenAI-compatible image "
-"settings."
-msgstr ""
-"Ключ API відсутній. Будь ласка, налаштуйте його в налаштуваннях зображення, "
-"сумісного з OpenAI."
+msgid "API key is missing. Please configure it in the OpenAI-compatible image settings."
+msgstr "Ключ API відсутній. Будь ласка, налаштуйте його в налаштуваннях зображення, сумісного з OpenAI."
 
 #: addon\globalPlugins\visAware\imageDescribers\openaiCompatibleImage.py:247
-msgid ""
-"Model is missing. Please configure it in the OpenAI-compatible image "
-"settings."
-msgstr ""
-"Модель відсутня. Будь ласка, налаштуйте її в налаштуваннях зображення, "
-"сумісного з OpenAI."
+msgid "Model is missing. Please configure it in the OpenAI-compatible image settings."
+msgstr "Модель відсутня. Будь ласка, налаштуйте її в налаштуваннях зображення, сумісного з OpenAI."
 
 #. Translators: The description of the VIVO BlueLLM engine.
 #: addon\globalPlugins\visAware\imageDescribers\vivoBlueLLM.py:38
@@ -3094,21 +2935,17 @@ msgstr "Опис відфільтровано (зображення може б�
 #. Translators: A message indicating the image description was filtered because its confidence score was below the user-defined threshold.
 #: addon\globalPlugins\visAware\imageDescribers\vivoImageDescriber.py:300
 msgid "Description filtered (confidence score below threshold)."
-msgstr ""
-"Опис відфільтровано (показник достовірності нижче порогового значення)."
+msgstr "Опис відфільтровано (показник достовірності нижче порогового значення)."
 
 #. Translators: An error when Be My Eyes account data cannot be saved.
-#: addon\globalPlugins\visAware\imageDescribers\_beMyEyesClient.py:61
-#: addon\globalPlugins\visAware\imageDescribers\_beMyEyesClient.py:74
+#: addon\globalPlugins\visAware\imageDescribers\_beMyEyesClient.py:61 addon\globalPlugins\visAware\imageDescribers\_beMyEyesClient.py:74
 msgid "Could not save Be My Eyes account details."
 msgstr "Не вдалося зберегти дані облікового запису Be My Eyes."
 
 #. Translators: An error when the saved Be My Eyes login is no longer valid.
 #: addon\globalPlugins\visAware\imageDescribers\_beMyEyesClient.py:138
 msgid "Be My Eyes login has expired. Please log in again."
-msgstr ""
-"Термін дії входу в систему Be My Eyes закінчився. Будь ласка, увійдіть ще "
-"раз."
+msgstr "Термін дії входу в систему Be My Eyes закінчився. Будь ласка, увійдіть ще раз."
 
 #. Translators: A permission error which does not invalidate the saved Be My Eyes login.
 #: addon\globalPlugins\visAware\imageDescribers\_beMyEyesClient.py:141
@@ -3116,23 +2953,19 @@ msgid "Be My Eyes denied access to this resource."
 msgstr "Be My Eyes заборонено доступ до цього ресурсу."
 
 #. Translators: An error when the Be My Eyes API response cannot be understood.
-#: addon\globalPlugins\visAware\imageDescribers\_beMyEyesClient.py:152
-#: addon\globalPlugins\visAware\imageDescribers\_beMyEyesClient.py:155
+#: addon\globalPlugins\visAware\imageDescribers\_beMyEyesClient.py:152 addon\globalPlugins\visAware\imageDescribers\_beMyEyesClient.py:155
 msgid "Be My Eyes returned an invalid response."
 msgstr "Be My Eyes повернув недійсну відповідь."
 
 #. Translators: An error when a login field is empty.
-#: addon\globalPlugins\visAware\imageDescribers\_beMyEyesClient.py:161
-#: addon\globalPlugins\visAware\imageDescribers\_beMyEyesGui.py:61
+#: addon\globalPlugins\visAware\imageDescribers\_beMyEyesClient.py:161 addon\globalPlugins\visAware\imageDescribers\_beMyEyesGui.py:61
 msgid "Email and password are required."
 msgstr "Потрібні електронна адреса та пароль."
 
 #. Translators: An error when Be My Eyes requires email verification.
 #: addon\globalPlugins\visAware\imageDescribers\_beMyEyesClient.py:179
 msgid "Please verify your Be My Eyes account email before logging in."
-msgstr ""
-"Будь ласка, перевірте електронну адресу вашого облікового запису Be My Eyes "
-"перед входом."
+msgstr "Будь ласка, перевірте електронну адресу вашого облікового запису Be My Eyes перед входом."
 
 #. Translators: An error when Be My Eyes requires a password change.
 #: addon\globalPlugins\visAware\imageDescribers\_beMyEyesClient.py:182
@@ -3155,18 +2988,13 @@ msgid "Be My Eyes could not confirm that the image was uploaded."
 msgstr "Be My Eyes не зміг підтвердити, що зображення було завантажено."
 
 #: addon\globalPlugins\visAware\imageDescribers\_beMyEyesClient.py:234
-msgid ""
-"A previous Be My Eyes question is still pending or was interrupted. "
-"Recognize the image again before asking another question."
-msgstr ""
-"Попереднє запитання до Be My Eyes все ще очікує розгляду або було перервано. "
-"Розпізнайте зображення ще раз, перш ніж ставити наступне запитання."
+msgid "A previous Be My Eyes question is still pending or was interrupted. Recognize the image again before asking another question."
+msgstr "Попереднє запитання до Be My Eyes все ще очікує розгляду або було перервано. Розпізнайте зображення ще раз, перш ніж ставити наступне запитання."
 
 #. Translators: An error when Be My Eyes has no usable saved login.
 #: addon\globalPlugins\visAware\imageDescribers\_beMyEyesClient.py:291
 msgid "Please log in to your Be My Eyes account in the engine settings."
-msgstr ""
-"Будь ласка, увійдіть до свого облікового запису Be My Eyes у ​​налаштуваннях."
+msgstr "Будь ласка, увійдіть до свого облікового запису Be My Eyes у ​​налаштуваннях."
 
 #. Translators: An error when the Be My Eyes gateway cannot establish a session.
 #: addon\globalPlugins\visAware\imageDescribers\_beMyEyesClient.py:301
@@ -3225,99 +3053,64 @@ msgstr "Не вдалося увійти в Be My Eyes"
 
 #: addon\globalPlugins\visAware\imageDescribers\_prompts.py:13
 msgid ""
-"Describe this image objectively for a screen-reader user. Return only the "
-"final image description. Include all readable text visible in the image; if "
-"there is no readable text, do not mention it. Do not add introductory "
-"phrases, reasoning, planning, task restatements, or subjective speculation. "
-"When mathematical notation or formulas are visible, convert them to LaTeX "
-"and enclose each formula in single dollar signs, for example `$x^2 + y^2 = "
-"z^2$`. Do not solve, simplify, or invent missing parts. If the image "
-"contains only a mathematical formula, output only the formula in LaTeX "
-"enclosed in single dollar signs. Do not describe the background, layout, "
-"colors, or introduce the formula."
+"Describe this image objectively for a screen-reader user. Return only the final image description. Include all readable text visible in the image; if there is no readable text, do not mention it. Do not add introductory phrases, reasoning, planning, task restatements, or subjective speculation. When mathematical notation or formulas are visible, convert them to LaTeX and enclose each formula in single dollar signs, for example `$x^2 + y^2 = "
+"z^2$`. Do not solve, simplify, or invent missing parts. If the image contains only a mathematical formula, output only the formula in LaTeX enclosed in single dollar signs. Do not describe the background, layout, colors, or introduce the formula."
 msgstr ""
-"Об’єктивно опишіть це зображення для користувача програми читання з екрана. "
-"Поверніть лише остаточний опис зображення. Включіть увесь читабельний текст, "
-"видимий на зображенні; якщо читабельного тексту немає, не згадуйте про це. "
-"Не додавайте вступних фраз, міркувань, планування, повторення завдання чи "
-"суб’єктивних припущень. Коли видно математичні позначення або формули, "
-"перетворіть їх на LaTeX і візьміть кожну формулу в одинарні знаки долара, "
-"наприклад `$x^2 + y^2 = z^2$`. Не розв’язуйте, не спрощуйте й не вигадуйте "
-"відсутні частини формули. Якщо зображення містить лише математичну формулу, "
-"виведіть тільки формулу в LaTeX, обрамлену одинарними знаками долара. Не "
-"описуйте тло, макет або кольори й не додавайте вступу до формули."
+"Об’єктивно опишіть це зображення для користувача програми читання з екрана. Поверніть лише остаточний опис зображення. Включіть увесь читабельний текст, видимий на зображенні; якщо читабельного тексту немає, не згадуйте про це. Не додавайте вступних фраз, міркувань, планування, повторення завдання чи суб’єктивних припущень. Коли видно математичні позначення або формули, перетворіть їх на LaTeX і візьміть кожну формулу в одинарні знаки "
+"долара, наприклад `$x^2 + y^2 = z^2$`. Не розв’язуйте, не спрощуйте й не вигадуйте відсутні частини формули. Якщо зображення містить лише математичну формулу, виведіть тільки формулу в LaTeX, обрамлену одинарними знаками долара. Не описуйте тло, макет або кольори й не додавайте вступу до формули."
 
 #: addon\globalPlugins\visAware\imageDescribers\_prompts.py:25
-msgid ""
-"Briefly describe the main subject of the image in 20 to 30 words. Output one "
-"sentence only. Avoid Markdown, LaTeX, headings, lists, introductions, and "
-"explanations. Do not make subjective guesses or transcribe text unrelated to "
-"the main subject."
-msgstr ""
-"Стисло опишіть основний об’єкт зображення, обсягом від 20 до 30 слів. "
-"Виведіть лише одне речення. Уникайте Markdown, LaTeX, заголовків, списків, "
-"вступу та пояснень. Не робіть суб’єктивних припущень і не транскрибуйте "
-"текст, не пов’язаний з основним об’єктом."
+msgid "Briefly describe the main subject of the image in 20 to 30 words. Output one sentence only. Avoid Markdown, LaTeX, headings, lists, introductions, and explanations. Do not make subjective guesses or transcribe text unrelated to the main subject."
+msgstr "Стисло опишіть основний об’єкт зображення, обсягом від 20 до 30 слів. Виведіть лише одне речення. Уникайте Markdown, LaTeX, заголовків, списків, вступу та пояснень. Не робіть суб’єктивних припущень і не транскрибуйте текст, не пов’язаний з основним об’єктом."
 
 #: addon\globalPlugins\visAware\imageDescribers\_prompts.py:32
-msgid ""
-"Use simple Markdown where helpful. When the image contains a table, "
-"represent it as a standard Markdown table, not a list. Never wrap the "
-"response in code fences. Keep LaTeX formulas enclosed in single dollar signs."
-msgstr ""
-"Використовуйте простий Markdown, коли це доречно. Якщо зображення містить "
-"таблицю, подайте її як стандартну таблицю Markdown, а не список. Ніколи не "
-"обрамляйте відповідь блоками коду. Обрамляйте формули LaTeX одинарними "
-"знаками долара."
+msgid "Use simple Markdown where helpful. When the image contains a table, represent it as a standard Markdown table, not a list. Never wrap the response in code fences. Keep LaTeX formulas enclosed in single dollar signs."
+msgstr "Використовуйте простий Markdown, коли це доречно. Якщо зображення містить таблицю, подайте її як стандартну таблицю Markdown, а не список. Ніколи не обрамляйте відповідь блоками коду. Обрамляйте формули LaTeX одинарними знаками долара."
 
 #: addon\globalPlugins\visAware\imageDescribers\_prompts.py:38
-msgid ""
-"Return plain text only. Do not use Markdown formatting, headings, lists, "
-"tables, code spans, or code fences. Keep LaTeX formulas enclosed in single "
-"dollar signs."
-msgstr ""
-"Повертайте лише звичайний текст. Не використовуйте форматування Markdown, "
-"заголовки, списки, таблиці, фрагменти коду або блоки коду. Обрамляйте "
-"формули LaTeX одинарними знаками долара."
+msgid "Return plain text only. Do not use Markdown formatting, headings, lists, tables, code spans, or code fences. Keep LaTeX formulas enclosed in single dollar signs."
+msgstr "Повертайте лише звичайний текст. Не використовуйте форматування Markdown, заголовки, списки, таблиці, фрагменти коду або блоки коду. Обрамляйте формули LaTeX одинарними знаками долара."
 
 #: addon\globalPlugins\visAware\imageDescribers\_prompts.py:45
-msgid ""
-"When mathematical notation or formulas are visible, convert them to LaTeX "
-"and enclose each formula in single dollar signs, for example `$x^2 + y^2 = "
-"z^2$`. Do not solve, simplify, or invent missing parts of a formula. If the "
-"image contains only a mathematical formula, output only the formula in LaTeX "
-"enclosed in single dollar signs. Do not describe the background, layout, "
-"colors, or introduce the formula."
-msgstr ""
-"Коли видно математичні позначення або формули, перетворюйте їх на LaTeX і "
-"обрамляйте кожну формулу одинарними знаками долара, наприклад `$x^2 + y^2 = "
-"z^2$`. Не розв’язуйте, не спрощуйте й не вигадуйте відсутні частини формули. "
-"Якщо зображення містить лише математичну формулу, виведіть тільки формулу в "
-"LaTeX, обрамлену одинарними знаками долара. Не описуйте тло, макет або "
-"кольори й не додавайте вступу до формули."
+msgid "When mathematical notation or formulas are visible, convert them to LaTeX and enclose each formula in single dollar signs, for example `$x^2 + y^2 = z^2$`. Do not solve, simplify, or invent missing parts of a formula. If the image contains only a mathematical formula, output only the formula in LaTeX enclosed in single dollar signs. Do not describe the background, layout, colors, or introduce the formula."
+msgstr "Коли видно математичні позначення або формули, перетворюйте їх на LaTeX і обрамляйте кожну формулу одинарними знаками долара, наприклад `$x^2 + y^2 = z^2$`. Не розв’язуйте, не спрощуйте й не вигадуйте відсутні частини формули. Якщо зображення містить лише математичну формулу, виведіть тільки формулу в LaTeX, обрамлену одинарними знаками долара. Не описуйте тло, макет або кольори й не додавайте вступу до формули."
 
 #: buildVars.py:31
-msgid ""
-"NVDA add-on for OCR, AI-powered image description, automatic recognition, "
-"and AI-assisted computer control."
-msgstr ""
-"Додаток для NVDA для розпізнавання тексту (OCR), опису зображень на основі "
-"ШІ, автоматичного розпізнавання та керування комп’ютером за допомогою ШІ "
-"помічника."
+msgid "NVDA add-on for OCR, AI-powered image description, automatic recognition, and AI-assisted computer control."
+msgstr "Додаток для NVDA для розпізнавання тексту (OCR), опису зображень на основі ШІ, автоматичного розпізнавання та керування комп’ютером за допомогою ШІ помічника."
 
 #: buildVars.py:38
 msgid ""
-"### 1.1.1\n"
+"### 1.2.0\n"
 "\n"
-"* Fixed OCR results stacking when recognition was triggered again while "
-"reading a result. visAware now announces that you are already in a "
-"recognition result instead of opening another."
+"* Added AI-powered subtitle recognition across video platforms, with support for fullscreen and windowed playback and a choice of Chinese, English, or all subtitles.\n"
+"* Added a plain text recognition mode for Ollama to address recognition hangs with some models.\n"
+"* Fixed missing line breaks in image descriptions displayed in the virtual recognition results document.\n"
+"* Fixed incorrect click positions in some recognition results and prevented results without coordinates from triggering clicks.\n"
+"* Fixed screen capture issues when using multiple monitors.\n"
+"* Improved cancellation responsiveness and prevented cancelled tasks from retrying.\n"
+"* Fixed incorrect display of the add-on settings panels in newer NVDA versions.\n"
+"* Updated the local RapidOCR engine."
 msgstr ""
-"### 1.1.1\n"
+"### 1.2.0\n"
 "\n"
-"* Виправлено накопичення результатів OCR у разі повторного запуску "
-"розпізнавання під час перегляду результату. Тепер visAware повідомляє, що ви "
-"вже переглядаєте результат розпізнавання, замість того, щоб відкривати новий."
+"* Додано розпізнавання субтитрів за допомогою ШІ на різних відеоплатформах із підтримкою повноекранного та віконного режимів відтворення й можливістю вибору китайських, англійських або всіх субтитрів.\n"
+"* Додано режим розпізнавання звичайного тексту для Ollama, щоб усунути зависання розпізнавання з деякими моделями.\n"
+"* Виправлено відсутність переносів рядків в описах зображень, які показуються у віртуальному документі результатів розпізнавання.\n"
+"* Виправлено неправильні позиції клацання в деяких результатах розпізнавання; результати без координат більше не спричиняють клацання мишею.\n"
+"* Виправлено проблеми із захопленням екрана при використанні кількох моніторів.\n"
+"* Покращено швидкість реагування на скасування та усунено повторні спроби виконання скасованих завдань.\n"
+"* Виправлено неправильний показ панелей налаштувань додатка в новіших версіях NVDA.\n"
+"* Оновлено локальний сервіс RapidOCR."
+
+#~ msgid ""
+#~ "### 1.1.1\n"
+#~ "\n"
+#~ "* Fixed OCR results stacking when recognition was triggered again while reading a result. visAware now announces that you are already in a recognition result instead of opening another."
+#~ msgstr ""
+#~ "### 1.1.1\n"
+#~ "\n"
+#~ "* Виправлено накопичення результатів OCR у разі повторного запуску розпізнавання під час перегляду результату. Тепер visAware повідомляє, що ви вже переглядаєте результат розпізнавання, замість того, щоб відкривати новий."
 
 #~ msgid "Kimi returned an invalid response."
 #~ msgstr "Kimi повернув недійсну відповідь."
@@ -3358,113 +3151,67 @@ msgstr ""
 #~ msgid ""
 #~ "### 0.9.9\n"
 #~ "\n"
-#~ "* Fixed Gemini compatibility across OCR, image description, and AI Agent "
-#~ "engines.\n"
-#~ "* Added sound cues to recognition and AI Agent workflows for start, "
-#~ "waiting, actions, questions, success, cancellation, and error states.\n"
-#~ "* Improved automatic recognition to show only engines that explicitly "
-#~ "support it.\n"
-#~ "* Added text CAPTCHA recognition through RuCaptcha and 2Captcha, with "
-#~ "configurable recognition options and account balance checks.\n"
+#~ "* Fixed Gemini compatibility across OCR, image description, and AI Agent engines.\n"
+#~ "* Added sound cues to recognition and AI Agent workflows for start, waiting, actions, questions, success, cancellation, and error states.\n"
+#~ "* Improved automatic recognition to show only engines that explicitly support it.\n"
+#~ "* Added text CAPTCHA recognition through RuCaptcha and 2Captcha, with configurable recognition options and account balance checks.\n"
 #~ "\n"
 #~ "### 0.9.6\n"
 #~ "\n"
-#~ "* Updated the default DeepSeek vision model to `deepseek-flash` and added "
-#~ "newer Gemini vision model presets.\n"
-#~ "* Added Baimiao OCR and formula recognition, including shared account "
-#~ "login, protected sessions, clickable text coordinates, and accessible "
-#~ "MathML formula output.\n"
-#~ "* Added OCR, image description, and AI Agent support in Screen Curtain "
-#~ "mode on NVDA 2026.3 and later.\n"
-#~ "* Improved automatic recognition settings so the selected engine is "
-#~ "preserved correctly.\n"
+#~ "* Updated the default DeepSeek vision model to `deepseek-flash` and added newer Gemini vision model presets.\n"
+#~ "* Added Baimiao OCR and formula recognition, including shared account login, protected sessions, clickable text coordinates, and accessible MathML formula output.\n"
+#~ "* Added OCR, image description, and AI Agent support in Screen Curtain mode on NVDA 2026.3 and later.\n"
+#~ "* Improved automatic recognition settings so the selected engine is preserved correctly.\n"
 #~ "\n"
 #~ "### 0.9.0\n"
 #~ "\n"
-#~ "* Added DeepSeek image description and AI Agent engines, with "
-#~ "configurable API endpoints and vision models.\n"
-#~ "* Added a command to cycle automatic recognition between off, image "
-#~ "description, and OCR; it has no default gesture.\n"
-#~ "* Improved automatic recognition reliability by serializing background "
-#~ "work, keeping only the latest pending task, propagating cancellation "
-#~ "through network and OCR requests, and using shorter request timeouts.\n"
-#~ "* Improved browse-mode automatic recognition for web graphics by "
-#~ "recognizing current and lazy-loaded image URLs and falling back to "
-#~ "screenshots when URLs are unavailable.\n"
-#~ "* Improved automatic recognition result handling to ignore results after "
-#~ "the active recognition target changes.\n"
+#~ "* Added DeepSeek image description and AI Agent engines, with configurable API endpoints and vision models.\n"
+#~ "* Added a command to cycle automatic recognition between off, image description, and OCR; it has no default gesture.\n"
+#~ "* Improved automatic recognition reliability by serializing background work, keeping only the latest pending task, propagating cancellation through network and OCR requests, and using shorter request timeouts.\n"
+#~ "* Improved browse-mode automatic recognition for web graphics by recognizing current and lazy-loaded image URLs and falling back to screenshots when URLs are unavailable.\n"
+#~ "* Improved automatic recognition result handling to ignore results after the active recognition target changes.\n"
 #~ "\n"
 #~ "### 0.8.1\n"
 #~ "\n"
-#~ "* Added Kimi image description, follow-up questions, OCR with structured "
-#~ "coordinates, and AI Agent support through the OpenAI-compatible Kimi "
-#~ "API.\n"
-#~ "* Improved image-description prompts across supported engines with "
-#~ "localized defaults.\n"
-#~ "* Improved mathematical image descriptions by converting visible formulas "
-#~ "to LaTeX and returning formula-only images as LaTeX formulas.\n"
-#~ "* Improved automatic image recognition with concise 20 to 30 word "
-#~ "descriptions without Markdown.\n"
-#~ "* Improved browsable image-description output by using standard Markdown "
-#~ "tables for tabular content and avoiding code fences.\n"
+#~ "* Added Kimi image description, follow-up questions, OCR with structured coordinates, and AI Agent support through the OpenAI-compatible Kimi API.\n"
+#~ "* Improved image-description prompts across supported engines with localized defaults.\n"
+#~ "* Improved mathematical image descriptions by converting visible formulas to LaTeX and returning formula-only images as LaTeX formulas.\n"
+#~ "* Improved automatic image recognition with concise 20 to 30 word descriptions without Markdown.\n"
+#~ "* Improved browsable image-description output by using standard Markdown tables for tabular content and avoiding code fences.\n"
 #~ "* Removed model and model-provider names from the follow-up dialog.\n"
-#~ "* Added Copy and Close buttons to browsable recognition and follow-up "
-#~ "result dialogs."
+#~ "* Added Copy and Close buttons to browsable recognition and follow-up result dialogs."
 #~ msgstr ""
 #~ "### 0.9.9\n"
 #~ "\n"
-#~ "* Fixed Gemini compatibility across OCR, image description, and AI Agent "
-#~ "engines.\n"
-#~ "* Added sound cues to recognition and AI Agent workflows for start, "
-#~ "waiting, actions, questions, success, cancellation, and error states.\n"
-#~ "* Improved automatic recognition to show only engines that explicitly "
-#~ "support it.\n"
-#~ "* Added text CAPTCHA recognition through RuCaptcha and 2Captcha, with "
-#~ "configurable recognition options and account balance checks.\n"
+#~ "* Fixed Gemini compatibility across OCR, image description, and AI Agent engines.\n"
+#~ "* Added sound cues to recognition and AI Agent workflows for start, waiting, actions, questions, success, cancellation, and error states.\n"
+#~ "* Improved automatic recognition to show only engines that explicitly support it.\n"
+#~ "* Added text CAPTCHA recognition through RuCaptcha and 2Captcha, with configurable recognition options and account balance checks.\n"
 #~ "\n"
 #~ "### 0.9.6\n"
 #~ "\n"
-#~ "* Updated the default DeepSeek vision model to `deepseek-flash` and added "
-#~ "newer Gemini vision model presets.\n"
-#~ "* Added Baimiao OCR and formula recognition, including shared account "
-#~ "login, protected sessions, clickable text coordinates, and accessible "
-#~ "MathML formula output.\n"
-#~ "* Added OCR, image description, and AI Agent support in Screen Curtain "
-#~ "mode on NVDA 2026.3 and later.\n"
-#~ "* Improved automatic recognition settings so the selected engine is "
-#~ "preserved correctly.\n"
+#~ "* Updated the default DeepSeek vision model to `deepseek-flash` and added newer Gemini vision model presets.\n"
+#~ "* Added Baimiao OCR and formula recognition, including shared account login, protected sessions, clickable text coordinates, and accessible MathML formula output.\n"
+#~ "* Added OCR, image description, and AI Agent support in Screen Curtain mode on NVDA 2026.3 and later.\n"
+#~ "* Improved automatic recognition settings so the selected engine is preserved correctly.\n"
 #~ "\n"
 #~ "### 0.9.0\n"
 #~ "\n"
-#~ "* Added DeepSeek image description and AI Agent engines, with "
-#~ "configurable API endpoints and vision models.\n"
-#~ "* Added a command to cycle automatic recognition between off, image "
-#~ "description, and OCR; it has no default gesture.\n"
-#~ "* Improved automatic recognition reliability by serializing background "
-#~ "work, keeping only the latest pending task, propagating cancellation "
-#~ "through network and OCR requests, and using shorter request timeouts.\n"
-#~ "* Improved browse-mode automatic recognition for web graphics by "
-#~ "recognizing current and lazy-loaded image URLs and falling back to "
-#~ "screenshots when URLs are unavailable.\n"
-#~ "* Improved automatic recognition result handling to ignore results after "
-#~ "the active recognition target changes.\n"
+#~ "* Added DeepSeek image description and AI Agent engines, with configurable API endpoints and vision models.\n"
+#~ "* Added a command to cycle automatic recognition between off, image description, and OCR; it has no default gesture.\n"
+#~ "* Improved automatic recognition reliability by serializing background work, keeping only the latest pending task, propagating cancellation through network and OCR requests, and using shorter request timeouts.\n"
+#~ "* Improved browse-mode automatic recognition for web graphics by recognizing current and lazy-loaded image URLs and falling back to screenshots when URLs are unavailable.\n"
+#~ "* Improved automatic recognition result handling to ignore results after the active recognition target changes.\n"
 #~ "\n"
 #~ "### 0.8.1\n"
 #~ "\n"
-#~ "* Added Kimi image description, follow-up questions, OCR with structured "
-#~ "coordinates, and AI Agent support through the OpenAI-compatible Kimi "
-#~ "API.\n"
-#~ "* Improved image-description prompts across supported engines with "
-#~ "localized defaults.\n"
-#~ "* Improved mathematical image descriptions by converting visible formulas "
-#~ "to LaTeX and returning formula-only images as LaTeX formulas.\n"
-#~ "* Improved automatic image recognition with concise 20 to 30 word "
-#~ "descriptions without Markdown.\n"
-#~ "* Improved browsable image-description output by using standard Markdown "
-#~ "tables for tabular content and avoiding code fences.\n"
+#~ "* Added Kimi image description, follow-up questions, OCR with structured coordinates, and AI Agent support through the OpenAI-compatible Kimi API.\n"
+#~ "* Improved image-description prompts across supported engines with localized defaults.\n"
+#~ "* Improved mathematical image descriptions by converting visible formulas to LaTeX and returning formula-only images as LaTeX formulas.\n"
+#~ "* Improved automatic image recognition with concise 20 to 30 word descriptions without Markdown.\n"
+#~ "* Improved browsable image-description output by using standard Markdown tables for tabular content and avoiding code fences.\n"
 #~ "* Removed model and model-provider names from the follow-up dialog.\n"
-#~ "* Added Copy and Close buttons to browsable recognition and follow-up "
-#~ "result dialogs."
+#~ "* Added Copy and Close buttons to browsable recognition and follow-up result dialogs."
 
 #~ msgid "Gemini 2.5 Flash (stable)"
 #~ msgstr "Gemini 2.5 Flash (стабільна версія)"
@@ -3475,73 +3222,38 @@ msgstr ""
 #~ msgid ""
 #~ "### 0.7.0\n"
 #~ "\n"
-#~ "* Added the Apple Vision (OCR Server) engine for local-network OCR "
-#~ "through the open-source OCR Server iOS app.\n"
-#~ "* Added Kimi image description, follow-up questions, OCR, and AI Agent "
-#~ "engines through the OpenAI-compatible Kimi API."
+#~ "* Added the Apple Vision (OCR Server) engine for local-network OCR through the open-source OCR Server iOS app.\n"
+#~ "* Added Kimi image description, follow-up questions, OCR, and AI Agent engines through the OpenAI-compatible Kimi API."
 #~ msgstr ""
 #~ "### 0.7.0\n"
 #~ "\n"
-#~ "* Додано рушій Apple Vision (OCR Server) для локального мережевого "
-#~ "розпізнавання тексту за допомогою застосунку OCR Server з відкритим кодом "
-#~ "для iOS.\n"
-#~ "* Додано рушії Kimi для опису зображень, додаткових питань, OCR і ШІ-"
-#~ "помічника через сумісний з OpenAI API Kimi."
+#~ "* Додано рушій Apple Vision (OCR Server) для локального мережевого розпізнавання тексту за допомогою застосунку OCR Server з відкритим кодом для iOS.\n"
+#~ "* Додано рушії Kimi для опису зображень, додаткових питань, OCR і ШІ-помічника через сумісний з OpenAI API Kimi."
 
-#~ msgid ""
-#~ "Format the response using simple Markdown when it improves readability. "
-#~ "Use paragraphs, lists, or headings where appropriate. Keep LaTeX formulas "
-#~ "enclosed in single dollar signs, and do not put them in code spans or "
-#~ "code fences."
-#~ msgstr ""
-#~ "Форматуйте відповідь за допомогою простого Markdown, коли це покращує "
-#~ "читабельність. За потреби використовуйте абзаци, списки або заголовки. "
-#~ "Обрамляйте формули LaTeX одинарними знаками долара й не розміщуйте їх у "
-#~ "фрагментах коду або блоках коду."
+#~ msgid "Format the response using simple Markdown when it improves readability. Use paragraphs, lists, or headings where appropriate. Keep LaTeX formulas enclosed in single dollar signs, and do not put them in code spans or code fences."
+#~ msgstr "Форматуйте відповідь за допомогою простого Markdown, коли це покращує читабельність. За потреби використовуйте абзаци, списки або заголовки. Обрамляйте формули LaTeX одинарними знаками долара й не розміщуйте їх у фрагментах коду або блоках коду."
 
-#~ msgid ""
-#~ "Describe this image objectively. Include all visible text (if none, do "
-#~ "not mention it). Do not include any introductory phrases. Avoid "
-#~ "subjective descriptions like 'it seems...' or 'it gives a feeling of...'."
-#~ msgstr ""
-#~ "Опиши це зображення об’єктивно. Вкажи весь видимий текст (якщо його "
-#~ "немає, не згадуй про це). Не вживай вступних фраз. Уникай суб’єктивних "
-#~ "описів на кшталт «здається...» або «викликає відчуття...»."
+#~ msgid "Describe this image objectively. Include all visible text (if none, do not mention it). Do not include any introductory phrases. Avoid subjective descriptions like 'it seems...' or 'it gives a feeling of...'."
+#~ msgstr "Опиши це зображення об’єктивно. Вкажи весь видимий текст (якщо його немає, не згадуй про це). Не вживай вступних фраз. Уникай суб’єктивних описів на кшталт «здається...» або «викликає відчуття...»."
 
-#~ msgid ""
-#~ "Describe this image objectively. Include all visible text. For formulas, "
-#~ "use $...$ and do not calculate answers."
-#~ msgstr ""
-#~ "Опиши це зображення об'єктивно. Включи увесь видимий текст. Для формул "
-#~ "використовуй $...$ і не обчислюй відповіді."
+#~ msgid "Describe this image objectively. Include all visible text. For formulas, use $...$ and do not calculate answers."
+#~ msgstr "Опиши це зображення об'єктивно. Включи увесь видимий текст. Для формул використовуй $...$ і не обчислюй відповіді."
 
-#~ msgid ""
-#~ "Describe this image objectively in Chinese. Include all visible text (if "
-#~ "none, do not mention it). Do not include any introductory phrases. Avoid "
-#~ "subjective descriptions like 'it seems...' or 'it gives a feeling of...'."
-#~ msgstr ""
-#~ "Опиши це зображення об’єктивно. Вкажи весь видимий текст (якщо його "
-#~ "немає, не згадуй про це). Не вживай вступних фраз. Уникай суб’єктивних "
-#~ "описів на кшталт «здається...» або «викликає відчуття...»."
+#~ msgid "Describe this image objectively in Chinese. Include all visible text (if none, do not mention it). Do not include any introductory phrases. Avoid subjective descriptions like 'it seems...' or 'it gives a feeling of...'."
+#~ msgstr "Опиши це зображення об’єктивно. Вкажи весь видимий текст (якщо його немає, не згадуй про це). Не вживай вступних фраз. Уникай суб’єктивних описів на кшталт «здається...» або «викликає відчуття...»."
 
 #~ msgid ""
 #~ "### 0.6.5\n"
 #~ "\n"
-#~ "* Improved settings and follow-up dialog layouts, including high-DPI "
-#~ "scaling.\n"
+#~ "* Improved settings and follow-up dialog layouts, including high-DPI scaling.\n"
 #~ "* Improved editing of long custom and automatic-recognition prompts.\n"
-#~ "* Improved follow-up questions so initial descriptions and latest answers "
-#~ "can be viewed as formatted content."
+#~ "* Improved follow-up questions so initial descriptions and latest answers can be viewed as formatted content."
 #~ msgstr ""
 #~ "### 0.6.5\n"
 #~ "\n"
-#~ "* Покращено макети діалогових вікон налаштувань та подальших питань, "
-#~ "зокрема з урахуванням масштабування з високою роздільною здатністю "
-#~ "(DPI).\n"
-#~ "* Покращено редагування довгих підказок, як користувацьких, так і тих, що "
-#~ "генеруються автоматично.\n"
-#~ "* Покращено додаткові питання, завдяки чому початкові описи та останні "
-#~ "відповіді можна переглядати у форматованому вигляді."
+#~ "* Покращено макети діалогових вікон налаштувань та подальших питань, зокрема з урахуванням масштабування з високою роздільною здатністю (DPI).\n"
+#~ "* Покращено редагування довгих підказок, як користувацьких, так і тих, що генеруються автоматично.\n"
+#~ "* Покращено додаткові питання, завдяки чому початкові описи та останні відповіді можна переглядати у форматованому вигляді."
 
 #~ msgid "Open rendered &answer"
 #~ msgstr "Відкрити відформатовану &відповідь"
@@ -3568,21 +3280,13 @@ msgstr ""
 #~ msgstr "Використовувати звичайну модель сервісу"
 
 #~ msgid "&Use browseable message for text result"
-#~ msgstr ""
-#~ "&Використовувати повідомлення з можливістю перегляду для текстового "
-#~ "результату"
+#~ msgstr "&Використовувати повідомлення з можливістю перегляду для текстового результату"
 
-#~ msgid ""
-#~ "Recognition &sources available in the Cycle recognition source command:"
-#~ msgstr ""
-#~ "Джерела &розпізнавання, доступні для команди циклічного перемикання "
-#~ "джерела розпізнавання:"
+#~ msgid "Recognition &sources available in the Cycle recognition source command:"
+#~ msgstr "Джерела &розпізнавання, доступні для команди циклічного перемикання джерела розпізнавання:"
 
-#~ msgid ""
-#~ "Recognition sources available in the Cycle recognition source command"
-#~ msgstr ""
-#~ "Джерела розпізнавання, доступні для команди циклічного джерела "
-#~ "розпізнавання"
+#~ msgid "Recognition sources available in the Cycle recognition source command"
+#~ msgstr "Джерела розпізнавання, доступні для команди циклічного джерела розпізнавання"
 
 #~ msgid "Open &Vis Aware settings"
 #~ msgstr "Відкрити налаштування &Vis Aware"
@@ -3596,13 +3300,8 @@ msgstr ""
 #~ msgid "No previous result"
 #~ msgstr "Немає попереднього результату"
 
-#~ msgid ""
-#~ "Run Vis Aware according to settings. For image recognition, single-press "
-#~ "gives rich result and double-press gives simple text."
-#~ msgstr ""
-#~ "Запустити Vis Aware відповідно до налаштувань. Для розпізнавання "
-#~ "зображень одне натискання дає розгорнутий результат, а подвійне "
-#~ "натискання — простий текст."
+#~ msgid "Run Vis Aware according to settings. For image recognition, single-press gives rich result and double-press gives simple text."
+#~ msgstr "Запустити Vis Aware відповідно до налаштувань. Для розпізнавання зображень одне натискання дає розгорнутий результат, а подвійне натискання — простий текст."
 
 #~ msgid "Cycle through Vis Aware operating modes"
 #~ msgstr "Перемикання режимів роботи Vis Aware"
@@ -3614,31 +3313,20 @@ msgstr ""
 #~ msgid "Agent"
 #~ msgstr "Помічник"
 
-#~ msgid ""
-#~ "Describe this image in Chinese objectively. Include all visible text (if "
-#~ "none, do not mention it). Do not include any introductory phrases. Avoid "
-#~ "subjective descriptions like 'it seems...' or 'it gives a feeling of...'."
-#~ msgstr ""
-#~ "Опиши це зображення китайською мовою об’єктивно. Вкажи весь видимий текст "
-#~ "(якщо його немає, не згадуй про це). Не вживай вступних фраз. Уникай "
-#~ "суб’єктивних описів на кшталт «здається...» або «викликає відчуття...»."
+#~ msgid "Describe this image in Chinese objectively. Include all visible text (if none, do not mention it). Do not include any introductory phrases. Avoid subjective descriptions like 'it seems...' or 'it gives a feeling of...'."
+#~ msgstr "Опиши це зображення китайською мовою об’єктивно. Вкажи весь видимий текст (якщо його немає, не згадуй про це). Не вживай вступних фраз. Уникай суб’єктивних описів на кшталт «здається...» або «викликає відчуття...»."
 
 #~ msgid "Filter bad descriptions"
 #~ msgstr "Фільтрувати некоректні описи"
 
 #~ msgid "Visual Recognition add-on with OCR and AI image description."
-#~ msgstr ""
-#~ "Додаток для візуального розпізнавання з функціями OCR та опису зображень "
-#~ "за допомогою ШІ."
+#~ msgstr "Додаток для візуального розпізнавання з функціями OCR та опису зображень за допомогою ШІ."
 
 #~ msgid ""
 #~ "### 0.6.2\n"
 #~ "\n"
-#~ "* Updated the available Gemini models, with Gemini 3.6 Flash as the new "
-#~ "default and Gemini 3.5 Flash-Lite as a low-cost option."
+#~ "* Updated the available Gemini models, with Gemini 3.6 Flash as the new default and Gemini 3.5 Flash-Lite as a low-cost option."
 #~ msgstr ""
 #~ "### 0.6.2\n"
 #~ "\n"
-#~ "* Оновлено перелік доступних моделей Gemini: тепер початково "
-#~ "встановлюється Gemini 3.6 Flash, а Gemini 3.5 Flash-Lite пропонується як "
-#~ "бюджетний варіант."
+#~ "* Оновлено перелік доступних моделей Gemini: тепер початково встановлюється Gemini 3.6 Flash, а Gemini 3.5 Flash-Lite пропонується як бюджетний варіант."
