@@ -434,6 +434,37 @@ class DeepSeekAgentTestCase(unittest.TestCase):
 		engine.model = "deepseek-v4-pro"
 		self.assertEqual(engine.model, "deepseek-flash")
 
+	def test_next_action_forwards_cancellation_checker(self) -> None:
+		_install_stubs()
+		module = sys.modules["addon.globalPlugins.visAware.agent.deepseek"]
+		client = module.DeepSeekAgentClient(
+			module.DeepSeekAgentSettings(
+				apiKey="secret",
+				baseUrl="https://api.deepseek.com",
+				model="deepseek-flash",
+				imageQuality=90,
+				source="test",
+			),
+		)
+		seenCancelChecks = []
+
+		class Cancelled(Exception):
+			pass
+
+		def cancelCheck():
+			if seenCancelChecks:
+				raise Cancelled()
+
+		def sendRequest(**kwargs):
+			seenCancelChecks.append(kwargs.get("cancelCheck"))
+			kwargs["cancelCheck"]()
+
+		module.network.sendRequest = sendRequest
+		client.setCancellationChecker(cancelCheck)
+		with self.assertRaises(Cancelled):
+			client.nextAction("open settings", _Screenshot(), [])
+		self.assertEqual(seenCancelChecks, [cancelCheck])
+
 
 if __name__ == "__main__":
 	unittest.main()

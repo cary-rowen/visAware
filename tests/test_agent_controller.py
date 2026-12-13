@@ -58,6 +58,7 @@ def loadController():
 			"_onAgentDone",
 			"stop",
 			"askUser",
+			"confirm",
 			"closeQuestionDialog",
 			"terminate",
 		}
@@ -127,6 +128,22 @@ class AgentControllerLifecycleTestCase(unittest.TestCase):
 		self.assertIsNone(controller._startTimer)
 		self.assertTrue(controller._terminated)
 		sessionClass.assert_not_called()
+
+	def test_confirmation_defaults_to_no_and_only_explicit_yes_accepts(self):
+		controllerClass, sessionClass = loadController()
+		controller = controllerClass(Mock(), lambda: False)
+		ns = controllerClass.askUser.__globals__
+		ns["gui"] = Mock()
+		wx = ns["wx"]
+		wx.YES_NO, wx.NO_DEFAULT, wx.ICON_WARNING, wx.ID_YES = 1, 2, 4, 10
+		wx.MessageDialog = Mock()
+		dialog = wx.MessageDialog.return_value
+		for response in (0, 10):
+			dialog.ShowModal.return_value = response
+			self.assertEqual(controller.confirm("confirm", Event()), response == 10)
+			self.assertTrue(wx.MessageDialog.call_args.args[-1] & wx.NO_DEFAULT)
+			self.assertIsNone(controller._questionDialog)
+		self.assertEqual(dialog.Destroy.call_count, 2)
 
 	def test_cancelled_question_does_not_open_a_dialog(self):
 		controllerClass, _sessionClass = loadController()

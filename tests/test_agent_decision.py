@@ -114,6 +114,17 @@ class AgentDecisionParsingTestCase(unittest.TestCase):
 		with self.assertRaises(_ApiError):
 			self._parse(finished="sometimes")
 
+	def test_custom_tools_keep_normalized_aliases_and_coordinate_pairs(self):
+		action = self._parse(
+			action="drag_to", x=[100, 200], y=None, destination_x=[800, 200], coordinate_space="image"
+		).action
+		self.assertEqual(action.name, "drag_and_drop")
+		self.assertEqual(action.arguments, {"x": 100, "y": 200, "destination_x": 800, "destination_y": 200})
+
+	def test_missing_text_does_not_become_a_request_to_clear_the_field(self):
+		self.assertNotIn("text", self._parse(action="type").action.arguments)
+		self.assertEqual(self._parse(action="type", text="").action.arguments["text"], "")
+
 
 if __name__ == "__main__":
 	unittest.main()

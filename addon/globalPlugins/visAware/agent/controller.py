@@ -90,6 +90,7 @@ class AgentController:
 			self._taskCues,
 			onDone=self._onAgentDone,
 			askUser=self.askUser,
+			confirm=self.confirm,
 		)
 		self._agentSession.start()
 
@@ -119,7 +120,10 @@ class AgentController:
 		self._agentSession = None
 		return False
 
-	def askUser(self, question: str, cancelEvent: Event) -> str | None:
+	def confirm(self, question: str, cancelEvent: Event) -> bool:
+		return self.askUser(question, cancelEvent, confirmation=True) == "yes"
+
+	def askUser(self, question: str, cancelEvent: Event, *, confirmation: bool = False) -> str | None:
 		doneEvent = Event()
 		result: dict[str, str | None] = {"answer": None}
 
@@ -130,14 +134,22 @@ class AgentController:
 			dialog = None
 			gui.mainFrame.prePopup()
 			try:
-				dialog = wx.TextEntryDialog(
-					gui.mainFrame,
-					question,
-					# Translators: Title for the AI agent command dialog.
-					_("Vis Aware Agent"),
-				)
+				# Translators: Title for the AI agent command dialog.
+				title = _("Vis Aware Agent")
+				if confirmation:
+					dialog = wx.MessageDialog(
+						gui.mainFrame, question, title, wx.YES_NO | wx.NO_DEFAULT | wx.ICON_WARNING
+					)
+				else:
+					dialog = wx.TextEntryDialog(gui.mainFrame, question, title)
 				self._questionDialog = dialog
-				if dialog.ShowModal() == wx.ID_OK and not cancelEvent.is_set():
+				response = dialog.ShowModal()
+				if cancelEvent.is_set():
+					return
+				if confirmation:
+					if response == wx.ID_YES:
+						result["answer"] = "yes"
+				elif response == wx.ID_OK:
 					result["answer"] = dialog.GetValue().strip()
 			finally:
 				if self._questionDialog is dialog:

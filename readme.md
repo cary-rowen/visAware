@@ -136,6 +136,18 @@ drag and drop, navigate, and wait. It can also ask you for information when
 needed. Actions are not confirmed one by one, so monitor the session and stop
 it when necessary.
 
+If the foreground window changes, moves or resizes while AI Agent is planning
+an action, it checks the updated screen before continuing. The agent can still
+switch windows and interact with controls on other monitors.
+If the active window changes unexpectedly during text entry, the agent stops
+typing and checks the screen again. A change of window does not undo input
+already sent.
+
+With OpenAI, the agent includes a fresh screenshot after you answer a question.
+If OpenAI requests a safety check, the agent asks whether to continue. Choosing
+No stops the session. The success sound is reserved for an explicit success
+report. A plain text reply is read with an information sound.
+
 Each AI Agent step sends a full-screen screenshot to the selected service. The
 screenshot may include content from other windows. Avoid running AI Agent while
 sensitive information is visible on the screen.

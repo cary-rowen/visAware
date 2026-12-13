@@ -188,6 +188,8 @@ def getApiErrorMessage(response: dict[str, Any]) -> str | None:
 def validateCompletion(
 	response: dict[str, Any],
 	allowedFinishReasons: set[str] = SUPPORTED_FINISH_REASONS,
+	*,
+	allowToolCallsOnStop: bool = False,
 ) -> tuple[dict[str, Any], dict[str, Any]]:
 	"""Validates one non-streaming Chat Completion and returns choice/message."""
 	apiError = getApiErrorMessage(response)
@@ -213,7 +215,7 @@ def validateCompletion(
 		raise ApiError(_MALFORMED_COMPLETION_MESSAGE)
 	if finishReason == "tool_calls" and not toolCalls:
 		raise ApiError(_MALFORMED_COMPLETION_MESSAGE)
-	if finishReason != "tool_calls" and toolCalls:
+	if finishReason != "tool_calls" and toolCalls and not (allowToolCallsOnStop and finishReason == "stop"):
 		raise ApiError(_MALFORMED_COMPLETION_MESSAGE)
 	return choice, message
 

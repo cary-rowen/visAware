@@ -22,11 +22,12 @@ from ..cues import CueType
 from .actions import (
 	ActionExecutionError,
 	AgentAction,
-	NORMALIZED_SCALE,
 	captureScreen,
 	executeAction,
 	getActiveAgentWindow,
 	getForegroundWindowInfo,
+	isScreenshotCurrent,
+	waitSeconds,
 	releaseHeldInputs,
 )
 from .client import createAgentClient
@@ -34,6 +35,7 @@ from .decision import AgentDecision
 
 if TYPE_CHECKING:
 	from .._taskCues import TaskCueManager
+	from .actions import ActionResult, BoundWindow, Screenshot
 
 addonHandler.initTranslation()
 
@@ -44,6 +46,17 @@ ACTION_FAILURE_LIMIT = 3
 WAIT_FOR_CHANGE_POLL_SECONDS = 0.25
 REQUEST_THREAD_JOIN_TIMEOUT_SECONDS = 0.2
 AskUserCallback = Callable[[str, Event], str | None]
+ConfirmCallback = Callable[[str, Event], bool]
+_WAIT_ACTIONS = ("wait", "wait_5_seconds", "wait_for_change")
+_PASSIVE_ACTIONS = (
+	*_WAIT_ACTIONS,
+	"key_down",
+	"key_up",
+	"mouse_down",
+	"mouse_up",
+	"left_mouse_down",
+	"left_mouse_up",
+)
 
 
 class AgentSession:
@@ -53,12 +66,14 @@ class AgentSession:
 		taskCues: TaskCueManager,
 		onDone: Callable[["AgentSession"], None] | None = None,
 		askUser: AskUserCallback | None = None,
+		confirm: ConfirmCallback | None = None,
 	) -> None:
 		self.goal = goal
 		self._taskCues = taskCues
 		self._cueHandle: Event | None = None
 		self._onDone = onDone
 		self._askUser = askUser
+		self._confirm = confirm
 		self._cancelEvent = Event()
 		self._thread: Thread | None = None
 		self._requestThread: Thread | None = None
@@ -99,7 +114,7 @@ class AgentSession:
 				activeWindow = getActiveAgentWindow()
 				log.info(f"Agent step {stepIndex}/{MAX_STEPS}: capturing screen.")
 				screenshot = captureScreen(activeWindow, quality=client.imageQuality)
-				screenChanged = None
+				self._checkCancelled()
 				if lastDigest:
 					screenChanged = screenshot.digest != lastDigest
 					windowKey = _windowKey(screenshot.window)
@@ -119,8 +134,10 @@ class AgentSession:
 							unchangedCount,
 						),
 					)
-				if screenshot.digest == lastDigest:
-					unchangedCount += 1
+					if screenChanged or windowChanged:
+						unchangedCount = 0
+					elif previousActionName not in (*_PASSIVE_ACTIONS, "refresh"):
+						unchangedCount += 1
 				else:
 					unchangedCount = 0
 				lastDigest = screenshot.digest
@@ -147,17 +164,30 @@ class AgentSession:
 					f"actions={','.join(action.name for action in actions) or None}, "
 					f"message={decision.message!r}",
 				)
-				if decision.status == "finish":
-					self._taskCues.play(CueType.SUCCESS)
+				if decision.confirmation:
+					releaseHeldInputs()
+					self._taskCues.play(CueType.QUESTION)
+					if not self._confirm or not self._confirm(decision.confirmation, self._cancelEvent):
+						raise CancellationError("Agent action declined.", self._cancelEvent)
+					self._checkCancelled()
+					client.acknowledgeSafetyChecks()
+				if decision.status in ("finish", "failed", "unverified"):
+					cue = {"finish": CueType.SUCCESS, "failed": CueType.ERROR, "unverified": CueType.INFO}
+					self._taskCues.play(cue[decision.status])
 					self._message(decision.message or _("Agent finished."))
 					return
+				if decision.status == "refresh":
+					previousActionName = "refresh"
+					continue
 				if decision.status == "ask_user":
+					releaseHeldInputs()
 					if self._handleUserQuestion(
 						decision.message or _("Agent needs more information."),
 						history,
 					):
 						boundWindow = self._getReboundWindow(boundWindow)
 						previousActionName = "ask_user"
+						lastDigest = ""
 						continue
 					return
 				if not actions:
@@ -165,13 +195,37 @@ class AgentSession:
 					self._taskCues.play(CueType.ERROR)
 					self._message(_("Agent did not return an action."))
 					return
-				self._taskCues.play(CueType.ACTION)
-				executedActions = []
+				executedActions: list[AgentAction] = []
+				skippedStale = False
 				for action in actions:
+					self._checkCancelled()
+					releaseOnly = action.name == "key_up" or (
+						action.name in ("mouse_up", "left_mouse_up")
+						and "x" not in action.arguments
+						and "y" not in action.arguments
+					)
+					if (
+						not releaseOnly
+						and action.name not in _WAIT_ACTIONS
+						and not isScreenshotCurrent(screenshot)
+					):
+						releaseHeldInputs()
+						log.info("Agent foreground or desktop changed. Refreshing before further input.")
+						history.append(
+							f"Window or desktop changed. Skipped {action.name} and remaining actions. "
+							+ "Held inputs released. Re-evaluate the new screenshot."
+						)
+						lastDigest = ""
+						skippedStale = True
+						break
+					if not executedActions:
+						self._taskCues.play(CueType.ACTION)
 					self._message(_formatActionProgress(action, action.message or decision.message))
 					try:
-						self._executeAction(action, screenshot, client.imageQuality, stepIndex)
+						result = self._executeAction(action, screenshot, client.imageQuality)
 					except ActionExecutionError as e:
+						self._checkCancelled()
+						releaseHeldInputs()
 						actionFailureCount += 1
 						log.warning("Agent action failed; asking model to recover.", exc_info=True)
 						history.append(_formatFailureHistoryEntry(action, e))
@@ -181,17 +235,24 @@ class AgentSession:
 						lastDigest = ""
 						break
 					executedActions.append(action)
-					history.append(_formatHistoryEntry(stepIndex, action, screenshot))
-					previousActionName = action.name
+					history.append(_formatHistoryEntry(stepIndex, action, result))
 				else:
 					actionFailureCount = 0
+				if executedActions:
+					previousActionName = _primaryExecutedActionName(executedActions)
 				if len(executedActions) != len(actions):
+					if executedActions and skippedStale:
+						actionFailureCount = 0
+						if _needsDelay(executedActions):
+							self._sleepAfterAction()
+						self._message(_("Checking result."))
+						boundWindow = self._getReboundWindow(boundWindow)
 					continue
 				if decision.finishAfterAction:
 					history.append(
 						"The previous action was marked final. Verify completion before finishing.",
 					)
-				if executedActions[-1].name not in ("wait", "wait_for_change"):
+				if _needsDelay(executedActions):
 					self._sleepAfterAction()
 				self._message(_("Checking result."))
 				boundWindow = self._getReboundWindow(boundWindow)
@@ -221,7 +282,7 @@ class AgentSession:
 		if self._cancelEvent.is_set():
 			raise CancellationError("Agent session was cancelled.", self._cancelEvent)
 
-	def _requestNextAction(self, client, screenshot, history: list[str]) -> AgentDecision:
+	def _requestNextAction(self, client, screenshot: Screenshot, history: list[str]) -> AgentDecision:
 		self._checkCancelled()
 		doneEvent = Event()
 		result: dict[str, AgentDecision | Exception] = {}
@@ -287,33 +348,39 @@ class AgentSession:
 		history.append(f"User answered: {answer}")
 		return True
 
-	def _executeAction(self, action: AgentAction, screenshot, imageQuality: int, stepIndex: int) -> None:
+	def _executeAction(
+		self, action: AgentAction, screenshot: Screenshot, imageQuality: int
+	) -> ActionResult | None:
 		if action.name == "wait":
-			self._sleepForSeconds(float(action.arguments.get("seconds") or 5))
+			self._sleepForSeconds(waitSeconds(action.arguments))
 			return
 		if action.name == "wait_for_change":
 			changed = self._waitForScreenChange(
 				screenshot,
-				float(action.arguments.get("seconds") or 5),
+				waitSeconds(action.arguments),
 				imageQuality,
-				stepIndex,
 			)
 			action.arguments["screen_changed"] = changed
 			return
-		executeAction(action, screenshot, checkCancelled=self._checkCancelled)
+		return executeAction(action, screenshot, checkCancelled=self._checkCancelled)
 
-	def _waitForScreenChange(self, screenshot, seconds: float, imageQuality: int, stepIndex: int) -> bool:
-		deadline = time.time() + max(0.0, seconds)
+	def _waitForScreenChange(self, screenshot: Screenshot, seconds: float, imageQuality: int) -> bool:
+		deadline = time.monotonic() + max(0.0, seconds)
 		checkCount = 0
 		while True:
-			remaining = deadline - time.time()
+			self._checkCancelled()
+			remaining = deadline - time.monotonic()
 			if remaining <= 0:
 				log.info(f"Agent wait_for_change ended: changed=False, checks={checkCount}")
 				return False
-			self._checkCancelled()
-			time.sleep(min(WAIT_FOR_CHANGE_POLL_SECONDS, remaining))
+			self._sleepForSeconds(min(WAIT_FOR_CHANGE_POLL_SECONDS, remaining))
 			activeWindow = getActiveAgentWindow()
-			newScreenshot = captureScreen(activeWindow, quality=imageQuality)
+			try:
+				newScreenshot = captureScreen(activeWindow, quality=imageQuality)
+			except ActionExecutionError as e:
+				# Retrying a model action cannot fix a failed screen capture.
+				raise ApiError(str(e)) from e
+			self._checkCancelled()
 			checkCount += 1
 			changed = newScreenshot.digest != screenshot.digest
 			log.info(
@@ -328,15 +395,10 @@ class AgentSession:
 		self._sleepForSeconds(ACTION_DELAY_SECONDS)
 
 	def _sleepForSeconds(self, seconds: float) -> None:
-		endTime = time.time() + max(0.0, seconds)
-		while True:
-			remaining = endTime - time.time()
-			if remaining <= 0:
-				return
-			self._checkCancelled()
-			time.sleep(min(0.05, remaining))
+		self._cancelEvent.wait(max(0.0, seconds))
+		self._checkCancelled()
 
-	def _getReboundWindow(self, previousWindow):
+	def _getReboundWindow(self, previousWindow: BoundWindow) -> BoundWindow:
 		newWindow = getForegroundWindowInfo()
 		if (
 			newWindow.hwnd != previousWindow.hwnd
@@ -363,31 +425,36 @@ def _decisionActions(decision: AgentDecision) -> list[AgentAction]:
 	return []
 
 
-def _formatHistoryEntry(stepIndex: int, action: AgentAction, screenshot) -> str:
+def _primaryExecutedActionName(actions: list[AgentAction]) -> str:
+	for action in reversed(actions):
+		if action.name not in _PASSIVE_ACTIONS:
+			return action.name
+	return actions[-1].name
+
+
+def _needsDelay(actions: list[AgentAction]) -> bool:
+	for action in reversed(actions):
+		if action.name != "key_up":
+			return action.name not in (*_WAIT_ACTIONS, "mouse_down", "left_mouse_down", "key_down")
+	return True
+
+
+def _formatHistoryEntry(stepIndex: int, action: AgentAction, result: ActionResult | None) -> str:
 	args = action.arguments
 	if action.name == "type_text_at":
 		summary = (
 			f"type_text_at: textLength={len(str(args.get('text') or ''))}, "
 			f"pressEnter={bool(args.get('press_enter', False))}"
 		)
-	elif action.name in ("click_at", "double_click_at", "right_click_at"):
-		summary = (
-			f"{action.name}: x={args.get('x')}, y={args.get('y')}, "
-			f"{_formatActionScreenDetails(action, screenshot)}, message={action.message}"
-		)
-	elif action.name in ("drag_and_drop", "drag_by"):
-		summary = (
-			f"{action.name}: x={args.get('x')}, y={args.get('y')}, "
-			f"destination=({args.get('destination_x')}, {args.get('destination_y')}), "
-			f"delta=({args.get('delta_x')}, {args.get('delta_y')}), "
-			f"{_formatDragScreenDistance(action, screenshot)}"
-		)
-	elif action.name in ("hover_at", "mouse_down", "mouse_up"):
-		summary = (
-			f"{action.name}: x={args.get('x')}, y={args.get('y')}, "
-			f"{_formatActionScreenDetails(action, screenshot)}, message={action.message}"
-		)
-	elif action.name in ("key_combination", "press_key", "hotkey"):
+	elif action.name in ("drag_and_drop", "drag_by", "drag_path"):
+		summary = f"{action.name}: {_formatDragScreenDistance(result)}"
+	elif result is not None:
+		summary = f"{action.name}: screenPoint={result.end or 'unknown'}, message={action.message}"
+		if action.name in ("scroll_at", "scroll_document", "scroll"):
+			summary += (
+				f", direction={args.get('direction', 'down')}, magnitude={args.get('magnitude', 'default')}"
+			)
+	elif action.name in ("key_combination", "press_key", "hotkey", "key_down", "key_up"):
 		summary = f"{action.name}: keys={args.get('keys') or args.get('key') or ''}"
 	elif action.name == "wait_for_change":
 		summary = (
@@ -395,64 +462,25 @@ def _formatHistoryEntry(stepIndex: int, action: AgentAction, screenshot) -> str:
 		)
 	else:
 		summary = f"{action.name}: {action.message}"
+	if "x" in args and "y" in args and action.name != "type_text_at":
+		space = args.get("coordinate_space", "normalized")
+		summary += f", requested {space} point=({args['x']}, {args['y']})"
 	return f"{stepIndex}. Action performed. Checking result. Previous action: {summary}"
 
 
-def _formatActionScreenDetails(action: AgentAction, screenshot) -> str:
-	args = action.arguments
-	try:
-		point = _normalizedPointToScreen(screenshot, args.get("x"), args.get("y"))
-	except (TypeError, ValueError):
-		return "screenPoint=unknown"
-	return f"screenPoint=({point[0]}, {point[1]})"
-
-
-def _formatDragScreenDistance(action: AgentAction, screenshot) -> str:
-	args = action.arguments
-	try:
-		startX, startY = _normalizedPointToScreen(
-			screenshot,
-			args.get("x"),
-			args.get("y"),
-		)
-		if action.name == "drag_by":
-			deltaX = round(float(args.get("delta_x") or 0))
-			deltaY = round(float(args.get("delta_y") or 0))
-			endX = startX + deltaX
-			endY = startY + deltaY
-		else:
-			endX, endY = _normalizedPointToScreen(
-				screenshot,
-				args.get("destination_x"),
-				args.get("destination_y"),
-			)
-	except (TypeError, ValueError):
+def _formatDragScreenDistance(result: ActionResult | None) -> str:
+	if result is None or result.start is None or result.end is None:
 		return "screenDistance=unknown"
+	startX, startY = result.start
+	endX, endY = result.end
 	return (
 		f"screenStart=({startX}, {startY}), screenEnd=({endX}, {endY}), "
 		f"screenDelta=({endX - startX}, {endY - startY})"
 	)
 
 
-def _normalizedPointToScreen(screenshot, xValue, yValue) -> tuple[int, int]:
-	x = min(max(int(float(xValue)), 0), NORMALIZED_SCALE)
-	y = min(max(int(float(yValue)), 0), NORMALIZED_SCALE)
-	return (
-		screenshot.screenLeft
-		+ min(
-			int(x * screenshot.screenWidth / NORMALIZED_SCALE),
-			max(screenshot.screenWidth - 1, 0),
-		),
-		screenshot.screenTop
-		+ min(
-			int(y * screenshot.screenHeight / NORMALIZED_SCALE),
-			max(screenshot.screenHeight - 1, 0),
-		),
-	)
-
-
-def _windowKey(window) -> tuple[str, str]:
-	return str(window.appName or ""), str(window.title or "")
+def _windowKey(window: BoundWindow) -> tuple[int, int]:
+	return window.hwnd, window.processID
 
 
 def _formatObservationHistoryEntry(
@@ -462,20 +490,15 @@ def _formatObservationHistoryEntry(
 	unchangedCount: int,
 ) -> str:
 	windowText = "foreground window changed" if windowChanged else "foreground window stayed the same"
-	if actionName in ("drag_and_drop", "drag_by"):
-		if screenChanged:
-			return (
-				f"Observation after drag: full screenshot changed and {windowText}, "
-				"but the task has not visibly finished. "
-				"The change may be unrelated page motion, animation, or a refreshed state. "
-				"Re-estimate the draggable center, target position, and relative offset from the current "
-				"screenshot instead of repeating the same start point and distance."
-			)
+	if actionName in ("drag_and_drop", "drag_by", "drag_path"):
+		change = "full screenshot changed" if screenChanged else "no visible screen change"
 		return (
-			f"Observation after drag: no visible screen change and {windowText}. "
-			"The handle may not have been grabbed; "
-			"use the exact visible handle center or a different drag strategy."
+			f"Observation after drag: {change} and {windowText}. "
+			"Check the actual control position or value against the goal. If already correct, finish. "
+			"Otherwise re-estimate the handle center and remaining distance from the current screenshot."
 		)
+	if actionName in (*_PASSIVE_ACTIONS, "ask_user", "refresh"):
+		return f"Observation after {actionName}: screenChanged={screenChanged}, {windowText}."
 	if (
 		actionName
 		in (
@@ -508,9 +531,9 @@ def _formatObservationHistoryEntry(
 
 def _formatFailureHistoryEntry(action: AgentAction, error: Exception) -> str:
 	return (
-		f"Previous action failed: action={action.name}, "
-		f"args={action.arguments!r}, error={error}. "
-		"Return a different valid action. If the action needs coordinates, include x and y as integers 0-1000."
+		f"Previous action failed: action={action.name}, error={str(error).rstrip('.')}. "
+		"Remaining actions were skipped and held inputs released. Check the screenshot and retry "
+		"with valid parameters in the tool's coordinate system."
 	)
 
 

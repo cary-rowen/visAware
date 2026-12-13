@@ -7,7 +7,8 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Any
+import math
+from typing import Any, cast
 
 import addonHandler
 
@@ -200,6 +201,7 @@ class AgentDecision:
 	action: AgentAction | None = None
 	actions: list[AgentAction] | None = None
 	finishAfterAction: bool = False
+	confirmation: str = ""
 
 
 def parseAgentDecision(data: dict[str, Any], providerName: str) -> AgentDecision:
@@ -221,15 +223,17 @@ def parseAgentDecision(data: dict[str, Any], providerName: str) -> AgentDecision
 	arguments = {
 		key: value
 		for key, value in data.items()
-		if key not in {"status", "message", "action", "finished"} and value is not None
+		if key in AGENT_ACTION_SCHEMA["properties"]
+		and key not in {"status", "message", "action", "finished"}
+		and value is not None
 	}
 	_normalizeCoordinateArguments(arguments)
 	_normalizeScalarArguments(arguments, ("delta_x", "delta_y"))
 	for name, default in (("press_enter", False), ("clear_before_typing", True)):
 		if name in arguments:
 			arguments[name] = _normalizeBoolean(arguments[name], default, providerName)
-	if normalizedActionName == "type_text_at":
-		text = str(arguments.get("text") or "")
+	if normalizedActionName == "type_text_at" and isinstance(arguments.get("text"), str):
+		text = arguments["text"]
 		hasTrailingNewline = text.endswith(("\r", "\n"))
 		arguments["press_enter"] = arguments.get("press_enter", False) or hasTrailingNewline
 		if text.endswith("\r\n"):
@@ -289,15 +293,18 @@ def _pointFromCoordinateList(xValue: Any, yValue: Any) -> tuple[Any, Any] | None
 def _coordinateScalar(value: Any) -> Any:
 	if not isinstance(value, list | tuple):
 		return value
-	values = []
-	for item in value:
+	values: list[float] = []
+	for item in cast(list[Any] | tuple[Any, ...], value):
 		try:
-			values.append(float(item))
-		except (TypeError, ValueError):
-			pass
+			number = float(item)
+		except (TypeError, ValueError, OverflowError):
+			return None
+		if isinstance(item, bool) or not math.isfinite(number):
+			return None
+		values.append(number)
 	if not values:
 		return value
-	return int(sum(values) / len(values))
+	return sum(values) / len(values)
 
 
 def _normalizeScalarArguments(arguments: dict[str, Any], names: tuple[str, ...]) -> None:

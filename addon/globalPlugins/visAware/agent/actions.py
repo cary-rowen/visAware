@@ -8,16 +8,17 @@ from __future__ import annotations
 
 import base64
 from collections.abc import Callable, Iterator
+import contextlib
+from contextlib import AbstractContextManager
 import ctypes
 from ctypes import wintypes
 from dataclasses import dataclass
 import hashlib
 import io
 import math
-import re
-from threading import Event
+from threading import Event, Lock
 import time
-from typing import Any
+from typing import Any, cast
 
 import addonHandler
 import api
@@ -50,18 +51,14 @@ SM_CXVIRTUALSCREEN = 78
 SM_CYVIRTUALSCREEN = 79
 SM_CXSCREEN = 0
 SM_CYSCREEN = 1
-VK_BACK = 0x08
-VK_RETURN = 0x0D
-VK_CONTROL = 0x11
-VK_END = 0x23
-VK_V = 0x56
 TEXT_CLEAR_BACKSPACE_COUNT = 30
 CLIPBOARD_RETRY_COUNT = 3
 CLIPBOARD_RETRY_DELAY_SECONDS = 0.05
 GMEM_MOVEABLE = 0x0002
 _clipboardApisInitialized = False
 _heldKeyGestures: dict[str, keyboardHandler.KeyboardInputGesture] = {}
-_leftMouseHeld = False
+_heldMouseUp: int | None = None
+_inputLock = Lock()
 CheckCancelled = Callable[[], None]
 
 
@@ -74,6 +71,12 @@ class AgentAction:
 	name: str
 	arguments: dict[str, Any]
 	message: str = ""
+
+
+@dataclass
+class ActionResult:
+	end: tuple[int, int] | None
+	start: tuple[int, int] | None = None
 
 
 @dataclass
@@ -108,11 +111,23 @@ class _ClipboardFormatData:
 	data: bytes
 
 
-def formatScreenshotPromptContext(screenshot: Screenshot) -> str:
-	left, top, right, bottom = _normalizedWindowBounds(screenshot)
+def formatScreenshotPromptContext(screenshot: Screenshot, *, imagePixels: bool = False) -> str:
 	window = screenshot.window
 	title = " ".join(window.title.split())
 	titleText = f"Foreground window title: {title[:160]!r}. " if title else ""
+	if imagePixels:
+		imgLeft, imgTop, imgRight, imgBottom = _imageWindowBounds(screenshot)
+		return (
+			f"Screenshot size: {screenshot.width}x{screenshot.height}. {titleText}"
+			f"Foreground screenshot bounds (image pixels): "
+			f"left={imgLeft}, top={imgTop}, right={imgRight}, bottom={imgBottom}. "
+			f"Measured screen positions use desktop pixels. Screenshot origin on desktop: "
+			f"({screenshot.screenLeft}, {screenshot.screenTop}), extent: "
+			f"{screenshot.screenWidth}x{screenshot.screenHeight}. "
+			f"Foreground desktop bounds: left={window.left}, top={window.top}, "
+			f"right={window.left + window.width}, bottom={window.top + window.height}."
+		)
+	left, top, right, bottom = _normalizedWindowBounds(screenshot)
 	return (
 		f"Screenshot is full screen ({screenshot.screenWidth}x{screenshot.screenHeight}). "
 		f"{titleText}"
@@ -152,6 +167,24 @@ def getActiveAgentWindow() -> BoundWindow:
 	return getForegroundWindowInfo()
 
 
+def isScreenshotCurrent(screenshot: Screenshot) -> bool:
+	window = screenshot.window
+	if _getDesktopBounds() != (
+		screenshot.screenLeft,
+		screenshot.screenTop,
+		screenshot.screenWidth,
+		screenshot.screenHeight,
+	):
+		return False
+	active = getForegroundWindowInfo()
+	return (
+		active.hwnd == window.hwnd
+		and active.processID == window.processID
+		and (active.left, active.top, active.width, active.height)
+		== (window.left, window.top, window.width, window.height)
+	)
+
+
 def captureScreen(window: BoundWindow, quality: int = JPEG_QUALITY) -> Screenshot:
 	if not wx.IsMainThread():
 		return _callOnMainThread(_captureScreenOnMainThread, window, quality)
@@ -172,11 +205,10 @@ def _captureScreenOnMainThread(window: BoundWindow, quality: int = JPEG_QUALITY)
 		f"title={window.title!r}, screenBounds={bbox}, foregroundBounds="
 		f"({window.left}, {window.top}, {window.width}, {window.height}), quality={quality}",
 	)
-	from contentRecog import RecogImageInfo
-
 	from .._screenCapture import (
 		ScreenCaptureError,
 		captureNvdaPixels,
+		createScreenImageInfo,
 		hasNvdaCapture,
 		imageFromNvdaPixels,
 		isScreenCurtainCaptureSupported,
@@ -186,7 +218,7 @@ def _captureScreenOnMainThread(window: BoundWindow, quality: int = JPEG_QUALITY)
 		imageInfo = None
 		pixels = None
 		if hasNvdaCapture():
-			imageInfo = RecogImageInfo(screenLeft, screenTop, screenWidth, screenHeight, 1)
+			imageInfo = createScreenImageInfo(screenLeft, screenTop, screenWidth, screenHeight, 1)
 			pixels = captureNvdaPixels(imageInfo)
 		elif not isScreenCurtainCaptureSupported():
 			raise ScreenCaptureError("Screen Curtain capture is unavailable in this NVDA version.")
@@ -252,57 +284,63 @@ def executeAction(
 	action: AgentAction,
 	screenshot: Screenshot,
 	checkCancelled: CheckCancelled | None = None,
-) -> None:
+) -> ActionResult | None:
 	if checkCancelled is None:
 		checkCancelled = _checkNotCancelled
 	checkCancelled()
 	name = action.name
 	args = action.arguments
+	result = None
 	log.debug(f"Executing agent action: {name}, args={_safeActionArgsForLog(args)}")
+	if name == "invalid":
+		raise ActionExecutionError(action.message)
 	if name in ("click_at", "click"):
-		_clickAt(screenshot, args, checkCancelled=checkCancelled)
+		result = _clickAt(screenshot, args, checkCancelled=checkCancelled)
 	elif name in ("double_click_at", "double_click"):
-		_clickAt(screenshot, args, clickCount=2, checkCancelled=checkCancelled)
+		result = _clickAt(screenshot, args, clickCount=2, checkCancelled=checkCancelled)
 	elif name in ("triple_click_at", "triple_click"):
-		_clickAt(screenshot, args, clickCount=3, checkCancelled=checkCancelled)
+		result = _clickAt(screenshot, args, clickCount=3, checkCancelled=checkCancelled)
 	elif name in ("right_click_at", "right_click"):
-		_clickAt(screenshot, args, secondary=True, checkCancelled=checkCancelled)
-	elif name in ("middle_click_at", "middle_click"):
-		_clickAt(screenshot, args, middle=True, checkCancelled=checkCancelled)
+		result = _clickAt(screenshot, args, button="secondary", checkCancelled=checkCancelled)
+	elif name in ("middle_click_at", "middle_click", "back_click_at", "forward_click_at"):
+		result = _clickAt(screenshot, args, button=name.split("_")[0], checkCancelled=checkCancelled)
 	elif name in ("hover_at", "move_to", "move"):
-		_moveTo(screenshot, args, checkCancelled)
+		_target = _moveTo(screenshot, args, checkCancelled)
+		result = ActionResult(_cursorPoint())
 	elif name == "type_text_at":
 		_typeTextAt(screenshot, args, checkCancelled)
 	elif name in ("key_combination", "press_key", "hotkey"):
-		_sendKeyCombination(str(args.get("keys") or args.get("key") or ""))
+		_sendKeyCombination(str(args.get("keys") or args.get("key") or ""), checkCancelled)
 	elif name == "key_down":
-		_sendKeyDown(str(args.get("key") or ""))
+		_sendKeyDown(str(args.get("key") or ""), checkCancelled)
 	elif name == "key_up":
-		_sendKeyUp(str(args.get("key") or ""))
+		_sendKeyUp(str(args.get("key") or ""), checkCancelled)
 	elif name in ("scroll_at", "scroll_document", "scroll"):
-		_scroll(screenshot, args, checkCancelled)
-	elif name in ("drag_and_drop", "drag_to"):
-		_dragAndDrop(screenshot, args, checkCancelled)
-	elif name == "drag_by":
-		_dragBy(screenshot, args, checkCancelled)
+		result = _scroll(screenshot, args, checkCancelled)
+	elif name in ("drag_and_drop", "drag_to", "drag_by", "drag_path"):
+		points = _dragPoints(screenshot, action)
+		result = _dragFromScreenPoints(points, screenshot.window.hwnd, checkCancelled)
 	elif name in ("mouse_down", "left_mouse_down"):
-		_moveTo(screenshot, args, checkCancelled)
-		_mouseDown()
+		_target = _moveTo(screenshot, args, checkCancelled)
+		_inputGuard(screenshot.window.hwnd, checkCancelled)()
+		_checkPointer(_target)
+		result = ActionResult(_mouseDown(checkCancelled))
 	elif name in ("mouse_up", "left_mouse_up"):
-		if "x" in args and "y" in args:
-			_moveTo(screenshot, args, checkCancelled)
-		_mouseUp()
+		if "x" in args or "y" in args:
+			_target = _moveTo(screenshot, args, checkCancelled)
+		result = ActionResult(_mouseUp(checkCancelled))
 	elif name in ("wait", "wait_5_seconds"):
-		_sleep(float(args.get("seconds") or 5), checkCancelled)
+		_sleep(waitSeconds(args), checkCancelled)
 	elif name == "go_back":
-		_sendKeyCombination("alt+leftArrow")
+		_sendKeyCombination("alt+leftArrow", checkCancelled)
 	elif name == "go_forward":
-		_sendKeyCombination("alt+rightArrow")
+		_sendKeyCombination("alt+rightArrow", checkCancelled)
 	elif name == "navigate":
-		_navigate(args, checkCancelled)
+		_navigate(args, _inputGuard(screenshot.window.hwnd, checkCancelled))
 	else:
 		raise ActionExecutionError(_("Unsupported agent action: {}").format(name))
 	log.debug(f"Agent action completed: {name}")
+	return result
 
 
 def _checkNotCancelled() -> None:
@@ -310,32 +348,28 @@ def _checkNotCancelled() -> None:
 
 
 def _sleep(seconds: float, checkCancelled: CheckCancelled) -> None:
-	endTime = time.time() + max(0.0, seconds)
+	endTime = time.monotonic() + max(0.0, seconds)
 	while True:
-		remaining = endTime - time.time()
+		checkCancelled()
+		remaining = endTime - time.monotonic()
 		if remaining <= 0:
 			return
-		checkCancelled()
 		time.sleep(min(0.05, remaining))
 
 
 def releaseHeldInputs() -> None:
 	"""Releases keys or mouse buttons pressed by Agent down-only actions."""
-	global _leftMouseHeld
-	for key, gesture in list(_heldKeyGestures.items()):
-		try:
-			_sendGestureKeyEvent(gesture, isDown=False)
-		except Exception:
-			log.debugWarning(f"Could not release held Agent key: {key}", exc_info=True)
-		finally:
-			_heldKeyGestures.pop(key, None)
-	if _leftMouseHeld:
-		try:
-			mouseHandler.executeMouseEvent(winUser.MOUSEEVENTF_LEFTUP, 0, 0)
-		except Exception:
-			log.debugWarning("Could not release held Agent mouse button.", exc_info=True)
-		finally:
-			_leftMouseHeld = False
+	with _inputLock:
+		for key, gesture in list(_heldKeyGestures.items()):
+			try:
+				_sendGestureKeyEvent(gesture, isDown=False)
+				del _heldKeyGestures[key]
+			except Exception:
+				log.debugWarning(f"Could not release held Agent key: {key}", exc_info=True)
+	try:
+		_mouseUp(onlyHeld=True)
+	except Exception:
+		log.debugWarning("Could not release held Agent mouse button.", exc_info=True)
 
 
 def _safeActionArgsForLog(args: dict[str, Any]) -> dict[str, Any]:
@@ -373,36 +407,76 @@ def _getForegroundAppName() -> str:
 		return ""
 
 
+def _number(value: Any) -> float:
+	try:
+		number = float(value)
+	except (TypeError, ValueError, OverflowError) as e:
+		raise ActionExecutionError(_("Invalid agent action parameter.")) from e
+	if isinstance(value, bool) or not math.isfinite(number):
+		raise ActionExecutionError(_("Invalid agent action parameter."))
+	return number
+
+
+def waitSeconds(args: dict[str, Any]) -> float:
+	seconds = _number(args.get("seconds", 5))
+	if not 0 < seconds <= 10:
+		raise ActionExecutionError(_("Invalid agent action parameter."))
+	return seconds
+
+
 def _pointFromArgs(
 	screenshot: Screenshot,
 	args: dict[str, Any],
 	xName: str = "x",
 	yName: str = "y",
 ) -> tuple[int, int]:
-	try:
-		x = int(float(args[xName]))
-		y = int(float(args[yName]))
-	except (KeyError, TypeError, ValueError) as e:
-		raise ActionExecutionError(_("Agent action is missing screen coordinates.")) from e
-	x = min(max(x, 0), NORMALIZED_SCALE)
-	y = min(max(y, 0), NORMALIZED_SCALE)
-	screenX = screenshot.screenLeft + min(
-		int(x * screenshot.screenWidth / NORMALIZED_SCALE),
-		max(screenshot.screenWidth - 1, 0),
+	if args.get(xName) is None or args.get(yName) is None:
+		raise ActionExecutionError(_("Agent action is missing screen coordinates."))
+	x, y = _number(args[xName]), _number(args[yName])
+	if args.get("coordinate_space") == "image":
+		width, height = screenshot.width, screenshot.height
+		valid = 0 <= x < width and 0 <= y < height
+	else:
+		width = height = NORMALIZED_SCALE
+		valid = 0 <= x <= width and 0 <= y <= height
+	if not valid:
+		raise ActionExecutionError(_("Agent coordinates are outside the screenshot."))
+	screenX, screenY = _clampScreenPoint(
+		screenshot,
+		screenshot.screenLeft + round(x * screenshot.screenWidth / width),
+		screenshot.screenTop + round(y * screenshot.screenHeight / height),
 	)
-	screenY = screenshot.screenTop + min(
-		int(y * screenshot.screenHeight / NORMALIZED_SCALE),
-		max(screenshot.screenHeight - 1, 0),
-	)
-	log.info(
-		f"Agent coordinate resolved: normalized=({x}, {y})/{NORMALIZED_SCALE}, "
-		f"screen=({screenX}, {screenY}), screenBounds="
-		f"({screenshot.screenLeft}, {screenshot.screenTop}, {screenshot.screenWidth}, {screenshot.screenHeight}), "
-		f"foregroundBounds=({screenshot.window.left}, {screenshot.window.top}, "
-		f"{screenshot.window.width}, {screenshot.window.height}), "
+	log.debug(
+		f"Agent coordinate resolved: ({x}, {y})/{width}x{height}, screen=({screenX}, {screenY}), "
 		f"insideForeground={_pointInWindow(screenshot.window, screenX, screenY)}",
 	)
 	return screenX, screenY
+
+
+def _imageWindowBounds(screenshot: Screenshot) -> tuple[int, int, int, int]:
+	window = screenshot.window
+	return (
+		_screenScalarToImage(window.left, screenshot.screenLeft, screenshot.screenWidth, screenshot.width),
+		_screenScalarToImage(window.top, screenshot.screenTop, screenshot.screenHeight, screenshot.height),
+		_screenScalarToImage(
+			window.left + window.width,
+			screenshot.screenLeft,
+			screenshot.screenWidth,
+			screenshot.width,
+		),
+		_screenScalarToImage(
+			window.top + window.height,
+			screenshot.screenTop,
+			screenshot.screenHeight,
+			screenshot.height,
+		),
+	)
+
+
+def _screenScalarToImage(value: int, origin: int, screenSize: int, imageSize: int) -> int:
+	if screenSize <= 0 or imageSize <= 0:
+		return 0
+	return min(max(round((value - origin) * imageSize / screenSize), 0), imageSize)
 
 
 def _normalizedWindowBounds(screenshot: Screenshot) -> tuple[int, int, int, int]:
@@ -416,9 +490,7 @@ def _normalizedWindowBounds(screenshot: Screenshot) -> tuple[int, int, int, int]
 
 
 def _screenScalarToNormalized(value: int, origin: int, size: int) -> int:
-	if size <= 0:
-		return 0
-	return min(max(round((value - origin) * NORMALIZED_SCALE / size), 0), NORMALIZED_SCALE)
+	return _screenScalarToImage(value, origin, size, NORMALIZED_SCALE)
 
 
 def _pointInWindow(window: BoundWindow, x: int, y: int) -> bool:
@@ -432,13 +504,13 @@ def _moveTo(
 ) -> tuple[int, int]:
 	checkCancelled()
 	x, y = _pointFromArgs(screenshot, args)
-	if _leftMouseHeld:
+	if _heldMouseUp is not None:
 		try:
 			startX, startY = winUser.getCursorPos()
 		except Exception:
 			startX, startY = x, y
 		log.info(f"Agent mouse move while held: start=({startX}, {startY}), end=({x}, {y})")
-		_dragMouseTo(startX, startY, x, y, checkCancelled)
+		_dragMouseTo([(startX, startY), (x, y)], checkCancelled)
 	else:
 		log.info(f"Agent mouse move: target=({x}, {y})")
 		winUser.setCursorPos(x, y)
@@ -446,67 +518,94 @@ def _moveTo(
 	return x, y
 
 
+def _checkPointer(target: tuple[int, int]) -> tuple[int, int]:
+	position = _cursorPoint()
+	if position is None or max(abs(a - b) for a, b in zip(target, position)) > 1:
+		# Translators: The user or system moved the pointer before an Agent mouse action.
+		raise ActionExecutionError(_("The pointer moved. Checking the screen again."))
+	return position
+
+
 def _clickAt(
 	screenshot: Screenshot,
 	args: dict[str, Any],
 	clickCount: int = 1,
-	secondary: bool = False,
-	middle: bool = False,
+	button: str = "primary",
 	checkCancelled: CheckCancelled = _checkNotCancelled,
-) -> None:
-	targetX, targetY = _moveTo(screenshot, args, checkCancelled)
-	buttonName = _clickButtonName(secondary, middle)
-	log.info(
-		f"Agent mouse click sequence: button={buttonName}, count={clickCount}, target=({targetX}, {targetY})",
-	)
+) -> ActionResult:
+	target = _moveTo(screenshot, args, checkCancelled)
+	_inputGuard(screenshot.window.hwnd, checkCancelled)()
+	if args.get("double_click"):
+		clickCount = 2
+	position = None
 	for index in range(clickCount):
 		checkCancelled()
-		try:
-			actualX, actualY = winUser.getCursorPos()
-		except Exception:
-			actualX, actualY = targetX, targetY
-		log.info(
-			f"Agent mouse click: button={buttonName}, index={index + 1}/{clickCount}, "
-			f"position=({actualX}, {actualY})",
-		)
-		_clickMouseButton(secondary, middle, checkCancelled)
+		position = _checkPointer(target)
+		log.info(f"Agent mouse click: button={button}, index={index + 1}/{clickCount}, position={position}")
+		_clickMouseButton(button, checkCancelled)
 		if index < clickCount - 1:
 			_sleep(CLICK_SEQUENCE_DELAY_SECONDS, checkCancelled)
+	return ActionResult(position)
 
 
-def _clickButtonName(secondary: bool, middle: bool) -> str:
-	if middle:
-		return "middle"
-	if secondary:
-		return "secondary"
-	return "primary"
-
-
-def _clickMouseButton(secondary: bool, middle: bool, checkCancelled: CheckCancelled) -> None:
-	if middle:
-		mouseHandler.executeMouseEvent(winUser.MOUSEEVENTF_MIDDLEDOWN, 0, 0)
+def _clickMouseButton(button: str, checkCancelled: CheckCancelled) -> None:
+	if button == "primary":
+		_mouseDown(checkCancelled)
 		try:
 			_sleep(CLICK_RELEASE_DELAY_SECONDS, checkCancelled)
 		finally:
-			mouseHandler.executeMouseEvent(winUser.MOUSEEVENTF_MIDDLEUP, 0, 0)
-	elif secondary:
+			_mouseUp(onlyHeld=True)
+		return
+	checkCancelled()
+	if button == "secondary":
 		mouseHandler.doSecondaryClick(releaseDelay=CLICK_RELEASE_DELAY_SECONDS)
+		return
+	if button == "middle":
+		down, up, data = winUser.MOUSEEVENTF_MIDDLEDOWN, winUser.MOUSEEVENTF_MIDDLEUP, 0
+	elif button in ("back", "forward"):
+		down, up = winUser.MOUSEEVENTF_XDOWN, winUser.MOUSEEVENTF_XUP
+		data = 1 if button == "back" else 2
 	else:
-		mouseHandler.doPrimaryClick(releaseDelay=CLICK_RELEASE_DELAY_SECONDS)
+		raise ActionExecutionError(_("Invalid agent action parameter."))
+	mouseHandler.executeMouseEvent(down, 0, 0, data=data)
+	try:
+		_sleep(CLICK_RELEASE_DELAY_SECONDS, checkCancelled)
+	finally:
+		mouseHandler.executeMouseEvent(up, 0, 0, data=data)
+
+
+def _inputGuard(hwnd: int, checkCancelled: CheckCancelled) -> CheckCancelled:
+	def check() -> None:
+		checkCancelled()
+		if not hwnd or winUser.getForegroundWindow() != hwnd:
+			# Translators: Input was interrupted because a different window became active.
+			raise ActionExecutionError(_("The input window changed. Checking the screen again."))
+
+	return check
 
 
 def _typeTextAt(screenshot: Screenshot, args: dict[str, Any], checkCancelled: CheckCancelled) -> None:
-	if "x" in args and "y" in args:
+	if not isinstance(args.get("text"), str):
+		raise ActionExecutionError(_("Invalid agent action parameter."))
+	target = screenshot.window.hwnd
+	if "x" in args or "y" in args:
+		point = _pointFromArgs(screenshot, args)
+		from winBindings import user32
+
+		# A click may intentionally activate another window. Identify it before the click.
+		hit = user32.WindowFromPoint(winUser.POINT(*point))
+		target = winUser.getAncestor(hit, winUser.GA_ROOT) if hit else 0
 		_clickAt(screenshot, args, checkCancelled=checkCancelled)
 		_sleep(0.8, checkCancelled)
+	checkInput = _inputGuard(target, checkCancelled)
+	checkInput()
 	if args.get("clear_before_typing", True):
-		_clearTextField(checkCancelled)
-	text = str(args.get("text") or "")
-	if text:
-		_pasteText(text, checkCancelled)
+		_clearTextField(checkInput)
+	if args["text"]:
+		_pasteText(args["text"], checkInput)
 	if args.get("press_enter", False):
-		_sleep(0.5, checkCancelled)
-		_tapVirtualKey(VK_RETURN)
+		_sleep(0.5, checkInput)
+		_sendKeyCombination("enter", checkInput)
 
 
 def _pasteText(text: str, checkCancelled: CheckCancelled) -> None:
@@ -533,27 +632,30 @@ def _pasteText(text: str, checkCancelled: CheckCancelled) -> None:
 
 def _clearTextField(checkCancelled: CheckCancelled) -> None:
 	# ponytail: WeChat-style edit boxes can ignore Ctrl+A; bounded Backspace matches VA's stable path.
-	_tapVirtualKey(VK_END, flags=1)
+	checkCancelled()
+	_sendKeyCombination("end", checkCancelled)
 	_sleep(0.1, checkCancelled)
 	for _index in range(TEXT_CLEAR_BACKSPACE_COUNT):
 		checkCancelled()
-		_tapVirtualKey(VK_BACK)
+		_sendKeyCombination("backspace", checkCancelled)
 		_sleep(0.01, checkCancelled)
 
 
+def _ignoreKeyInjection() -> AbstractContextManager[Any]:
+	ignore = getattr(keyboardHandler, "ignoreInjection", None)
+	if callable(ignore):
+		return cast(AbstractContextManager[Any], ignore())
+	return contextlib.nullcontext()
+
+
+def _sendKeyEvent(vkCode: int, scanCode: int, flags: int) -> None:
+	with _ignoreKeyInjection():
+		winUser.keybd_event(vkCode, scanCode, flags, 0)
+
+
 def _pasteClipboard(checkCancelled: CheckCancelled) -> None:
-	winUser.keybd_event(VK_CONTROL, 0, 0, 0)
-	try:
-		_sleep(0.15, checkCancelled)
-		_tapVirtualKey(VK_V)
-		_sleep(0.15, checkCancelled)
-	finally:
-		winUser.keybd_event(VK_CONTROL, 0, 2, 0)
-
-
-def _tapVirtualKey(vkCode: int, flags: int = 0) -> None:
-	winUser.keybd_event(vkCode, 0, flags, 0)
-	winUser.keybd_event(vkCode, 0, flags | 2, 0)
+	checkCancelled()
+	_sendKeyCombination("control+v", checkCancelled)
 
 
 def _getClipboardText() -> str | None:
@@ -673,18 +775,28 @@ def _setClipboardText(text: str) -> None:
 			time.sleep(CLIPBOARD_RETRY_DELAY_SECONDS)
 
 
-def _sendKeyCombination(keys: str) -> None:
+def _sendKeyCombination(keys: str, checkCancelled: CheckCancelled) -> None:
 	keys = _normalizeKeyCombination(keys)
 	if not keys:
 		raise ActionExecutionError(_("Agent action is missing a key name."))
+	if sum(key not in MODIFIER_KEYS for key in keys.split("+")) > 1:
+		# Translators: A model sent a sequence of keys in a single shortcut.
+		raise ActionExecutionError(_("Use separate key presses for multiple non-modifier keys."))
 	try:
-		keyboardHandler.KeyboardInputGesture.fromName(keys).send()
+		gesture = keyboardHandler.KeyboardInputGesture.fromName(keys)
+	except Exception as e:
+		raise ActionExecutionError(_("Could not press key: {}").format(keys)) from e
+	checkCancelled()
+	try:
+		gesture.send()
 	except Exception as e:
 		raise ActionExecutionError(_("Could not press key: {}").format(keys)) from e
 
 
 def _getKeyGesture(key: str) -> tuple[str, keyboardHandler.KeyboardInputGesture]:
 	key = _normalizeKeyCombination(key)
+	if not key:
+		raise ActionExecutionError(_("Agent action is missing a key name."))
 	if "+" in key:
 		raise ActionExecutionError(_("Agent key down/up only supports a single key."))
 	try:
@@ -694,96 +806,207 @@ def _getKeyGesture(key: str) -> tuple[str, keyboardHandler.KeyboardInputGesture]
 	return key, gesture
 
 
-def _sendKeyDown(key: str) -> None:
+def _sendKeyDown(key: str, checkCancelled: CheckCancelled = _checkNotCancelled) -> None:
 	key, gesture = _getKeyGesture(key)
-	_sendGestureKeyEvent(gesture, isDown=True)
-	_heldKeyGestures[key] = gesture
+	with _inputLock:
+		checkCancelled()
+		_sendGestureKeyEvent(gesture, isDown=True)
+		_heldKeyGestures[key] = gesture
 
 
-def _sendKeyUp(key: str) -> None:
+def _sendKeyUp(key: str, checkCancelled: CheckCancelled) -> None:
 	key, gesture = _getKeyGesture(key)
-	_sendGestureKeyEvent(_heldKeyGestures.pop(key, gesture), isDown=False)
+	with _inputLock:
+		checkCancelled()
+		_sendGestureKeyEvent(_heldKeyGestures.get(key, gesture), isDown=False)
+		_heldKeyGestures.pop(key, None)
 
 
 def _sendGestureKeyEvent(gesture: keyboardHandler.KeyboardInputGesture, isDown: bool) -> None:
+	extended = 1 if gesture.isExtended else 0
 	flag = 0 if isDown else 2
-	winUser.keybd_event(gesture.vkCode, gesture.scanCode, gesture.isExtended + flag, 0)
+	_sendKeyEvent(gesture.vkCode, gesture.scanCode, extended | flag)
 
 
-def _mouseDown() -> None:
-	global _leftMouseHeld
+def _cursorPoint() -> tuple[int, int] | None:
 	try:
 		x, y = winUser.getCursorPos()
+		return x, y
 	except Exception:
-		x = y = None
-	log.info(f"Agent mouse down: position=({x}, {y})")
-	mouseHandler.executeMouseEvent(winUser.MOUSEEVENTF_LEFTDOWN, 0, 0)
-	_leftMouseHeld = True
+		log.debug("Could not read the cursor position.", exc_info=True)
+		return None
 
 
-def _mouseUp() -> None:
-	global _leftMouseHeld
-	try:
-		x, y = winUser.getCursorPos()
-	except Exception:
-		x = y = None
-	log.info(f"Agent mouse up: position=({x}, {y})")
-	mouseHandler.executeMouseEvent(winUser.MOUSEEVENTF_LEFTUP, 0, 0)
-	_leftMouseHeld = False
+def _mouseDown(checkCancelled: CheckCancelled) -> tuple[int, int] | None:
+	global _heldMouseUp
+	position = _cursorPoint()
+	with _inputLock:
+		checkCancelled()
+		if _heldMouseUp is None:
+			buttons = mouseHandler.getLogicalButtonFlags()
+			mouseHandler.executeMouseEvent(buttons.primaryDown, 0, 0)
+			_heldMouseUp = buttons.primaryUp
+	return position
 
 
-def _normalizeKeyCombination(keys: str) -> str:
+def _mouseUp(
+	checkCancelled: CheckCancelled = _checkNotCancelled, *, onlyHeld: bool = False
+) -> tuple[int, int] | None:
+	global _heldMouseUp
+	with _inputLock:
+		checkCancelled()
+		if onlyHeld and _heldMouseUp is None:
+			return None
+		position = _cursorPoint()
+		up = _heldMouseUp or mouseHandler.getLogicalButtonFlags().primaryUp
+		mouseHandler.executeMouseEvent(up, 0, 0)
+		_heldMouseUp = None
+	return position
+
+
+MODIFIER_KEYS = frozenset(
+	{"control", "shift", "alt", "windows", "nvda"}
+	| {side + key for side in ("left", "right") for key in ("Control", "Shift", "Alt", "Windows")}
+)
+
+
+def _splitKeyCombination(keys: str) -> list[str]:
+	if keys == " ":
+		return ["space"]
+	if not keys.strip():
+		return []
+	parts: list[str] = []
+	while keys:
+		if keys.strip() in ("+", "-"):
+			parts.append(keys.strip())
+			break
+		head, sep, tail = keys.partition("-")
+		if sep and "+" not in head and _keyName(head) in MODIFIER_KEYS:
+			parts.append(head.strip())
+			keys = tail
+			continue
+		head, sep, tail = keys.partition("+")
+		if head.strip():
+			parts.append(head.strip())
+		if sep and tail and not tail.strip():
+			parts.append("space")
+			break
+		keys = tail
+	return parts
+
+
+def _keyName(part: str) -> str:
+	if part == "+":
+		return "plus"
+	if len(part) == 1:
+		return part
 	replacements = {
 		"ctrl": "control",
+		"control": "control",
+		"alt": "alt",
+		"option": "alt",
+		"opt": "alt",
+		"shift": "shift",
 		"cmd": "windows",
 		"command": "windows",
 		"meta": "windows",
+		"super": "windows",
 		"win": "windows",
+		"windows": "windows",
 		"esc": "escape",
+		"escape": "escape",
 		"return": "enter",
+		"enter": "enter",
 		"del": "delete",
+		"delete": "delete",
+		"ins": "insert",
+		"insert": "insert",
+		"bs": "backspace",
+		"backspace": "backspace",
 		"spacebar": "space",
+		"space": "space",
 		"pgup": "pageUp",
+		"pageup": "pageUp",
 		"pgdn": "pageDown",
+		"pagedown": "pageDown",
 		"left": "leftArrow",
+		"arrowleft": "leftArrow",
+		"leftarrow": "leftArrow",
 		"right": "rightArrow",
+		"arrowright": "rightArrow",
+		"rightarrow": "rightArrow",
 		"up": "upArrow",
+		"arrowup": "upArrow",
+		"uparrow": "upArrow",
 		"down": "downArrow",
+		"arrowdown": "downArrow",
+		"downarrow": "downArrow",
+		"capslock": "capsLock",
+		"numlock": "numLock",
+		"scrolllock": "scrollLock",
+		"printscreen": "printScreen",
+		"prtsc": "printScreen",
+		"plus": "plus",
+		"minus": "-",
 	}
-	parts = [part.strip() for part in re.split(r"\+", keys.replace(" ", "")) if part.strip()]
-	normalizedParts = []
-	for part in parts:
-		lowered = part.lower()
-		normalizedParts.append(replacements.get(lowered, part))
-	return "+".join(normalizedParts)
+	compact = part.replace(" ", "").replace("_", "").replace("-", "").lower()
+	for side in ("left", "right"):
+		if compact.startswith(side):
+			key = replacements.get(compact[len(side) :])
+			if key in ("shift", "control", "alt", "windows"):
+				return side + key.capitalize()
+	return replacements.get(compact, compact)
 
 
-def _scroll(screenshot: Screenshot, args: dict[str, Any], checkCancelled: CheckCancelled) -> None:
-	if "x" in args and "y" in args:
+def normalizeKeys(keys: str | list[str], *, physical: bool = False) -> list[str]:
+	tokens = [keys] if isinstance(keys, str) else keys
+	parts = [_keyName(part) for token in tokens for part in _splitKeyCombination(token)]
+	modifiers = list(dict.fromkeys(part for part in parts if part in MODIFIER_KEYS))
+	main = [part for part in parts if part not in MODIFIER_KEYS]
+	# VkKeyScanEx adds Shift for uppercase letters. Preserve literal single-character input.
+	if modifiers or physical:
+		main = [part.lower() if len(part) == 1 and part.isascii() else part for part in main]
+	return modifiers + main
+
+
+def _normalizeKeyCombination(keys: str) -> str:
+	return "+".join(normalizeKeys(keys))
+
+
+def _scroll(screenshot: Screenshot, args: dict[str, Any], checkCancelled: CheckCancelled) -> ActionResult:
+	direction = str(args.get("direction", "down")).strip().lower()
+	magnitude = _number(args.get("magnitude", DEFAULT_SCROLL_DELTA))
+	if direction not in {"up", "down", "left", "right"} or not 0 <= magnitude <= 1000:
+		raise ActionExecutionError(_("Invalid agent action parameter."))
+	if "x" in args or "y" in args:
 		targetX, targetY = _moveTo(screenshot, args, checkCancelled)
 	else:
-		targetX = screenshot.screenLeft + screenshot.screenWidth // 2
-		targetY = screenshot.screenTop + screenshot.screenHeight // 2
-		winUser.setCursorPos(
-			targetX,
-			targetY,
-		)
-	direction = str(args.get("direction") or "down").lower()
-	magnitude = int(args.get("magnitude") or DEFAULT_SCROLL_DELTA)
+		window = screenshot.window
+		left = max(window.left, screenshot.screenLeft)
+		top = max(window.top, screenshot.screenTop)
+		right = min(window.left + window.width, screenshot.screenLeft + screenshot.screenWidth)
+		bottom = min(window.top + window.height, screenshot.screenTop + screenshot.screenHeight)
+		if left >= right or top >= bottom:
+			raise ActionExecutionError(_("Agent coordinates are outside the screenshot."))
+		targetX, targetY = (left + right) // 2, (top + bottom) // 2
+		winUser.setCursorPos(targetX, targetY)
 	ticks = max(1, round(max(0, magnitude) / 1000 * (DEFAULT_SCROLL_DELTA / winUser.WHEEL_DELTA)))
 	delta = ticks * winUser.WHEEL_DELTA
-	if direction in ("down", "right"):
+	if direction in ("down", "left"):
 		delta = -delta
 	isVertical = direction not in ("left", "right")
 	log.info(
 		f"Agent mouse scroll: target=({targetX}, {targetY}), direction={direction}, "
 		f"magnitude={magnitude}, ticks={ticks}, totalDelta={delta}, isVertical={isVertical}",
 	)
+	_inputGuard(screenshot.window.hwnd, checkCancelled)()
+	position = _checkPointer((targetX, targetY))
 	for stepDelta in _iterScrollDeltas(delta):
 		checkCancelled()
 		log.debug(f"Agent mouse scroll step: delta={stepDelta}, isVertical={isVertical}")
 		mouseHandler.scrollMouseWheel(stepDelta, isVertical=isVertical)
 		_sleep(SCROLL_STEP_DELAY_SECONDS, checkCancelled)
+	return ActionResult(position)
 
 
 def _iterScrollDeltas(delta: int) -> Iterator[int]:
@@ -795,40 +1018,37 @@ def _iterScrollDeltas(delta: int) -> Iterator[int]:
 		yield stepDelta * sign
 
 
-def _dragAndDrop(screenshot: Screenshot, args: dict[str, Any], checkCancelled: CheckCancelled) -> None:
-	startX, startY = _pointFromArgs(screenshot, args)
-	endX, endY = _pointFromArgs(screenshot, args, "destination_x", "destination_y")
-	_dragFromScreenPoints(
-		startX,
-		startY,
-		endX,
-		endY,
-		f"startNorm=({args.get('x')}, {args.get('y')}), "
-		f"endNorm=({args.get('destination_x')}, {args.get('destination_y')})",
-		checkCancelled,
-	)
-
-
-def _dragBy(screenshot: Screenshot, args: dict[str, Any], checkCancelled: CheckCancelled) -> None:
+def _dragPoints(screenshot: Screenshot, action: AgentAction) -> list[tuple[int, int]]:
+	args = action.arguments
+	if action.name == "drag_path":
+		path = args.get("path")
+		if not isinstance(path, list):
+			raise ActionExecutionError(_("OpenAI returned malformed drag action data."))
+		points: list[tuple[int, int]] = []
+		for item in cast(list[Any], path):
+			if isinstance(item, dict):
+				point = cast(dict[str, Any], item)
+				x, y = point.get("x"), point.get("y")
+			elif isinstance(item, list | tuple):
+				pair = cast(list[Any] | tuple[Any, ...], item)
+				if len(pair) < 2:
+					raise ActionExecutionError(_("OpenAI returned malformed drag action data."))
+				x, y = pair[:2]
+			else:
+				raise ActionExecutionError(_("OpenAI returned malformed drag action data."))
+			points.append(_pointFromArgs(screenshot, {"x": x, "y": y, "coordinate_space": "image"}))
+		if len(points) < 2:
+			raise ActionExecutionError(_("OpenAI returned malformed drag action data."))
+		return points
+	start = _pointFromArgs(screenshot, args)
+	if action.name != "drag_by":
+		return [start, _pointFromArgs(screenshot, args, "destination_x", "destination_y")]
 	if "delta_x" not in args and "delta_y" not in args:
 		raise ActionExecutionError(_("Agent action is missing screen coordinates."))
-	startX, startY = _pointFromArgs(screenshot, args)
-	try:
-		deltaX = int(float(args.get("delta_x") or 0))
-		deltaY = int(float(args.get("delta_y") or 0))
-	except (TypeError, ValueError) as e:
-		raise ActionExecutionError(_("Agent action is missing screen coordinates.")) from e
-	endX = startX + deltaX
-	endY = startY + deltaY
-	endX, endY = _clampScreenPoint(screenshot, endX, endY)
-	_dragFromScreenPoints(
-		startX,
-		startY,
-		endX,
-		endY,
-		f"startNorm=({args.get('x')}, {args.get('y')}), deltaPixels=({deltaX}, {deltaY})",
-		checkCancelled,
-	)
+	deltaX = round(_number(args.get("delta_x", 0)))
+	deltaY = round(_number(args.get("delta_y", 0)))
+	end = _clampScreenPoint(screenshot, start[0] + deltaX, start[1] + deltaY)
+	return [start, end]
 
 
 def _clampScreenPoint(screenshot: Screenshot, x: int, y: int) -> tuple[int, int]:
@@ -839,82 +1059,58 @@ def _clampScreenPoint(screenshot: Screenshot, x: int, y: int) -> tuple[int, int]
 
 
 def _dragFromScreenPoints(
-	startX: int,
-	startY: int,
-	endX: int,
-	endY: int,
-	details: str,
-	checkCancelled: CheckCancelled,
-) -> None:
-	distance = round(math.hypot(endX - startX, endY - startY), 1)
-	steps = _dragStepCount(startX, startY, endX, endY)
-	startTime = time.time()
-	released = False
-	log.info(
-		f"Agent mouse drag: {details}, "
-		f"startScreen=({startX}, {startY}), endScreen=({endX}, {endY}), "
-		f"distance={distance}, steps={steps}",
-	)
+	points: list[tuple[int, int]], hwnd: int, checkCancelled: CheckCancelled
+) -> ActionResult:
+	log.info(f"Agent mouse drag: start={points[0]}, end={points[-1]}, points={len(points)}")
 	checkCancelled()
-	winUser.setCursorPos(startX, startY)
+	winUser.setCursorPos(*points[0])
 	_sleep(DRAG_START_DELAY_SECONDS, checkCancelled)
-	_mouseDown()
+	_inputGuard(hwnd, checkCancelled)()
+	_checkPointer(points[0])
+	start = _mouseDown(checkCancelled)
 	try:
 		_sleep(DRAG_HOLD_DELAY_SECONDS, checkCancelled)
-		_dragMouseTo(startX, startY, endX, endY, checkCancelled)
+		_dragMouseTo(points, checkCancelled)
 		_sleep(DRAG_RELEASE_DELAY_SECONDS, checkCancelled)
 	finally:
-		try:
-			_mouseUp()
-			released = True
-		finally:
-			log.info(
-				f"Agent mouse drag completed: duration={time.time() - startTime:.3f}s, released={released}",
-			)
+		end = _mouseUp(onlyHeld=True)
+	return ActionResult(start=start, end=end)
 
 
-def _dragMouseTo(
+def _dragMouseTo(points: list[tuple[int, int]], checkCancelled: CheckCancelled) -> None:
+	current = points[0]
+	steps = sum(_dragStepCount(*a, *b, len(points) > 2) for a, b in zip(points, points[1:]))
+	delay = DRAG_STEP_DELAY_SECONDS * min(1, DRAG_MAX_STEPS / steps)
+	deadline = time.monotonic()
+	for start, end in zip(points, points[1:]):
+		for target in _iterDragPoints(*start, *end, followPath=len(points) > 2):
+			checkCancelled()
+			if target != current:
+				winUser.setCursorPos(*target)
+				current = target
+				deadline += delay
+				_sleep(min(delay, max(0, deadline - time.monotonic())), checkCancelled)
+
+
+def _iterDragPoints(
 	startX: int,
 	startY: int,
 	endX: int,
 	endY: int,
-	checkCancelled: CheckCancelled,
-) -> None:
-	currentX = startX
-	currentY = startY
-	points = list(_iterDragPoints(startX, startY, endX, endY))
-	for stepIndex, (targetX, targetY) in enumerate(points, start=1):
-		checkCancelled()
-		deltaX = targetX - currentX
-		deltaY = targetY - currentY
-		if deltaX or deltaY:
-			log.debug(
-				f"Agent mouse drag move: step={stepIndex}/{len(points)}, "
-				f"target=({targetX}, {targetY}), delta=({deltaX}, {deltaY})",
-			)
-			winUser.setCursorPos(targetX, targetY)
-			currentX = targetX
-			currentY = targetY
-		_sleep(DRAG_STEP_DELAY_SECONDS, checkCancelled)
-	try:
-		actualX, actualY = winUser.getCursorPos()
-	except Exception:
-		actualX = actualY = None
-	log.info(f"Agent mouse drag reached: intended=({endX}, {endY}), actual=({actualX}, {actualY})")
-
-
-def _iterDragPoints(startX: int, startY: int, endX: int, endY: int) -> Iterator[tuple[int, int]]:
-	steps = _dragStepCount(startX, startY, endX, endY)
+	*,
+	followPath: bool = False,
+) -> Iterator[tuple[int, int]]:
+	steps = _dragStepCount(startX, startY, endX, endY, followPath)
 	deltaX = endX - startX
 	deltaY = endY - startY
 	distance = math.hypot(deltaX, deltaY)
-	curveAmplitude = _dragCurveAmplitude(distance)
+	curveAmplitude = _dragCurveAmplitude(distance) if deltaX and deltaY and not followPath else 0
 	curveSign = -1 if (startX + startY + endX + endY) % 2 else 1
 	perpendicularX = -deltaY / distance if distance else 0
 	perpendicularY = deltaX / distance if distance else 0
 	for stepIndex in range(1, steps + 1):
 		progress = stepIndex / steps
-		easedProgress = progress * progress * (3 - 2 * progress)
+		easedProgress = progress if followPath else progress * progress * (3 - 2 * progress)
 		curveOffset = math.sin(math.pi * progress) * curveAmplitude * curveSign
 		yield (
 			round(startX + deltaX * easedProgress + perpendicularX * curveOffset),
@@ -922,11 +1118,11 @@ def _iterDragPoints(startX: int, startY: int, endX: int, endY: int) -> Iterator[
 		)
 
 
-def _dragStepCount(startX: int, startY: int, endX: int, endY: int) -> int:
+def _dragStepCount(startX: int, startY: int, endX: int, endY: int, followPath: bool) -> int:
 	distance = max(abs(endX - startX), abs(endY - startY))
 	if distance <= 0:
 		return 1
-	return min(DRAG_MAX_STEPS, max(DRAG_MIN_STEPS, distance // DRAG_PIXELS_PER_STEP))
+	return min(DRAG_MAX_STEPS, max(1 if followPath else DRAG_MIN_STEPS, distance // DRAG_PIXELS_PER_STEP))
 
 
 def _dragCurveAmplitude(distance: float) -> int:
@@ -939,6 +1135,9 @@ def _navigate(args: dict[str, Any], checkCancelled: CheckCancelled) -> None:
 	url = str(args.get("url") or args.get("text") or "").strip()
 	if not url:
 		raise ActionExecutionError(_("Agent action is missing a URL."))
-	_sendKeyCombination("control+l")
+	checkCancelled()
+	_sendKeyCombination("control+l", checkCancelled)
+	checkCancelled()
 	_pasteText(url, checkCancelled)
-	_sendKeyCombination("enter")
+	checkCancelled()
+	_sendKeyCombination("enter", checkCancelled)

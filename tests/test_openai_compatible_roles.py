@@ -61,7 +61,9 @@ def test_agent_uses_non_streaming_function_tool_call(monkeypatch):
 	)
 	client = module.OpenAICompatibleAgentClient(
 		module.OpenAICompatibleAgentSettings(
-			apiKey="secret", baseUrl="https://example.test/v1", model="vision",
+			apiKey="secret",
+			baseUrl="https://example.test/v1",
+			model="vision",
 		),
 	)
 	decision = client.nextAction("finish the task", module.Screenshot(), [])
@@ -72,6 +74,80 @@ def test_agent_uses_non_streaming_function_tool_call(monkeypatch):
 	assert payload.get("stream") is None
 	assert payload["tool_choice"]["function"]["name"] == "agent_decision"
 	assert payload["max_tokens"] == 4096
+
+
+def test_agent_accepts_stop_finish_reason_with_forced_tool_call_and_preserves_truncation_error(monkeypatch):
+	import pytest
+
+	load_kimi_agent_module()
+	module = _load_module(
+		"addon.globalPlugins.visAware.agent.openaiCompatible",
+		"addon/globalPlugins/visAware/agent/openaiCompatible.py",
+	)
+	client = module.OpenAICompatibleAgentClient(
+		module.OpenAICompatibleAgentSettings(
+			apiKey="secret",
+			baseUrl="https://api.openai.com/v1",
+			model="gpt-4o",
+		),
+	)
+	stopWithToolCall = _FakeResponse(
+		{
+			"choices": [
+				{
+					"finish_reason": "stop",
+					"message": {
+						"role": "assistant",
+						"tool_calls": [
+							{
+								"id": "call-stop-1",
+								"type": "function",
+								"function": {
+									"name": "agent_decision",
+									"arguments": '{"status":"finish","message":"done","action":"none","finished":true}',
+								},
+							},
+						],
+					},
+				},
+			],
+		},
+	)
+	monkeypatch.setattr(module.network, "sendRequest", lambda **kwargs: stopWithToolCall)
+	decision = client.nextAction("finish the task", module.Screenshot(), [])
+	assert decision["status"] == "finish"
+
+	stopWithoutToolCall = _FakeResponse(
+		{
+			"choices": [
+				{
+					"finish_reason": "stop",
+					"message": {"role": "assistant", "content": "plain text"},
+				},
+			],
+		},
+	)
+	monkeypatch.setattr(module.network, "sendRequest", lambda **kwargs: stopWithoutToolCall)
+	with pytest.raises(module.ApiError, match="exactly one agent tool call"):
+		client.nextAction("finish the task", module.Screenshot(), [])
+
+	truncated = _FakeResponse(
+		{
+			"choices": [
+				{
+					"finish_reason": "length",
+					"message": {"role": "assistant", "content": ""},
+				},
+			],
+		},
+	)
+	monkeypatch.setattr(module.network, "sendRequest", lambda **kwargs: truncated)
+	with pytest.raises(module.ApiError, match="token limit"):
+		client.nextAction("finish the task", module.Screenshot(), [])
+
+	shared = sys.modules["addon.globalPlugins.visAware.openaiCompatible"]
+	with pytest.raises(module.ApiError):
+		shared.validateCompletion(stopWithToolCall.json(), {"stop"})
 
 
 def test_ocr_uses_standard_responses_for_text_and_json_coordinates():

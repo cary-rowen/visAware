@@ -173,10 +173,11 @@ class OpenAICompatibleAgentClient:
 		apiError = getApiErrorMessage(apiResult)
 		if apiError:
 			raise ApiError(_("OpenAI-compatible service API error: {}").format(apiError))
-		try:
-			_choice, message = validateCompletion(apiResult, {"tool_calls"})
-		except ApiError as e:
-			raise ApiError(_("OpenAI-compatible service returned malformed agent action data.")) from e
+		_choice, message = validateCompletion(
+			apiResult,
+			{"tool_calls", "stop"},
+			allowToolCallsOnStop=True,
+		)
 		toolCalls = message.get("tool_calls")
 		if not isinstance(toolCalls, list) or len(toolCalls) != 1 or not isinstance(toolCalls[0], dict):
 			raise ApiError(_("OpenAI-compatible service did not return exactly one agent tool call."))

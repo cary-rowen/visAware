@@ -6,6 +6,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from copy import deepcopy
 import json
 import time
@@ -51,8 +52,14 @@ class DeepSeekAgentClient:
 		)
 		self._inputItems: list[dict[str, Any]] = []
 		self._pendingToolCallId: str | None = None
+		self._cancellationChecker: Callable[[], None] | None = None
+
+	def setCancellationChecker(self, cancellationChecker: Callable[[], None]) -> None:
+		self._cancellationChecker = cancellationChecker
 
 	def nextAction(self, goal: str, screenshot: Screenshot, history: list[str]) -> AgentDecision:
+		if callable(self._cancellationChecker):
+			self._cancellationChecker()
 		self._buildInput(goal, screenshot, history)
 		payload: dict[str, Any] = {
 			"model": self.model,
@@ -64,10 +71,18 @@ class DeepSeekAgentClient:
 		}
 		client = ResponsesClient(self.apiKey, self.baseUrl, network)
 		if isVerboseDebugLoggingEnabled():
-			requestParams = client.requestParams(payload, timeout=REQUEST_TIMEOUT)
+			requestParams = client.requestParams(
+				payload,
+				timeout=REQUEST_TIMEOUT,
+				cancelCheck=self._cancellationChecker,
+			)
 			log.debug(f"DeepSeek agent request params: {redactForLog(requestParams)}")
 		startTime = time.perf_counter()
-		apiResult = client.create(payload, timeout=REQUEST_TIMEOUT)
+		apiResult = client.create(
+			payload,
+			timeout=REQUEST_TIMEOUT,
+			cancelCheck=self._cancellationChecker,
+		)
 		duration = time.perf_counter() - startTime
 		log.info(
 			f"DeepSeek agent response completed: duration={duration:.2f}s, {_formatUsage(apiResult)}",

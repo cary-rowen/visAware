@@ -44,6 +44,7 @@ def _install_module_stubs() -> None:
 			ACTION="action",
 			QUESTION="question",
 			SUCCESS="success",
+			INFO="info",
 			ERROR="error",
 			CANCEL="cancel",
 		),
@@ -84,7 +85,8 @@ def _install_module_stubs() -> None:
 	actionsModule = types.ModuleType("addon.globalPlugins.visAware.agent.actions")
 	actionsModule.ActionExecutionError = type("ActionExecutionError", (Exception,), {})
 	actionsModule.AgentAction = type("AgentAction", (), {})
-	actionsModule.NORMALIZED_SCALE = 1000
+	actionsModule.isScreenshotCurrent = lambda screenshot: True
+	actionsModule.waitSeconds = lambda args: args.get("seconds", 5)
 	actionsModule.captureScreen = lambda *args, **kwargs: None
 	actionsModule.executeAction = lambda *args, **kwargs: None
 	actionsModule.getActiveAgentWindow = lambda: None
@@ -105,6 +107,7 @@ def _install_module_stubs() -> None:
 		action: object | None = None
 		actions: list | None = None
 		finishAfterAction: bool = False
+		confirmation: str = ""
 
 	decisionModule.AgentDecision = AgentDecision
 	sys.modules["addon.globalPlugins.visAware.agent.decision"] = decisionModule
@@ -114,7 +117,8 @@ def load_session_module():
 	_install_module_stubs()
 	loggingPath = Path(__file__).resolve().parents[1] / "addon/globalPlugins/visAware/requestLogging.py"
 	loggingSpec = importlib.util.spec_from_file_location(
-		"addon.globalPlugins.visAware.requestLogging", loggingPath,
+		"addon.globalPlugins.visAware.requestLogging",
+		loggingPath,
 	)
 	loggingModule = importlib.util.module_from_spec(loggingSpec)
 	sys.modules[loggingSpec.name] = loggingModule
@@ -203,7 +207,7 @@ class AgentSessionRequestThreadTestCase(unittest.TestCase):
 
 	def test_each_analysis_has_cues_but_actions_and_user_waits_do_not(self) -> None:
 		module = load_session_module()
-		window = types.SimpleNamespace(hwnd=1, appName="app", title="title")
+		window = types.SimpleNamespace(hwnd=1, processID=1, appName="app", title="title")
 		module.getForegroundWindowInfo = lambda: window
 		screenshots = [types.SimpleNamespace(digest=str(index), window=window) for index in range(3)]
 		module.captureScreen = lambda *_args, **_kwargs: screenshots.pop(0)
@@ -252,6 +256,216 @@ class AgentSessionRequestThreadTestCase(unittest.TestCase):
 				session = module.AgentSession("goal", self.cues)
 				session._run()
 				self.cues.play.assert_called_once_with(cue)
+
+	def test_stale_batch_reobserves_and_continues_in_new_window(self):
+		module = load_session_module()
+		windows = [types.SimpleNamespace(hwnd=i, processID=i, appName="app", title=str(i)) for i in (1, 2)]
+		module.getForegroundWindowInfo = lambda: windows[0]
+		module.captureScreen = Mock(
+			side_effect=[
+				types.SimpleNamespace(digest=str(i), window=w)
+				for i, w in enumerate((windows[0], windows[1], windows[1]))
+			]
+		)
+		module.isScreenshotCurrent = Mock(side_effect=[True, False, True])
+		module.releaseHeldInputs = Mock()
+		action = types.SimpleNamespace(name="click_at", arguments={}, message="click")
+		stale = types.SimpleNamespace(name="type_text_at", arguments={}, message="type")
+		decisions = [
+			module.AgentDecision(status="action", actions=[action, stale]),
+			module.AgentDecision(status="action", action=action),
+			module.AgentDecision(status="finish"),
+		]
+		histories = []
+
+		def nextAction(goal, screenshot, history):
+			histories.append(list(history))
+			return decisions.pop(0)
+
+		module.createAgentClient = lambda: types.SimpleNamespace(imageQuality=80, nextAction=nextAction)
+		session = module.AgentSession("goal", self.cues)
+		session._sleepAfterAction = Mock()
+		session._executeAction = Mock(return_value=None)
+		session._run()
+		self.assertEqual([c.args[0] for c in session._executeAction.call_args_list], [action, action])
+		self.assertIn("Skipped type_text_at", histories[1][-1])
+		self.assertEqual(session._sleepAfterAction.call_count, 2)
+		self.assertEqual(module.releaseHeldInputs.call_count, 2)
+		self.cues.play.assert_called_with("success")
+
+	def test_stale_first_action_reobserves_without_sleeping(self):
+		module = load_session_module()
+		window = types.SimpleNamespace(hwnd=1, processID=1, appName="app", title="1")
+		module.getForegroundWindowInfo = lambda: window
+		module.captureScreen = Mock(
+			side_effect=[types.SimpleNamespace(digest=str(i), window=window) for i in range(3)]
+		)
+		module.isScreenshotCurrent = Mock(side_effect=[False, True])
+		action = types.SimpleNamespace(name="click_at", arguments={}, message="click")
+		decisions = [
+			module.AgentDecision(status="action", action=action),
+			module.AgentDecision(status="action", action=action),
+			module.AgentDecision(status="finish"),
+		]
+		module.createAgentClient = lambda: types.SimpleNamespace(
+			imageQuality=80, nextAction=Mock(side_effect=decisions)
+		)
+		session = module.AgentSession("goal", self.cues)
+		session._sleepAfterAction = Mock()
+		session._executeAction = Mock(return_value=None)
+		session._run()
+		self.assertEqual(session._executeAction.call_count, 1)
+		self.assertEqual(session._sleepAfterAction.call_count, 1)
+		self.cues.play.assert_called_with("success")
+
+	def test_ask_user_does_not_append_misleading_unchanged_observation(self):
+		module = load_session_module()
+		window = types.SimpleNamespace(hwnd=1, processID=2, appName="app", title="same")
+		module.getForegroundWindowInfo = lambda: window
+		module.captureScreen = lambda *a, **k: types.SimpleNamespace(digest="same", window=window)
+		decisions = [
+			module.AgentDecision(status="ask_user", message="Which option?"),
+			module.AgentDecision(status="finish", message="Done"),
+		]
+		histories = []
+
+		def nextAction(goal, screenshot, history):
+			histories.append(list(history))
+			return decisions.pop(0)
+
+		module.createAgentClient = lambda: types.SimpleNamespace(imageQuality=80, nextAction=nextAction)
+		session = module.AgentSession("goal", self.cues, askUser=lambda _q, _e: "Option B")
+		session._run()
+		self.assertEqual(
+			histories[1][-2:],
+			["Agent asked user: Which option?", "User answered: Option B"],
+		)
+		observation = module._formatObservationHistoryEntry("ask_user", False, False, 0)
+		self.assertNotIn("Try a different target", observation)
+
+	def test_key_down_up_only_batch_updates_previous_action_name(self):
+		module = load_session_module()
+		window = types.SimpleNamespace(hwnd=1, processID=2, appName="app", title="same")
+		module.getForegroundWindowInfo = lambda: window
+		module.captureScreen = lambda *a, **k: types.SimpleNamespace(digest="same", window=window)
+		click = types.SimpleNamespace(name="click_at", arguments={}, message="click")
+		keyDown = types.SimpleNamespace(name="key_down", arguments={"key": "shift"}, message="down")
+		keyUp = types.SimpleNamespace(name="key_up", arguments={"key": "shift"}, message="up")
+		decisions = [
+			module.AgentDecision(status="action", action=click),
+			module.AgentDecision(status="action", actions=[keyDown, keyUp]),
+			module.AgentDecision(status="action", actions=[keyDown, keyUp]),
+			module.AgentDecision(status="action", actions=[keyDown, keyUp]),
+			module.AgentDecision(status="finish"),
+		]
+		histories = []
+
+		def nextAction(goal, screenshot, history):
+			histories.append(list(history))
+			return decisions.pop(0)
+
+		module.createAgentClient = lambda: types.SimpleNamespace(imageQuality=80, nextAction=nextAction)
+		session = module.AgentSession("goal", self.cues)
+		session._sleepAfterAction = Mock()
+		session._executeAction = Mock(return_value=None)
+		session._run()
+		self.assertIn("Observation after key_up:", histories[2][-1])
+		self.cues.play.assert_called_with("success")
+
+	def test_held_inputs_do_not_wait_or_stop_on_unchanged_screens(self):
+		module = load_session_module()
+		window = types.SimpleNamespace(hwnd=1, processID=2, appName="app", title="same")
+		module.getForegroundWindowInfo = lambda: window
+		module.captureScreen = lambda *a, **k: types.SimpleNamespace(digest="same", window=window)
+		decisions = [
+			module.AgentDecision(
+				status="action", action=types.SimpleNamespace(name=name, arguments={}, message="")
+			)
+			for name in ("key_down", "mouse_down", "mouse_up", "key_up")
+		]
+		decisions.append(module.AgentDecision(status="finish"))
+		module.createAgentClient = lambda: types.SimpleNamespace(
+			imageQuality=80, nextAction=Mock(side_effect=decisions)
+		)
+		session = module.AgentSession("goal", self.cues)
+		session._sleepAfterAction = Mock()
+		session._run()
+		self.assertEqual(session._sleepAfterAction.call_count, 2)
+		self.cues.play.assert_called_with("success")
+
+	def test_waits_do_not_reset_unchanged_count_or_delay_twice(self):
+		m = load_session_module()
+		window = types.SimpleNamespace(hwnd=1, processID=2, appName="app", title="same")
+		m.getForegroundWindowInfo = lambda: window
+		m.captureScreen = lambda *a, **k: types.SimpleNamespace(digest="same", window=window)
+		click = types.SimpleNamespace(name="click_at", arguments={}, message="")
+		wait = types.SimpleNamespace(name="wait", arguments={"seconds": 1}, message="")
+		decisions = [
+			m.AgentDecision(status="action", actions=actions)
+			for actions in ([click], [wait], [click, wait], [click], [wait])
+		]
+		m.createAgentClient = lambda: types.SimpleNamespace(
+			imageQuality=80, nextAction=Mock(side_effect=decisions)
+		)
+		session = m.AgentSession("task", self.cues)
+		session._executeAction = Mock(return_value=None)
+		session._sleepAfterAction = Mock()
+		session._run()
+		self.assertEqual(session._executeAction.call_count, 5)
+		self.assertEqual(session._sleepAfterAction.call_count, 2)
+		self.cues.play.assert_called_with("error")
+		self.assertEqual(m._primaryExecutedActionName([click, wait]), "click_at")
+		self.assertNotEqual(
+			m._windowKey(window),
+			m._windowKey(types.SimpleNamespace(hwnd=2, processID=2, appName="app", title="same")),
+		)
+
+	def test_decline_or_cancel_never_acknowledges_or_executes(self):
+		m = load_session_module()
+		window = types.SimpleNamespace(hwnd=1, processID=2, appName="app", title="title")
+		m.getForegroundWindowInfo = lambda: window
+		m.captureScreen = lambda *a, **k: types.SimpleNamespace(digest="same", window=window)
+		for accepted in (False, True):
+			client = Mock(imageQuality=80)
+			m.createAgentClient = lambda: client
+			client.nextAction.side_effect = [
+				m.AgentDecision(
+					status="action",
+					confirmation="check",
+					action=types.SimpleNamespace(name="click", message="", arguments={}),
+				),
+				m.AgentDecision(status="unverified", message="unclear"),
+			]
+			session = m.AgentSession("task", self.cues, confirm=lambda *a: accepted)
+			session._executeAction = Mock(return_value=None)
+			session._sleepAfterAction = Mock()
+			session._run()
+			self.assertEqual(client.acknowledgeSafetyChecks.called, accepted)
+			self.assertEqual(session._executeAction.called, accepted)
+			self.cues.play.assert_called_with("info" if accepted else "cancel")
+
+	def test_poll_capture_error_is_fatal_and_cancellation_interrupts_wait(self):
+		m = load_session_module()
+		session = m.AgentSession("task", self.cues)
+		m.captureScreen = Mock(side_effect=m.ActionExecutionError("capture failed"))
+		m.WAIT_FOR_CHANGE_POLL_SECONDS = 0
+		with self.assertRaisesRegex(m.ApiError, "capture failed"):
+			session._waitForScreenChange(None, 1, 90)
+		session.cancel()
+		with self.assertRaises(m.CancellationError):
+			session._sleepForSeconds(0)
+
+	def test_drag_feedback_uses_measured_distance_and_does_not_assume_failure(self):
+		module = load_session_module()
+		action = types.SimpleNamespace(name="drag_by", arguments={"delta_x": 100})
+		result = types.SimpleNamespace(start=(1900, 540), end=(1919, 540))
+		entry = module._formatHistoryEntry(1, action, result)
+		self.assertIn("screenDelta=(19, 0)", entry)
+		self.assertIn("screenEnd=(1919, 540)", entry)
+		for name in ("drag_by", "drag_path", "drag_and_drop"):
+			observation = module._formatObservationHistoryEntry(name, True, False, 0)
+			self.assertNotIn("has not visibly finished", observation)
+			self.assertIn("already correct", observation)
 
 
 if __name__ == "__main__":
