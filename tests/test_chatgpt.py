@@ -270,8 +270,8 @@ class _Server:
 			signature = signature[:-1] + bytes([signature[-1] ^ 1])
 		return f"{signingInput}.{_encode(signature)}"
 
-	def signIn(self):
-		return self.auth.signIn(openBrowser=self.openBrowser)
+	def signIn(self, **kwargs):
+		return self.auth.signIn(openBrowser=self.openBrowser, **kwargs)
 
 
 @pytest.fixture
@@ -287,17 +287,24 @@ def server(chatgpt, rsaKey, monkeypatch):
 	return _Server(chatgpt, rsaKey, monkeypatch)
 
 
+def _currentRecord(auth) -> dict:
+	store = auth._loadStore()
+	return store["accounts"][store["current"]]
+
+
 def _expireAccessToken(auth) -> None:
 	store = auth._loadStore()
-	store["account"]["expiresAt"] = 0
+	store["accounts"][store["current"]]["expiresAt"] = 0
 	auth._saveStore(store)
 
 
 def _expireSignIn(auth) -> None:
 	"""Leaves the account as a rejected refresh token does."""
 	store = auth._loadStore()
+	record = store["accounts"][store["current"]]
 	for field in ("accessToken", "refreshToken", "expiresAt"):
-		store["account"].pop(field)
+		record.pop(field)
+	record["expired"] = True
 	auth._saveStore(store)
 
 
@@ -387,6 +394,20 @@ def test_expired_sign_in_can_switch_to_another_account(chatgpt, server):
 	# A model list fetched for the previous account must not be saved for this one.
 	chatgpt.auth.saveModels("oaiapp_first", [("a", "Model A")])
 	assert chatgpt.auth.getModels() == []
+	assert set(chatgpt.auth._loadStore()["accounts"]) == {"oaiapp_first", "oaiapp_second"}
+
+	# Switching back to the first account reuses its registration instead of creating a client.
+	chatgpt.auth.signOut()
+	server.callback = {"client_id": "oaiapp_first"}
+	with pytest.raises(chatgpt.exceptions.AuthenticationError, match="different"):
+		server.signIn()
+	server.callback = {}
+	server.clientId, server.subject = "oaiapp_first", "subject-1"
+	account = server.signIn()
+	assert server.authorizations[-1]["client_id"] == "oaiapp_first"
+	assert "agent_name_hint" not in server.authorizations[-1]
+	assert account.clientId == "oaiapp_first" and account.isSignedIn
+	assert chatgpt.auth.getModels() == [("a", "Model A")]
 
 
 def test_declined_or_unregistered_sign_in_does_not_exchange_code(chatgpt, server):
@@ -431,26 +452,29 @@ def test_invalid_code_is_retried_once_with_issued_client(chatgpt, server):
 	assert account.isSignedIn
 
 
-def test_sign_in_without_plan_permission_is_revoked_and_not_saved(chatgpt, server):
+def test_sign_in_without_plan_permission_keeps_only_the_registration(chatgpt, server):
 	server.scope = "openid profile email"
 	with pytest.raises(chatgpt.exceptions.AuthenticationError, match="not allowed"):
 		server.signIn()
 	assert server.revocations[-1]["token"] == "refresh-1"
 	assert chatgpt.auth.getAccount() is None
+	assert not chatgpt.auth._hasTokens(_currentRecord(chatgpt.auth))
 
+	# Allowing plan usage later reuses the registration.
 	server.scope = PLAN_SCOPES
 	server.signIn()
+	assert server.authorizations[-1]["client_id"] == "oaiapp_first"
+	assert server.authorizations[-1]["prompt"] == "consent"
 	_expireSignIn(chatgpt.auth)
 	server.scope = "openid profile email"
 	with pytest.raises(chatgpt.exceptions.AuthenticationError, match="not allowed"):
 		server.signIn()
-	account = chatgpt.auth.getAccount()
-	assert account.clientId == "oaiapp_first" and not account.isSignedIn
+	assert chatgpt.auth.getAccount() is None
 
 	server.scope = PLAN_SCOPES
 	assert server.signIn().isSignedIn
 	assert server.authorizations[-1]["prompt"] == "consent"
-	assert "needsConsent" not in chatgpt.auth._loadStore()["account"]
+	assert "needsConsent" not in _currentRecord(chatgpt.auth)
 
 
 def test_refresh_replaces_rotating_credentials(chatgpt, server):
@@ -463,7 +487,7 @@ def test_refresh_replaces_rotating_credentials(chatgpt, server):
 		"refresh_token": "refresh-1",
 		"resource": "https://api.openai.com/v1",
 	}
-	record = chatgpt.auth._loadStore()["account"]
+	record = _currentRecord(chatgpt.auth)
 	assert record["refreshToken"] == "refresh-2"
 	# The ID token is kept as a hint for signing in again.
 	assert record["idToken"]
@@ -474,7 +498,7 @@ def test_refresh_replaces_rotating_credentials(chatgpt, server):
 def test_only_terminal_refresh_errors_clear_credentials(chatgpt, server):
 	server.signIn()
 	_expireAccessToken(chatgpt.auth)
-	for error in ((503, {}), (400, {"error": "invalid_client"})):
+	for error in ((503, {}), (400, {"error": "invalid_request"})):
 		server.tokenErrors = [error]
 		with pytest.raises(chatgpt.exceptions.ApiError, match="Could not renew"):
 			chatgpt.auth.getAccessToken()
@@ -503,7 +527,7 @@ def test_renewed_credentials_stay_available_when_saving_fails(chatgpt, server, m
 	# Any later save writes the renewed credentials.
 	chatgpt.auth.consumeWelcome()
 	assert chatgpt.auth._unsavedStore is None
-	assert chatgpt.auth._loadStore()["account"]["refreshToken"] == "refresh-2"
+	assert _currentRecord(chatgpt.auth)["refreshToken"] == "refresh-2"
 
 
 def test_unreadable_credentials_are_never_replaced(chatgpt, server, monkeypatch):
@@ -522,7 +546,7 @@ def test_unreadable_credentials_are_never_replaced(chatgpt, server, monkeypatch)
 
 
 @pytest.mark.parametrize("status", [200, 503])
-def test_sign_out_revokes_and_forgets_the_account(status, chatgpt, server):
+def test_sign_out_clears_tokens_and_keeps_the_registration(status, chatgpt, server):
 	server.signIn()
 	chatgpt.auth.consumeWelcome()
 	hostId = chatgpt.auth._loadStore()["hostId"]
@@ -536,15 +560,57 @@ def test_sign_out_revokes_and_forgets_the_account(status, chatgpt, server):
 	store = chatgpt.auth._loadStore()
 	assert store["hostId"] == hostId
 	assert store["welcomeShown"] is True
-	assert store["account"] == {}
+	assert store["current"] == "oaiapp_first"
+	assert store["accounts"] == {
+		"oaiapp_first": {"clientId": "oaiapp_first", "subject": "subject-1", "email": "user@example.com"},
+	}
 	assert chatgpt.auth.getAccount() is None
+	with pytest.raises(chatgpt.exceptions.AuthenticationError, match="not signed in"):
+		chatgpt.auth.checkSignedIn()
 	with pytest.raises(chatgpt.exceptions.AuthenticationError, match="not signed in"):
 		chatgpt.auth.getAccessToken()
 
-	# Any account can sign in next, with a new registration.
+	# Signing in again to the same account reuses its client ID.
+	assert chatgpt.auth.getReturningEmail() == "user@example.com"
+	account = server.signIn()
+	returning = server.authorizations[-1]
+	assert returning["client_id"] == "oaiapp_first"
+	assert returning["login_hint"] == "user@example.com"
+	assert "agent_name_hint" not in returning
+	assert account.clientId == "oaiapp_first" and account.isSignedIn
+
+	# The user can also choose another account, which keeps the first registration.
+	chatgpt.auth.signOut()
 	server.clientId, server.subject = "oaiapp_second", "subject-2"
-	assert server.signIn().clientId == "oaiapp_second"
+	account = server.signIn(useAnotherAccount=True)
+	request = server.authorizations[-1]
+	assert request["client_id"] == "dynamic_agent_client"
+	assert "login_hint" not in request
+	assert account.clientId == "oaiapp_second"
+	assert set(chatgpt.auth._loadStore()["accounts"]) == {"oaiapp_first", "oaiapp_second"}
+
+
+def test_registration_that_openai_no_longer_accepts_is_replaced(chatgpt, server):
+	server.signIn()
+	chatgpt.auth.signOut()
+	server.callback = {"error": "invalid_client", "code": None}
+	with pytest.raises(chatgpt.exceptions.AuthenticationError, match="no longer accepts"):
+		server.signIn()
+	assert chatgpt.auth._loadStore()["accounts"] == {}
+	assert chatgpt.auth.getReturningEmail() is None
+
+	server.callback = {}
+	server.clientId = "oaiapp_new"
+	assert server.signIn().clientId == "oaiapp_new"
 	assert server.authorizations[-1]["client_id"] == "dynamic_agent_client"
+
+	# A rejected renewal shows the same problem.
+	_expireAccessToken(chatgpt.auth)
+	server.tokenErrors = [(401, {"error": "invalid_client"})]
+	with pytest.raises(chatgpt.exceptions.AuthenticationError, match="no longer accepts"):
+		chatgpt.auth.getAccessToken()
+	assert chatgpt.auth.getAccount() is None
+	assert chatgpt.auth._loadStore()["accounts"] == {}
 
 
 def test_sign_in_can_be_cancelled(chatgpt, server):
@@ -635,7 +701,6 @@ def test_refusal_is_reported(chatgpt):
 		),
 		(401, {"detail": "identity rejected"}, "AuthenticationError", "identity rejected"),
 		(403, {"detail": "region"}, "AuthenticationError", "region"),
-		(503, None, "ApiError", "503"),
 	],
 )
 def test_http_errors_explain_the_problem(status, payload, errorType, message, chatgpt):
@@ -643,6 +708,22 @@ def test_http_errors_explain_the_problem(status, payload, errorType, message, ch
 		chatgpt.client.raiseForErrorResponse(_Response(payload, status, {"x-request-id": "req-1"}))
 	assert error.value.errorCode == status
 	assert "API key" not in str(error.value)
+	assert "req-1" in chatgpt.logs[-1]
+
+
+@pytest.mark.parametrize(
+	("status", "payload"),
+	[
+		(503, None),
+		(503, {"detail": "routing unavailable"}),
+		(503, {"error": {"code": "subscription_sharing_usage_unavailable"}}),
+		(503, {"error": {"code": "subscription_sharing_user_unavailable"}}),
+		(429, {"error": {"code": "rate_limit_exceeded"}}),
+	],
+)
+def test_transient_http_errors_are_left_to_the_network_layer(status, payload, chatgpt):
+	# Returning lets the network layer retry and report the error as it does for other providers.
+	assert chatgpt.client.raiseForErrorResponse(_Response(payload, status, {"x-request-id": "req-1"})) is None
 	assert "req-1" in chatgpt.logs[-1]
 
 
@@ -665,13 +746,46 @@ def test_models_keep_server_order_and_visibility(chatgpt, server, monkeypatch):
 	with pytest.raises(chatgpt.exceptions.ApiError):
 		chatgpt.client.fetchModels()
 
+	def fail(*args, **kwargs):
+		# The network layer reports a transient error like this after its retries.
+		response = _Response(_UNAVAILABLE[1], _UNAVAILABLE[0])
+		try:
+			raise requests.exceptions.HTTPError(response=response)
+		except requests.exceptions.HTTPError as e:
+			chatgpt.network._handleHttpError(e)
+
+	monkeypatch.setattr(chatgpt.network, "sendRequest", fail)
+	with pytest.raises(chatgpt.exceptions.ApiError, match="temporarily unavailable"):
+		chatgpt.client.fetchModels()
+
+
+_USAGE_LIMIT = (429, {"error": {"code": "subscription_sharing_usage_limit_exceeded"}})
+_UNAVAILABLE = (503, {"error": {"code": "subscription_sharing_usage_unavailable", "message": "Try later"}})
+
 
 @pytest.mark.parametrize("cancelCheck", [None, lambda: None])
-def test_streaming_error_handler_reads_body_and_prevents_retry(cancelCheck, chatgpt, monkeypatch):
+@pytest.mark.parametrize(
+	("responses", "result"),
+	[
+		# A usage limit is final, so it is reported without repeating the request.
+		([_USAGE_LIMIT], "Usage limit reached"),
+		# Temporary failures keep the network layer's retry, and a lasting one is still explained.
+		([_UNAVAILABLE, (200, None)], "ok"),
+		([_UNAVAILABLE, _UNAVAILABLE], "temporarily unavailable"),
+	],
+)
+def test_streaming_error_handler_reads_body_and_keeps_retries(
+	cancelCheck,
+	responses,
+	result,
+	chatgpt,
+	monkeypatch,
+):
 	calls = []
 
 	class StreamingResponse(_Response):
 		isClosed = False
+		isRead = False
 
 		def __enter__(self):
 			return self
@@ -683,29 +797,39 @@ def test_streaming_error_handler_reads_body_and_prevents_retry(cancelCheck, chat
 			self.isClosed = True
 
 		def json(self):
-			assert not self.isClosed
+			# Like requests, the body can be read only while open, and is then kept.
+			assert self.isRead or not self.isClosed
+			self.isRead = True
 			return super().json()
 
 		def raise_for_status(self):
-			raise requests.exceptions.HTTPError(response=self)
+			if self.status_code >= 400:
+				raise requests.exceptions.HTTPError(response=self)
+
+		def iter_lines(self):
+			return iter([_event("response.completed", response={"output": [_message("ok")]})])
 
 	def request(**kwargs):
 		calls.append(kwargs)
-		error = {"code": "subscription_sharing_usage_limit_exceeded"}
-		return StreamingResponse({"error": error}, 429)
+		status, payload = responses[len(calls) - 1]
+		return StreamingResponse(payload, status)
 
 	monkeypatch.setattr(chatgpt.network.requests, "request", request)
-	with pytest.raises(chatgpt.exceptions.ApiError, match="Usage limit reached"):
-		list(
-			chatgpt.network.sendStreamingRequest(
-				"POST",
-				"https://api.openai.com/v1/responses",
-				errorHandler=chatgpt.client.raiseForErrorResponse,
-				cancelCheck=cancelCheck,
-			),
-		)
-	assert len(calls) == 1
-	assert "errorHandler" not in calls[0]
+	monkeypatch.setattr(chatgpt.network, "sleepWithCancellation", lambda seconds, cancelCheck: None)
+	params = {
+		"method": "POST",
+		"url": "https://api.openai.com/v1/responses",
+		"errorHandler": chatgpt.client.raiseForErrorResponse,
+	}
+	if cancelCheck is not None:
+		params["cancelCheck"] = cancelCheck
+	if responses[-1][0] == 200:
+		assert chatgpt.client.getResponseText(chatgpt.client.sendRequest(params)) == result
+	else:
+		with pytest.raises(chatgpt.exceptions.ApiError, match=result):
+			chatgpt.client.sendRequest(params)
+	assert len(calls) == len(responses)
+	assert all("errorHandler" not in call for call in calls)
 
 
 @pytest.fixture
@@ -804,7 +928,7 @@ def test_agent_uses_supported_tools_and_current_context(engines, monkeypatch):
 	call = {"type": "function_call", "name": "agent_decision", "arguments": json.dumps(arguments)}
 	outputs = [[{"type": "reasoning"}, call], [call, call], [_message("Done")], [{**call, "arguments": "["}]]
 
-	def create(payload, timeout):
+	def create(payload, timeout, cancelCheck=None):
 		sent.append(payload)
 		return {"output": outputs.pop(0)}
 
@@ -829,7 +953,42 @@ def test_agent_uses_supported_tools_and_current_context(engines, monkeypatch):
 			client.nextAction("goal", screenshot, [])
 
 
-def test_engine_models_follow_the_signed_in_account(engines, server):
+def test_agent_requests_can_be_stopped_and_choose_the_model_on_the_worker(engines, monkeypatch):
+	module = importlib.import_module(f"{PACKAGE}.agent.chatgpt")
+	arguments = {"status": "action", "message": "Click", "action": "click", "finished": False, "x": 5, "y": 6}
+	call = {"type": "function_call", "name": "agent_decision", "arguments": json.dumps(arguments)}
+	sent = []
+	resolved = []
+
+	def create(payload, timeout, cancelCheck=None):
+		sent.append((payload["model"], cancelCheck))
+		return {"output": [call]}
+
+	def resolveModel(cancelCheck):
+		resolved.append(cancelCheck)
+		return "first-model"
+
+	monkeypatch.setattr(module, "createResponse", create)
+	screenshot = SimpleNamespace(
+		mimeType="image/jpeg",
+		imageBase64="abc",
+		window=SimpleNamespace(appName="app"),
+	)
+	client = module.ChatGPTAgentClient("", 85, resolveModel)
+	# Creating the client must not wait for the network: it also runs on NVDA's main thread.
+	assert resolved == []
+
+	def checkCancelled():
+		pass
+
+	client.setCancellationChecker(checkCancelled)
+	client.nextAction("goal", screenshot, [])
+	client.nextAction("goal", screenshot, [])
+	assert resolved == [checkCancelled]
+	assert sent == [("first-model", checkCancelled)] * 2
+
+
+def test_engine_models_follow_the_signed_in_account(engines, server, monkeypatch):
 	module = importlib.import_module(f"{PACKAGE}._chatgptEngine")
 
 	class Engine(module.ChatGPTEngineMixin):
@@ -840,6 +999,19 @@ def test_engine_models_follow_the_signed_in_account(engines, server):
 	assert engine.availableModels == {}
 	assert engine._requireModel() == ""
 	server.signIn()
+	fetched = []
+
+	def fetchModels(cancelCheck=None):
+		fetched.append(cancelCheck)
+		return [("fetched", "Fetched")]
+
+	def checkCancelled():
+		pass
+
+	monkeypatch.setattr(module, "fetchModels", fetchModels)
+	# Loading the model list during a request can be cancelled with the request.
+	assert engine._requireModel(checkCancelled) == "fetched"
+	assert fetched == [checkCancelled]
 	engines.auth.saveModels("oaiapp_first", [("z", "Model Z"), ("a", "Model A")])
 	assert engine.model == "z"
 	assert list(engine.availableModels.items()) == [("z", "Model Z"), ("a", "Model A")]

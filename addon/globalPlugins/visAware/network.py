@@ -203,7 +203,7 @@ def _getHttpErrorDetails(response: requests.Response) -> str:
 	return ""
 
 
-def _isRetryableHttpStatus(statusCode: int) -> bool:
+def isRetryableHttpStatus(statusCode: int) -> bool:
 	"""
 	Checks whether an HTTP status code is worth retrying before any stream text arrives.
 
@@ -248,7 +248,7 @@ def _sendRequestCancellable(
 			return response
 		except requests.exceptions.HTTPError as error:
 			statusCode = error.response.status_code if error.response is not None else None
-			if statusCode is not None and _isRetryableHttpStatus(statusCode):
+			if statusCode is not None and isRetryableHttpStatus(statusCode):
 				raise
 			_handleHttpError(error)
 
@@ -282,7 +282,7 @@ def _sendRequestCancellable(
 		if error:
 			if isinstance(error, requests.exceptions.HTTPError):
 				statusCode = error.response.status_code if error.response is not None else None
-				if statusCode is not None and _isRetryableHttpStatus(statusCode):
+				if statusCode is not None and isRetryableHttpStatus(statusCode):
 					raise error
 				_handleHttpError(error)
 			raise error
@@ -293,7 +293,11 @@ def _checkStreamingStatus(
 	response: requests.Response,
 	errorHandler: Callable[[requests.Response], None] | None,
 ) -> None:
-	"""Lets a provider read an error body before the streaming connection closes."""
+	"""
+	Lets a provider read an error body before the streaming connection closes.
+
+	A handler that returns leaves the error to the usual handling, including retries.
+	"""
 	if errorHandler is not None and response.status_code >= 400:
 		errorHandler(response)
 	response.raise_for_status()
@@ -395,7 +399,7 @@ def sendRequest(
 		return response
 	except requests.exceptions.HTTPError as e:
 		statusCode = e.response.status_code if e.response is not None else None
-		if statusCode is not None and _isRetryableHttpStatus(statusCode):
+		if statusCode is not None and isRetryableHttpStatus(statusCode):
 			raise
 		# Delegate non-retryable error handling to the centralized function.
 		_handleHttpError(e)
@@ -409,7 +413,8 @@ def sendStreamingRequest(method: str, url: str, **kwargs: Any) -> Iterator[bytes
 	:param url: The URL for the request.
 	:param kwargs: Other arguments passed to `requests.request`.
 	:param errorHandler: An optional keyword called with an HTTP error response while its
-		body is still readable. An exception it raises is final and prevents a retry.
+		body is still readable. An exception it raises is final and prevents a retry. If it
+		returns, the error is handled as usual, so transient errors are still retried.
 	:raises NetworkError: For connection or timeout errors.
 	:raises AuthenticationError: For 401 or 403 HTTP errors.
 	:raises ApiError: For other non-retryable client or server HTTP errors.
@@ -461,7 +466,7 @@ def sendStreamingRequest(method: str, url: str, **kwargs: Any) -> Iterator[bytes
 			return
 		except requests.exceptions.HTTPError as e:
 			statusCode = e.response.status_code
-			if not hasYieldedChunk and attempt + 1 < attempts and _isRetryableHttpStatus(statusCode):
+			if not hasYieldedChunk and attempt + 1 < attempts and isRetryableHttpStatus(statusCode):
 				attempt += 1
 				log.warning(
 					f"Retryable streaming HTTP {statusCode} before first chunk. "

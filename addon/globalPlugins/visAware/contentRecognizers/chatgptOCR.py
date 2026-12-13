@@ -80,8 +80,9 @@ class CustomContentRecognizer(ChatGPTEngineMixin, openaiCompatibleOCR.CustomCont
 
 	def _buildRequestParams(self, imageContent: bytes, request: RecognitionRequest) -> dict[str, Any]:
 		prompt = getattr(request, "prompt", None) or self.prompt
+		cancelCheck = getattr(request, "cancellationChecker", None)
 		payload: dict[str, Any] = {
-			"model": self._requireModel(),
+			"model": self._requireModel(cancelCheck),
 			"instructions": "You are an OCR engine. Return only the requested OCR result.",
 		}
 		if not request.textResult:
@@ -113,7 +114,7 @@ class CustomContentRecognizer(ChatGPTEngineMixin, openaiCompatibleOCR.CustomCont
 		return buildRequestParams(
 			payload,
 			timeout=openaiCompatibleOCR.REQUEST_TIMEOUT,
-			cancelCheck=getattr(request, "cancellationChecker", None),
+			cancelCheck=cancelCheck,
 		)
 
 	def _getApiResult(self, requestParams: dict[str, Any], cancellationEvent: Event) -> dict[str, Any]:

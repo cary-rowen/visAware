@@ -16,7 +16,7 @@ from logHandler import log
 import ui
 import wx
 
-from ._chatgptAuth import consumeWelcome, signIn
+from ._chatgptAuth import consumeWelcome, getReturningEmail, signIn
 from ._chatgptClient import fetchModels
 from .exceptions import CancellationError, OCRError
 
@@ -55,6 +55,23 @@ class ChatGPTSignInDialog(DPIScaledDialog):
 		)
 		instructions.Wrap(self.scaleSize(500))
 		helper.addItem(instructions)
+		self._anotherAccountCheckBox: wx.CheckBox | None = None
+		email = getReturningEmail()
+		if email is not None:
+			# Signing in reuses this account's registration unless the user chooses another account.
+			self._anotherAccountCheckBox = helper.addItem(
+				wx.CheckBox(
+					self,
+					label=_(
+						# Translators: A check box in the ChatGPT sign-in dialog.
+						# {account} is the email address of the account used before.
+						"Sign in with a &different account than {account}",
+					).format(account=email.replace("&", "&&"))
+					if email
+					# Translators: A check box in the ChatGPT sign-in dialog.
+					else _("Sign in with a &different account"),
+				),
+			)
 		buttons = guiHelper.ButtonHelper(wx.HORIZONTAL)
 		# Translators: The button that opens the web browser to sign in to ChatGPT.
 		self._signInButton = buttons.addButton(self, id=wx.ID_OK, label=_("&Continue in browser"))
@@ -78,11 +95,17 @@ class ChatGPTSignInDialog(DPIScaledDialog):
 		self._signInButton.Disable()
 		# Translators: Reported when the web browser opens for ChatGPT sign-in.
 		ui.message(_("Continue signing in to ChatGPT in your web browser"))
-		Thread(target=self._signInWorker, name="ChatGPTSignIn", daemon=True).start()
+		useAnotherAccount = bool(self._anotherAccountCheckBox and self._anotherAccountCheckBox.IsChecked())
+		Thread(
+			target=self._signInWorker,
+			args=(useAnotherAccount,),
+			name="ChatGPTSignIn",
+			daemon=True,
+		).start()
 
-	def _signInWorker(self) -> None:
+	def _signInWorker(self, useAnotherAccount: bool) -> None:
 		try:
-			signIn(self._checkCancelled)
+			signIn(self._checkCancelled, useAnotherAccount=useAnotherAccount)
 			modelError = self._fetchModels()
 		except CancellationError:
 			return

@@ -12,7 +12,7 @@ from __future__ import annotations
 
 from copy import deepcopy
 import json
-from typing import Any
+from typing import Any, NoReturn
 
 import addonHandler
 from logHandler import log
@@ -28,13 +28,15 @@ from ._chatgptAuth import (
 	saveModels,
 )
 from .exceptions import ApiError, AuthenticationError, StreamIncompleteError
+from .openaiResponses import buildResponsesRequest
 
 addonHandler.initTranslation()
 
-RESPONSES_URL = f"{API_RESOURCE}/responses"
 MODELS_URL = f"{API_RESOURCE}/models"
 MODELS_TIMEOUT = 30
 MAX_ERROR_DETAIL_LENGTH = 300
+# A usage limit is reported with HTTP 429, but repeating the request cannot succeed.
+_FINAL_ERROR_CODES = frozenset({"subscription_sharing_usage_limit_exceeded"})
 
 
 def buildRequestParams(
@@ -50,18 +52,14 @@ def buildRequestParams(
 	request must include all of the context that it needs.
 	"""
 	_clientId, accessToken = getAccessToken(cancelCheck)
-	params: dict[str, Any] = {
-		"method": "POST",
-		"url": RESPONSES_URL,
-		"headers": {
-			"Authorization": f"Bearer {accessToken}",
-			"Content-Type": "application/json",
-			"Accept": "text/event-stream",
-		},
-		"json": {**payload, "store": False, "stream": True},
-		"timeout": timeout,
-		"errorHandler": raiseForErrorResponse,
-	}
+	params = buildResponsesRequest(
+		accessToken,
+		API_RESOURCE,
+		{**payload, "store": False, "stream": True},
+		timeout=timeout,
+	)
+	params["headers"]["Accept"] = "text/event-stream"
+	params["errorHandler"] = raiseForErrorResponse
 	if callable(cancelCheck):
 		params["cancelCheck"] = cancelCheck
 	return params
@@ -70,8 +68,11 @@ def buildRequestParams(
 def sendRequest(requestParams: dict[str, Any]) -> dict[str, Any]:
 	"""Sends a streamed request and returns the response only after it completes."""
 	state = ResponseStreamState()
-	for chunk in network.sendStreamingRequest(**requestParams):
-		state.consume(chunk)
+	try:
+		for chunk in network.sendStreamingRequest(**requestParams):
+			state.consume(chunk)
+	except ApiError as e:
+		_raiseFailedRequest(e)
 	return state.buildResponse()
 
 
@@ -100,10 +101,7 @@ def fetchModels(cancelCheck: CancelCheck = None) -> list[tuple[str, str]]:
 			cancelCheck=cancelCheck,
 		)
 	except ApiError as e:
-		errorResponse = getErrorResponse(e)
-		if errorResponse is not None:
-			raiseForErrorResponse(errorResponse)
-		raise
+		_raiseFailedRequest(e)
 	try:
 		items = response.json()["models"]
 		models = [
@@ -122,7 +120,36 @@ def fetchModels(cancelCheck: CancelCheck = None) -> list[tuple[str, str]]:
 
 
 def raiseForErrorResponse(response: requests.Response) -> None:
-	"""Raises a useful error while the response body is still available."""
+	"""
+	Raises a useful error for a final failure while the response body is still available.
+
+	Returns for a transient failure, so that the network layer retries it as usual.
+	"""
+	error = _readError(response)
+	code = str(error.get("code") or "")
+	if network.isRetryableHttpStatus(response.status_code) and code not in _FINAL_ERROR_CODES:
+		log.debugWarning(
+			f"Transient ChatGPT error: status={response.status_code}, code={code or 'none'}, "
+			f"requestId={response.headers.get('x-request-id') or 'none'}",
+		)
+		return
+	raise _createApiError(error, response.status_code, response.headers.get("x-request-id", ""))
+
+
+def _raiseFailedRequest(error: ApiError) -> NoReturn:
+	"""Explains an HTTP error that the network layer reported after its retries."""
+	response = getErrorResponse(error)
+	if response is None:
+		raise error
+	# The error handler has already read the body, so it is still available.
+	raise _createApiError(
+		_readError(response),
+		response.status_code,
+		response.headers.get("x-request-id", ""),
+	) from None
+
+
+def _readError(response: requests.Response) -> dict[str, Any]:
 	try:
 		payload = response.json()
 	except ValueError:
@@ -132,8 +159,7 @@ def raiseForErrorResponse(response: requests.Response) -> None:
 		# Requests rejected before reaching the Responses API use a different error format.
 		detail = payload.get("detail") if isinstance(payload, dict) else error
 		error = {"message": detail if isinstance(detail, str) else ""}
-	requestId = response.headers.get("x-request-id", "")
-	raise _createApiError(error, response.status_code, requestId)
+	return error
 
 
 def _createApiError(error: dict[str, Any], statusCode: int | None = None, requestId: str = "") -> ApiError:

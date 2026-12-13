@@ -57,15 +57,16 @@ class CustomContentRecognizer(ChatGPTEngineMixin, openaiCompatibleImage.CustomCo
 		]
 
 	def _buildRequestParams(self, imageContent: bytes, request: RecognitionRequest) -> dict[str, Any]:
+		cancelCheck = getattr(request, "cancellationChecker", None)
 		return buildRequestParams(
 			{
-				"model": self._requireModel(),
+				"model": self._requireModel(cancelCheck),
 				"input": [
 					self._buildInitialUserMessage(imageContent, getattr(request, "prompt", None)),
 				],
 			},
 			timeout=openaiCompatibleImage.REQUEST_TIMEOUT,
-			cancelCheck=getattr(request, "cancellationChecker", None),
+			cancelCheck=cancelCheck,
 		)
 
 	def _buildInitialUserMessage(self, imageContent: bytes, prompt: str | None = None) -> dict[str, Any]:
@@ -141,7 +142,7 @@ class CustomContentRecognizer(ChatGPTEngineMixin, openaiCompatibleImage.CustomCo
 				messages.append({"role": "user", "content": text})
 		messages.append({"role": "user", "content": question})
 		return buildRequestParams(
-			{"model": self._requireModel(), "input": messages},
+			{"model": self._requireModel(cancellationChecker), "input": messages},
 			timeout=openaiCompatibleImage.REQUEST_TIMEOUT,
 			cancelCheck=cancellationChecker,
 		)

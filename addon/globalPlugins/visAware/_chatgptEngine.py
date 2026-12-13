@@ -11,7 +11,7 @@ from typing import Any
 import addonHandler
 from logHandler import log
 
-from ._chatgptAuth import USAGE_SETTINGS_URL, getAccount, getModels, signOut
+from ._chatgptAuth import USAGE_SETTINGS_URL, CancelCheck, getAccount, getModels, signOut
 from ._chatgptClient import fetchModels
 from .exceptions import ApiError
 
@@ -97,11 +97,12 @@ class ChatGPTEngineMixin:
 			return False
 		return super().isSupported(settingName)
 
-	def _requireModel(self) -> str:
+	def _requireModel(self, cancelCheck: CancelCheck = None) -> str:
+		"""Returns the model for a request; call it from the request's worker thread."""
 		model = self.model
 		if not model and _isSignedIn():
 			# The first request can happen before the model list has been loaded.
-			models = fetchModels()
+			models = fetchModels(cancelCheck)
 			model = models[0][0] if models else ""
 		if not model and _isSignedIn():
 			# Translators: An error when no model is available to the ChatGPT account.

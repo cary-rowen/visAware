@@ -6,6 +6,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from copy import deepcopy
 import json
 import time
@@ -14,6 +15,7 @@ from typing import Any
 import addonHandler
 from logHandler import log
 
+from .._chatgptAuth import CancelCheck
 from .._chatgptClient import createResponse
 from ..exceptions import ApiError
 from .actions import Screenshot, formatScreenshotPromptContext
@@ -66,12 +68,28 @@ class ChatGPTAgentClient:
 	Each request therefore includes the task, recent actions, and current screenshot.
 	"""
 
-	def __init__(self, model: str, imageQuality: int) -> None:
+	def __init__(
+		self,
+		model: str,
+		imageQuality: int,
+		resolveModel: Callable[[CancelCheck], str] | None = None,
+	) -> None:
+		"""
+		:param model: The selected model, or an empty string to use the account's first model.
+		:param resolveModel: Chooses the model on the worker thread when none is selected.
+		"""
 		self.model = model
 		self.imageQuality = imageQuality
+		self._resolveModel = resolveModel
+		self._cancellationChecker: Callable[[], None] | None = None
 		log.info(f"Vis Aware agent using a ChatGPT plan, model={model}, imageQuality={imageQuality}")
 
+	def setCancellationChecker(self, cancellationChecker: Callable[[], None]) -> None:
+		self._cancellationChecker = cancellationChecker
+
 	def nextAction(self, goal: str, screenshot: Screenshot, history: list[str]) -> AgentDecision:
+		if not self.model and self._resolveModel is not None:
+			self.model = self._resolveModel(self._cancellationChecker)
 		startTime = time.perf_counter()
 		response = createResponse(
 			{
@@ -83,6 +101,7 @@ class ChatGPTAgentClient:
 				"parallel_tool_calls": False,
 			},
 			timeout=REQUEST_TIMEOUT,
+			cancelCheck=self._cancellationChecker,
 		)
 		log.info(f"ChatGPT agent response completed: duration={time.perf_counter() - startTime:.2f}s")
 		return _parseDecision(response)

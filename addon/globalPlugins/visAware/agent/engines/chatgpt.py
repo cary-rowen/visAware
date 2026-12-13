@@ -10,6 +10,7 @@ from typing import Any
 
 import addonHandler
 
+from ..._chatgptAuth import checkSignedIn
 from ..._chatgptEngine import ChatGPTEngineMixin
 from ..chatgpt import ChatGPTAgentClient
 from ..engine import BaseAgentEngine
@@ -33,4 +34,6 @@ class AgentEngine(ChatGPTEngineMixin, BaseAgentEngine):
 		return True
 
 	def createClient(self) -> ChatGPTAgentClient:
-		return ChatGPTAgentClient(self._requireModel(), self.imageQuality)
+		# This also runs on the main thread before the Agent starts, so it must not use the network.
+		checkSignedIn()
+		return ChatGPTAgentClient(self.model, self.imageQuality, self._requireModel)

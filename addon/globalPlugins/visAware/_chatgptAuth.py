@@ -68,8 +68,12 @@ MAX_BROWSER_URL_LENGTH = 2000
 
 STORE_FILE_NAME = "visAwareChatGPT.dat"
 STORE_VERSION = 1
+# Signing out or an expired sign-in removes these, but never the registration they belong to.
+_TOKEN_FIELDS = ("accessToken", "refreshToken", "idToken", "scopes", "expiresAt")
 # DER prefix of DigestInfo for SHA-256, from RFC 8017 section 9.2.
 _SHA256_DIGEST_INFO = bytes.fromhex("3031300d060960864801650304020105000420")
+# OpenAI no longer accepts the registration, for example after the user disconnected the app.
+_INVALID_CLIENT_ERRORS = {"invalid_client", "unauthorized_client"}
 _TERMINAL_REFRESH_ERRORS = {
 	"invalid_grant",
 	"invalid_refresh_token",
@@ -104,12 +108,22 @@ class _InvalidGrantError(AuthenticationError):
 		self.clientId = clientId
 
 
+class _InvalidClientError(AuthenticationError):
+	def __init__(self, clientId: str) -> None:
+		super().__init__(
+			# Translators: An error when ChatGPT no longer accepts the saved registration of Vis Aware.
+			_("ChatGPT no longer accepts the saved sign-in for Vis Aware. Please sign in again."),
+		)
+		self.clientId = clientId
+
+
 class _OtherAccountError(AuthenticationError):
 	"""The browser signed in to another account than the saved registration belongs to."""
 
-	def __init__(self) -> None:
+	def __init__(self, returnedClientId: str = "") -> None:
 		# Translators: An error when the browser signed in to a different ChatGPT account than before.
 		super().__init__(_("The browser signed in to a different ChatGPT account. Please try again."))
+		self.returnedClientId = returnedClientId
 
 
 def getErrorResponse(error: BaseException | None) -> requests.Response | None:
@@ -143,11 +157,20 @@ def _newStore() -> dict[str, Any]:
 		"version": STORE_VERSION,
 		"hostId": f"urn:uuid:{uuid.uuid4()}",
 		"welcomeShown": False,
-		"account": {},
+		# One record per issued client ID and its verified identity, kept after signing out.
+		"accounts": {},
+		# The client ID of the account that is signed in, or that signs in next.
+		"current": "",
 	}
 
 
 def _storePath() -> str:
+	"""
+	Returns the path of the credential file.
+
+	Credentials are not kept in nvda.ini: refresh tokens rotate on every renewal, NVDA writes its
+	configuration only when it is saved, and configuration profiles would keep stale copies.
+	"""
 	return os.path.join(WritePaths.configDir, STORE_FILE_NAME)
 
 
@@ -177,7 +200,8 @@ def _loadStore() -> dict[str, Any]:
 		not isinstance(store, dict)
 		or store.get("version") != STORE_VERSION
 		or not isinstance(store.get("hostId"), str)
-		or not isinstance(store.get("account"), dict)
+		or not isinstance(store.get("accounts"), dict)
+		or not isinstance(store.get("current"), str)
 	):
 		log.warning("The saved ChatGPT sign-in has an unsupported format.")
 		return _newStore()
@@ -214,31 +238,52 @@ def _toAccount(record: dict[str, Any]) -> ChatGPTAccount:
 
 
 def _getRecord(store: dict[str, Any], clientId: str) -> dict[str, Any] | None:
-	"""Returns the saved account when it still belongs to this registration."""
-	record = store["account"]
-	return record if clientId and record.get("clientId") == clientId else None
+	"""Returns the saved registration with this client ID."""
+	record = store["accounts"].get(clientId) if clientId else None
+	return record if isinstance(record, dict) else None
+
+
+def _getCurrentRecord(store: dict[str, Any]) -> dict[str, Any] | None:
+	return _getRecord(store, store["current"])
 
 
 def getAccount() -> ChatGPTAccount | None:
-	"""Returns the saved account, which might need to sign in again, or None when signed out."""
+	"""Returns the current account, which might need to sign in again, or None when signed out."""
 	with _storeLock:
 		try:
 			store = _loadStore()
 		except AuthenticationError:
 			log.warning("Could not read the ChatGPT account.", exc_info=True)
 			return None
-		record = store["account"]
-		return _toAccount(record) if record.get("clientId") else None
+		record = _getCurrentRecord(store)
+		if record is None or not (_hasTokens(record) or record.get("expired")):
+			return None
+		return _toAccount(record)
+
+
+def getReturningEmail() -> str | None:
+	"""
+	Returns the email address of the account whose registration the next sign-in reuses.
+
+	:returns: The address, an empty string if it is unknown, or None if the next sign-in registers.
+	"""
+	with _storeLock:
+		try:
+			store = _loadStore()
+		except AuthenticationError:
+			return None
+		record = _getCurrentRecord(store)
+		return str(record.get("email") or "") if record is not None else None
 
 
 def getModels() -> list[tuple[str, str]]:
-	"""Returns the account's saved model IDs and display names, in server order."""
+	"""Returns the current account's saved model IDs and display names, in server order."""
 	with _storeLock:
 		try:
 			store = _loadStore()
 		except AuthenticationError:
 			return []
-		record = store["account"]
+		record = _getCurrentRecord(store) or {}
 		return [(item[0], item[1]) for item in record.get("models", []) if len(item) == 2]
 
 
@@ -418,14 +463,17 @@ def _buildAuthorizeUrl(
 def signIn(
 	cancelCheck: CancelCheck = None,
 	openBrowser: Callable[[str], Any] | None = None,
+	useAnotherAccount: bool = False,
 ) -> ChatGPTAccount:
 	"""
 	Signs in through the system browser.
 
-	An expired sign-in reuses its saved registration; otherwise Vis Aware registers again.
+	Signing in again to the current account reuses its registration. Another account is
+	registered, and every earlier registration is kept.
 
 	:param cancelCheck: Raises when the user cancels.
 	:param openBrowser: Opens the authorization page. Defaults to the system browser.
+	:param useAnotherAccount: True to register instead of reusing the current account's registration.
 	:returns: The verified account, which can use the ChatGPT plan.
 	:raises AuthenticationError: If sign-in fails or plan usage was not allowed.
 	"""
@@ -433,7 +481,7 @@ def signIn(
 		store = _loadStore()
 		# The host ID must be saved before its first sign-in.
 		_saveStore(store)
-		record = deepcopy(store["account"])
+		record = {} if useAnotherAccount else deepcopy(_getCurrentRecord(store) or {})
 		hostId = store["hostId"]
 	requestClientId = record.get("clientId") or REGISTRATION_CLIENT_ID
 	opener = openBrowser or os.startfile
@@ -443,14 +491,18 @@ def signIn(
 		except _InvalidGrantError as e:
 			log.debugWarning("The ChatGPT authorization code was rejected; authorizing once more.")
 			clientId, tokens, claims = _attemptSignIn(e.clientId, record, hostId, cancelCheck, opener)
-	except _OtherAccountError:
-		# Without this, a user whose sign-in expired could never switch to another account.
-		_forgetExpiredRegistration(requestClientId)
+	except _OtherAccountError as e:
+		# Without this, a signed-out user could never switch to another account.
+		_selectNextRegistration(requestClientId, e.returnedClientId)
+		raise
+	except _InvalidClientError as e:
+		_forgetInvalidRegistration(e.clientId)
 		raise
 	if PLAN_SCOPE not in _getScopes(tokens):
-		log.info("ChatGPT sign-in completed without plan usage; it is not saved.")
+		log.info("ChatGPT sign-in completed without plan usage; only the registration is saved.")
 		_revokeRefreshToken(clientId, tokens.get("refresh_token"), cancelCheck)
-		_requireConsent(clientId)
+		# Allowing plan usage later reuses this registration and asks for consent again.
+		_saveRegistration(clientId, claims, needsConsent=True)
 		raise AuthenticationError(
 			_(
 				# Translators: An error when the user signed in without allowing ChatGPT plan usage.
@@ -468,23 +520,58 @@ def _getScopes(tokens: dict[str, Any]) -> list[str]:
 	return scope.split() if isinstance(scope, str) else []
 
 
-def _forgetExpiredRegistration(clientId: str) -> None:
+def _selectNextRegistration(rejectedClientId: str, returnedClientId: str) -> None:
+	"""
+	Chooses the registration for the next attempt after the browser used another account.
+
+	Every registration is kept. The next attempt uses the other account's saved registration when
+	the browser returned one, or registers that account.
+	"""
 	with _storeLock:
 		store = _loadStore()
-		record = _getRecord(store, clientId)
-		if record is not None and not _hasTokens(record):
-			store["account"] = {}
-			_saveStore(store)
+		record = _getRecord(store, rejectedClientId)
+		if store["current"] != rejectedClientId or record is None or _hasTokens(record):
+			return
+		store["current"] = returnedClientId if _getRecord(store, returnedClientId) else ""
+		_saveStore(store)
 
 
-def _requireConsent(clientId: str) -> None:
-	"""Makes the next sign-in with this registration ask for plan usage again."""
+def _forgetInvalidRegistration(clientId: str) -> None:
+	"""Removes a registration that OpenAI no longer accepts, so the next sign-in registers again."""
 	with _storeLock:
 		store = _loadStore()
-		record = _getRecord(store, clientId)
-		if record is not None:
+		if store["accounts"].pop(clientId, None) is None:
+			return
+		if store["current"] == clientId:
+			store["current"] = ""
+		_saveStore(store)
+	log.warning("OpenAI no longer accepts the saved ChatGPT registration, so it was removed.")
+
+
+def _saveRegistration(
+	clientId: str,
+	claims: dict[str, Any],
+	tokens: dict[str, Any] | None = None,
+	needsConsent: bool = False,
+) -> dict[str, Any]:
+	"""Saves a registration with its verified identity and makes it the current account."""
+	with _storeLock:
+		store = _loadStore()
+		record = _getRecord(store, clientId) or {"clientId": clientId}
+		# A new grant replaces every old credential, even if its response omits one.
+		for field in (*_TOKEN_FIELDS, "needsConsent", "expired"):
+			record.pop(field, None)
+		record["subject"] = claims["sub"]
+		email = claims.get("email")
+		record["email"] = email if isinstance(email, str) else ""
+		if tokens is not None:
+			_applyTokens(record, tokens)
+		if needsConsent:
 			record["needsConsent"] = True
-			_saveStore(store)
+		store["accounts"][clientId] = record
+		store["current"] = clientId
+		_saveStore(store)
+		return record
 
 
 def _attemptSignIn(
@@ -535,8 +622,16 @@ def _attemptSignIn(
 def _getIssuedClientId(params: dict[str, str], requestClientId: str) -> str:
 	error = params.get("error")
 	if error == "access_denied":
-		# Translators: Reported when the user declines access while signing in to ChatGPT.
-		raise AuthenticationError(_("ChatGPT access was not approved."))
+		raise AuthenticationError(
+			_(
+				# Translators: Reported when access is not approved while signing in to ChatGPT. ChatGPT also
+				# reports this when the user cancels because the account's workspace or plan is not available.
+				"ChatGPT access was not approved. If ChatGPT said that your workspace or plan is not available, "
+				"this account cannot use a ChatGPT plan in Vis Aware.",
+			),
+		)
+	if error in _INVALID_CLIENT_ERRORS and requestClientId != REGISTRATION_CLIENT_ID:
+		raise _InvalidClientError(requestClientId)
 	if error or not params.get("code"):
 		log.warning(f"ChatGPT authorization failed: {error or 'missing code'}")
 		# Translators: A ChatGPT sign-in error. {error} is an error code.
@@ -550,7 +645,7 @@ def _getIssuedClientId(params: dict[str, str], requestClientId: str) -> str:
 			)
 		return returnedClientId
 	if returnedClientId and returnedClientId != requestClientId:
-		raise _OtherAccountError()
+		raise _OtherAccountError(returnedClientId)
 	return requestClientId
 
 
@@ -580,6 +675,8 @@ def _exchangeCode(
 		message = _("ChatGPT sign-in failed: {error}").format(error=errorCode or e.errorCode or str(e))
 		if errorCode == "invalid_grant":
 			raise _InvalidGrantError(message, clientId) from None
+		if errorCode in _INVALID_CLIENT_ERRORS and clientId != REGISTRATION_CLIENT_ID:
+			raise _InvalidClientError(clientId) from None
 		raise AuthenticationError(message) from None
 
 
@@ -703,38 +800,31 @@ def _applyTokens(record: dict[str, Any], tokens: dict[str, Any]) -> None:
 
 
 def _saveSignIn(clientId: str, tokens: dict[str, Any], claims: dict[str, Any]) -> ChatGPTAccount:
-	with _storeLock:
-		store = _loadStore()
-		# Signing in replaces any other saved account.
-		record = _getRecord(store, clientId) or {"clientId": clientId}
-		# A new grant replaces every old credential, even if this response omits one.
-		for field in ("accessToken", "refreshToken", "idToken", "scopes", "needsConsent"):
-			record.pop(field, None)
-		record["subject"] = claims["sub"]
-		email = claims.get("email")
-		record["email"] = email if isinstance(email, str) else ""
-		_applyTokens(record, tokens)
-		store["account"] = record
-		_saveStore(store)
-		log.info("ChatGPT sign-in completed.")
-		return _toAccount(record)
+	record = _saveRegistration(clientId, claims, tokens)
+	log.info("ChatGPT sign-in completed.")
+	return _toAccount(record)
 
 
 def signOut(cancelCheck: CancelCheck = None) -> bool:
 	"""
-	Revokes the renewable session and forgets the account, so any account can sign in next.
+	Revokes the renewable session and removes the account's tokens.
+
+	The registration is kept, so signing in to this account again reuses its client ID.
 
 	:returns: True when OpenAI confirmed that the session was revoked.
 	"""
 	with _refreshLock:
 		with _storeLock:
-			record = _loadStore()["account"]
-		isRevoked = _revokeRefreshToken(record.get("clientId", ""), record.get("refreshToken"), cancelCheck)
+			record = deepcopy(_getCurrentRecord(_loadStore()) or {})
+		clientId = record.get("clientId", "")
+		isRevoked = _revokeRefreshToken(clientId, record.get("refreshToken"), cancelCheck)
 		with _storeLock:
 			store = _loadStore()
-			# The host ID and welcome state belong to this computer, not to the account.
-			store["account"] = {}
-			_saveStore(store)
+			current = _getRecord(store, clientId)
+			if current is not None:
+				for field in (*_TOKEN_FIELDS, "expired"):
+					current.pop(field, None)
+				_saveStore(store)
 	return isRevoked
 
 
@@ -789,22 +879,36 @@ def getAccessToken(cancelCheck: CancelCheck = None) -> tuple[str, str]:
 	with _refreshLock:
 		if cancelCheck:
 			cancelCheck()
-		with _storeLock:
-			record = _loadStore()["account"]
-			clientId = record.get("clientId") or ""
-		if not clientId or not _hasTokens(record):
-			raise _signInRequiredError(isExpired=bool(clientId))
-		if PLAN_SCOPE not in record.get("scopes", []):
-			raise AuthenticationError(
-				_(
-					# Translators: An error when the saved ChatGPT sign-in does not allow plan usage.
-					"ChatGPT plan usage is not enabled for this account. "
-					"Please sign in again from the ChatGPT engine settings and allow plan usage.",
-				),
-			)
+		record = _getUsableRecord()
+		clientId = record["clientId"]
 		if record.get("accessToken") and record.get("expiresAt", 0) - REFRESH_MARGIN > time.time():
 			return clientId, record["accessToken"]
 		return clientId, _refreshAccessToken(clientId, record, cancelCheck)
+
+
+def checkSignedIn() -> None:
+	"""
+	Reports why requests cannot use the account, without network access.
+
+	:raises AuthenticationError: If the user must sign in or allow plan usage.
+	"""
+	_getUsableRecord()
+
+
+def _getUsableRecord() -> dict[str, Any]:
+	with _storeLock:
+		record = _getCurrentRecord(_loadStore()) or {}
+	if not record.get("clientId") or not _hasTokens(record):
+		raise _signInRequiredError(isExpired=bool(record.get("expired")))
+	if PLAN_SCOPE not in record.get("scopes", []):
+		raise AuthenticationError(
+			_(
+				# Translators: An error when the saved ChatGPT sign-in does not allow plan usage.
+				"ChatGPT plan usage is not enabled for this account. "
+				"Please sign in again from the ChatGPT engine settings and allow plan usage.",
+			),
+		)
+	return record
 
 
 def _refreshAccessToken(clientId: str, record: dict[str, Any], cancelCheck: CancelCheck) -> str:
@@ -827,6 +931,9 @@ def _refreshAccessToken(clientId: str, record: dict[str, Any], cancelCheck: Canc
 	except ApiError as e:
 		errorCode = _getOAuthErrorCode(e)
 		log.warning(f"ChatGPT token refresh failed: status={e.errorCode}, code={errorCode or 'unknown'}")
+		if errorCode in _INVALID_CLIENT_ERRORS:
+			_forgetInvalidRegistration(clientId)
+			raise _InvalidClientError(clientId) from None
 		if errorCode not in _TERMINAL_REFRESH_ERRORS:
 			raise ApiError(
 				# Translators: An error when the ChatGPT sign-in cannot be renewed. {error} is an error code.
@@ -838,9 +945,10 @@ def _refreshAccessToken(clientId: str, record: dict[str, Any], cancelCheck: Canc
 			store = _loadStore()
 			current = _getRecord(store, clientId)
 			if current is not None and current.get("refreshToken") == refreshToken:
-				# Keep the registration and identity, so signing in again can reuse them.
+				# Keep the registration, identity and ID token, so signing in again can reuse them.
 				for field in ("accessToken", "refreshToken", "expiresAt"):
 					current.pop(field, None)
+				current["expired"] = True
 				_saveStore(store)
 		raise _signInRequiredError(isExpired=True) from None
 	with _storeLock:
