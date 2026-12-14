@@ -116,7 +116,11 @@ class AgentDecisionParsingTestCase(unittest.TestCase):
 
 	def test_custom_tools_keep_normalized_aliases_and_coordinate_pairs(self):
 		action = self._parse(
-			action="drag_to", x=[100, 200], y=None, destination_x=[800, 200], coordinate_space="image"
+			action="drag_to",
+			x=[100, 200],
+			y=None,
+			destination_x=[800, 200],
+			coordinate_space="image",
 		).action
 		self.assertEqual(action.name, "drag_and_drop")
 		self.assertEqual(action.arguments, {"x": 100, "y": 200, "destination_x": 800, "destination_y": 200})

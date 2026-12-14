@@ -213,7 +213,7 @@ class AgentSession:
 						log.info("Agent foreground or desktop changed. Refreshing before further input.")
 						history.append(
 							f"Window or desktop changed. Skipped {action.name} and remaining actions. "
-							+ "Held inputs released. Re-evaluate the new screenshot."
+							+ "Held inputs released. Re-evaluate the new screenshot.",
 						)
 						lastDigest = ""
 						skippedStale = True
@@ -349,7 +349,10 @@ class AgentSession:
 		return True
 
 	def _executeAction(
-		self, action: AgentAction, screenshot: Screenshot, imageQuality: int
+		self,
+		action: AgentAction,
+		screenshot: Screenshot,
+		imageQuality: int,
 	) -> ActionResult | None:
 		if action.name == "wait":
 			self._sleepForSeconds(waitSeconds(action.arguments))

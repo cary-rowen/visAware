@@ -106,7 +106,7 @@ class OpenAIAgentClient:
 		if checks:
 			# Translators: OpenAI flagged a computer action. {} lists the reasons supplied by OpenAI.
 			confirmation = _("OpenAI requires confirmation before continuing.\n{}\nContinue?").format(
-				"\n".join(check.get("message") or check.get("code") or check["id"] for check in checks)
+				"\n".join(check.get("message") or check.get("code") or check["id"] for check in checks),
 			)
 		if questions:
 			return AgentDecision(status="ask_user", message="\n".join(questions), confirmation=confirmation)
@@ -179,7 +179,7 @@ class OpenAIAgentClient:
 			items.append(item)
 		for callId in self._pendingQuestions:
 			items.append(
-				{"type": "function_call_output", "call_id": callId, "output": _latestUserAnswer(history)}
+				{"type": "function_call_output", "call_id": callId, "output": _latestUserAnswer(history)},
 			)
 		for callId in self._pendingReports:
 			items.append(
@@ -187,7 +187,7 @@ class OpenAIAgentClient:
 					"type": "function_call_output",
 					"call_id": callId,
 					"output": "Result deferred. Verify the current screenshot first.",
-				}
+				},
 			)
 		if self._pendingComputers:
 			feedback = [
@@ -196,7 +196,7 @@ class OpenAIAgentClient:
 			]
 			if self._pendingQuestions:
 				feedback.append(
-					"Computer actions were skipped to ask the user. Re-evaluate the current screen."
+					"Computer actions were skipped to ask the user. Re-evaluate the current screen.",
 				)
 			items.append({"role": "user", "content": "Local execution feedback:\n" + "\n".join(feedback)})
 		else:
@@ -211,7 +211,7 @@ class OpenAIAgentClient:
 							"detail": COMPUTER_SCREENSHOT_DETAIL,
 						},
 					],
-				}
+				},
 			)
 		self._pendingComputers.clear()
 		self._pendingQuestions.clear()
@@ -342,7 +342,7 @@ def _safetyChecks(item: dict[str, Any]) -> list[dict[str, str]]:
 		if not isinstance(checkId, str) or not checkId.strip():
 			raise ApiError(_("OpenAI returned malformed computer action data."))
 		result.append(
-			{key: check[key] for key in ("id", "code", "message") if isinstance(check.get(key), str)}
+			{key: check[key] for key in ("id", "code", "message") if isinstance(check.get(key), str)},
 		)
 	return result
 
@@ -465,7 +465,9 @@ def _computerKeysToActions(keys: Any) -> list[AgentAction]:
 		raise ApiError(_("OpenAI returned malformed keypress action data."))
 	return [
 		AgentAction(
-			name="key_combination", arguments={"keys": "+".join(normalized)}, message=_("Pressing keys.")
+			name="key_combination",
+			arguments={"keys": "+".join(normalized)},
+			message=_("Pressing keys."),
 		),
 	]
 

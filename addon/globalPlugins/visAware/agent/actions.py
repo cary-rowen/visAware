@@ -850,7 +850,9 @@ def _mouseDown(checkCancelled: CheckCancelled) -> tuple[int, int] | None:
 
 
 def _mouseUp(
-	checkCancelled: CheckCancelled = _checkNotCancelled, *, onlyHeld: bool = False
+	checkCancelled: CheckCancelled = _checkNotCancelled,
+	*,
+	onlyHeld: bool = False,
 ) -> tuple[int, int] | None:
 	global _heldMouseUp
 	with _inputLock:
@@ -866,7 +868,7 @@ def _mouseUp(
 
 MODIFIER_KEYS = frozenset(
 	{"control", "shift", "alt", "windows", "nvda"}
-	| {side + key for side in ("left", "right") for key in ("Control", "Shift", "Alt", "Windows")}
+	| {side + key for side in ("left", "right") for key in ("Control", "Shift", "Alt", "Windows")},
 )
 
 
@@ -1059,7 +1061,9 @@ def _clampScreenPoint(screenshot: Screenshot, x: int, y: int) -> tuple[int, int]
 
 
 def _dragFromScreenPoints(
-	points: list[tuple[int, int]], hwnd: int, checkCancelled: CheckCancelled
+	points: list[tuple[int, int]],
+	hwnd: int,
+	checkCancelled: CheckCancelled,
 ) -> ActionResult:
 	log.info(f"Agent mouse drag: start={points[0]}, end={points[-1]}, points={len(points)}")
 	checkCancelled()

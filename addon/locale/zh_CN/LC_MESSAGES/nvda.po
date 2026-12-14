@@ -1,9 +1,9 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: visAware 1.2.0\n"
+"Project-Id-Version: visAware 1.2.2\n"
 "Report-Msgid-Bugs-To: 'nvda-translations@groups.io'\n"
-"POT-Creation-Date: 2026-12-11 08:26+0800\n"
-"PO-Revision-Date: 2026-11-18 02:41+0800\n"
+"POT-Creation-Date: 2026-12-14 09:05+0800\n"
+"PO-Revision-Date: 2026-12-14 09:05+0800\n"
 "Last-Translator: Larry Wang <larry.wang.801@gmail.com>\n"
 "Language-Team: \n"
 "Language: zh_CN\n"
@@ -488,39 +488,39 @@ msgid "Unknown API error"
 msgstr "未知 API 错误"
 
 #. Translators: An error returned by OpenAI-compatible service. The placeholder contains the API's message.
-#: addon\globalPlugins\visAware\openaiCompatible.py:196
-#: addon\globalPlugins\visAware\openaiCompatible.py:303
+#: addon\globalPlugins\visAware\openaiCompatible.py:198
+#: addon\globalPlugins\visAware\openaiCompatible.py:305
 #: addon\globalPlugins\visAware\agent\openaiCompatible.py:175
 #, python-brace-format
 msgid "OpenAI-compatible service API error: {}"
 msgstr "OpenAI 兼容服务 API 错误：{}"
 
 #. Translators: Reported when OpenAI-compatible service stops because the output token limit was reached.
-#: addon\globalPlugins\visAware\openaiCompatible.py:204
-#: addon\globalPlugins\visAware\openaiCompatible.py:445
+#: addon\globalPlugins\visAware\openaiCompatible.py:206
+#: addon\globalPlugins\visAware\openaiCompatible.py:447
 msgid "OpenAI-compatible service response was truncated at the token limit."
 msgstr "OpenAI 兼容服务响应因达到 token 上限而被截断。"
 
 #. Translators: An error for an unsupported OpenAI-compatible service completion finish reason.
-#: addon\globalPlugins\visAware\openaiCompatible.py:207
-#: addon\globalPlugins\visAware\openaiCompatible.py:450
+#: addon\globalPlugins\visAware\openaiCompatible.py:209
+#: addon\globalPlugins\visAware\openaiCompatible.py:452
 msgid "OpenAI-compatible service returned an unsupported completion result."
 msgstr "OpenAI 兼容服务返回了不支持的补全结果。"
 
-#: addon\globalPlugins\visAware\openaiCompatible.py:435
+#: addon\globalPlugins\visAware\openaiCompatible.py:437
 msgid "OpenAI-compatible service streaming response ended before completion."
 msgstr "OpenAI 兼容服务流式响应在完成前已结束。"
 
-#: addon\globalPlugins\visAware\openaiCompatible.py:440
+#: addon\globalPlugins\visAware\openaiCompatible.py:442
 msgid ""
 "OpenAI-compatible service streaming response did not include a finish reason."
 msgstr "OpenAI 兼容服务流式响应未包含结束原因。"
 
-#: addon\globalPlugins\visAware\openaiCompatible.py:456
+#: addon\globalPlugins\visAware\openaiCompatible.py:458
 msgid "OpenAI-compatible service streaming response contained no tool call."
 msgstr "OpenAI 兼容服务流式响应未包含工具调用。"
 
-#: addon\globalPlugins\visAware\openaiCompatible.py:462
+#: addon\globalPlugins\visAware\openaiCompatible.py:464
 msgid ""
 "OpenAI-compatible service streaming response returned an unexpected tool "
 "call."
@@ -707,7 +707,7 @@ msgstr "识别失败，发生意外错误。"
 
 #: addon\globalPlugins\visAware\recognitionRuntime.py:285
 #: addon\globalPlugins\visAware\recognitionRuntime.py:341
-#: addon\globalPlugins\visAware\videoAccess.py:237
+#: addon\globalPlugins\visAware\videoAccess.py:231
 msgid "Recognition returned an unknown result type."
 msgstr "识别返回了未知的结果类型。"
 
@@ -720,7 +720,7 @@ msgid "No recognition engine is configured."
 msgstr "未配置识别引擎。"
 
 #: addon\globalPlugins\visAware\recognitionRuntime.py:416
-#: addon\globalPlugins\visAware\videoAccess.py:352
+#: addon\globalPlugins\visAware\videoAccess.py:346
 #: addon\globalPlugins\visAware\__init__.py:591
 msgid "Please disable screen curtain before recognition."
 msgstr "请在识别之前关闭黑屏。"
@@ -839,69 +839,69 @@ msgid "Recognition sources included when cycling"
 msgstr "循环切换时包含的识别来源"
 
 #. Translators: A previous subtitle request is still returning after cancellation.
-#: addon\globalPlugins\visAware\videoAccess.py:93
+#: addon\globalPlugins\visAware\videoAccess.py:90
 msgid "Video Access is stopping. Try again shortly."
 msgstr "正在停止字幕识别，请稍后重试。"
 
 #. Translators: No usable foreground window was found for screen capture.
-#: addon\globalPlugins\visAware\videoAccess.py:98
+#: addon\globalPlugins\visAware\videoAccess.py:95
 msgid "Open the video window, then start Video Access again."
 msgstr "请打开视频窗口，然后重新启动字幕识别。"
 
-#: addon\globalPlugins\visAware\videoAccess.py:123
+#: addon\globalPlugins\visAware\videoAccess.py:120
 msgid "Video Access requires the selected subtitle locator and RapidOCR."
 msgstr "字幕识别需要所选的字幕定位引擎和 RapidOCR，请检查引擎设置。"
 
-#: addon\globalPlugins\visAware\videoAccess.py:156
-#: addon\globalPlugins\visAware\videoAccess.py:347
-#: addon\globalPlugins\visAware\videoAccess.py:449
+#: addon\globalPlugins\visAware\videoAccess.py:150
+#: addon\globalPlugins\visAware\videoAccess.py:341
+#: addon\globalPlugins\visAware\videoAccess.py:441
 msgid "Video Access stopped."
 msgstr "字幕识别已停止。"
 
-#: addon\globalPlugins\visAware\videoAccess.py:286
+#: addon\globalPlugins\visAware\videoAccess.py:280
 msgid "Video window changed. Return to the video and start Video Access again."
 msgstr "视频窗口已改变，请返回视频并重新启动字幕识别。"
 
 #. Translators: Video Access is beginning to locate subtitles in the screenshot.
-#: addon\globalPlugins\visAware\videoAccess.py:304
+#: addon\globalPlugins\visAware\videoAccess.py:298
 msgid "Looking for subtitle area."
 msgstr "正在寻找字幕区域。"
 
 #. Translators: Saved subtitle coordinates are invalid after a screen size change.
-#: addon\globalPlugins\visAware\videoAccess.py:328
+#: addon\globalPlugins\visAware\videoAccess.py:322
 msgid "Screen size changed. Start Video Access again."
 msgstr "屏幕尺寸已改变，请重新启动字幕识别。"
 
 #. Translators: A temporary failure during continuous subtitle recognition.
-#: addon\globalPlugins\visAware\videoAccess.py:341
+#: addon\globalPlugins\visAware\videoAccess.py:335
 msgid "Subtitle recognition failed. Retrying."
 msgstr "字幕识别失败，正在重试。"
 
 #. Translators: A failure that prevents subtitle recognition from starting or continuing.
-#: addon\globalPlugins\visAware\videoAccess.py:351
-#: addon\globalPlugins\visAware\videoAccess.py:358
+#: addon\globalPlugins\visAware\videoAccess.py:345
+#: addon\globalPlugins\visAware\videoAccess.py:352
 #, python-brace-format
 msgid "Video Access stopped: {error}"
 msgstr "字幕识别已停止：{error}"
 
 #. Translators: No subtitle area was found; followed by a short description of the screenshot.
-#: addon\globalPlugins\visAware\videoAccess.py:388
+#: addon\globalPlugins\visAware\videoAccess.py:380
 msgid "No subtitles found."
 msgstr "未找到字幕。"
 
 #. Translators: Subtitle reading cannot start because its language dialog failed.
-#: addon\globalPlugins\visAware\videoAccess.py:447
+#: addon\globalPlugins\visAware\videoAccess.py:439
 msgid "Could not select a subtitle language. Video Access stopped."
 msgstr "无法选择字幕语言，字幕识别已停止。"
 
 #. Translators: Announces the language selected for subtitle reading.
-#: addon\globalPlugins\visAware\videoAccess.py:454
+#: addon\globalPlugins\visAware\videoAccess.py:446
 #, python-brace-format
 msgid "Reading subtitles: {language}."
 msgstr "正在朗读字幕：{language}。"
 
 #. Translators: Subtitle coordinates are ready for continuous reading.
-#: addon\globalPlugins\visAware\videoAccess.py:459
+#: addon\globalPlugins\visAware\videoAccess.py:451
 msgid "Subtitle area locked."
 msgstr "字幕区域已锁定。"
 
@@ -1168,11 +1168,11 @@ msgstr "窗口改变后停止识别（下次启动时生效）(&W)"
 #: addon\globalPlugins\visAware\_videoAccessGui.py:137
 msgid ""
 "When unchecked, recognition continues in the original screen area. Covering "
-"windows may be read as subtitles. Restart recognition after moving "
-"or resizing the video window."
+"windows may be read as subtitles. Restart recognition after moving or "
+"resizing the video window."
 msgstr ""
-"取消勾选后，继续识别原屏幕区域。遮挡视频的其他窗口内容可能被当作字幕朗读。"
-"移动或调整视频窗口大小后，请重新启动识别。"
+"取消勾选后，继续识别原屏幕区域。遮挡视频的其他窗口内容可能被当作字幕朗读。移"
+"动或调整视频窗口大小后，请重新启动识别。"
 
 #: addon\globalPlugins\visAware\_videoAccessGui.py:147
 msgid ""
@@ -1349,43 +1349,80 @@ msgid "Cycles through engines for the current mode"
 msgstr "循环切换当前模式的引擎"
 
 #. Translators: A message shown when trying to use the AI agent with screen curtain enabled.
-#: addon\globalPlugins\visAware\agent\actions.py:209
+#: addon\globalPlugins\visAware\agent\actions.py:241
 #: addon\globalPlugins\visAware\agent\controller.py:46
 msgid "Please disable screen curtain before starting the AI Agent."
 msgstr "请在启动 AI Agent 之前关闭黑屏。"
 
-#: addon\globalPlugins\visAware\agent\actions.py:213
 #: addon\globalPlugins\visAware\agent\actions.py:245
-#: addon\globalPlugins\visAware\agent\actions.py:365
+#: addon\globalPlugins\visAware\agent\actions.py:277
+#: addon\globalPlugins\visAware\agent\actions.py:399
 msgid "Failed to capture the foreground window."
 msgstr "无法捕获前台窗口。"
 
-#: addon\globalPlugins\visAware\agent\actions.py:304
+#: addon\globalPlugins\visAware\agent\actions.py:341
 #, python-brace-format
 msgid "Unsupported agent action: {}"
 msgstr "不支持的 Agent 动作：{}"
 
-#: addon\globalPlugins\visAware\agent\actions.py:386
-#: addon\globalPlugins\visAware\agent\actions.py:814
-#: addon\globalPlugins\visAware\agent\actions.py:820
+#: addon\globalPlugins\visAware\agent\actions.py:414
+#: addon\globalPlugins\visAware\agent\actions.py:416
+#: addon\globalPlugins\visAware\agent\actions.py:423
+#: addon\globalPlugins\visAware\agent\actions.py:569
+#: addon\globalPlugins\visAware\agent\actions.py:589
+#: addon\globalPlugins\visAware\agent\actions.py:982
+msgid "Invalid agent action parameter."
+msgstr "Agent 操作参数无效。"
+
+#: addon\globalPlugins\visAware\agent\actions.py:434
+#: addon\globalPlugins\visAware\agent\actions.py:1049
 msgid "Agent action is missing screen coordinates."
 msgstr "Agent 动作缺少屏幕坐标。"
 
-#: addon\globalPlugins\visAware\agent\actions.py:679
+#: addon\globalPlugins\visAware\agent\actions.py:443
+#: addon\globalPlugins\visAware\agent\actions.py:992
+msgid "Agent coordinates are outside the screenshot."
+msgstr "Agent 指定的坐标超出了截图范围。"
+
+#. Translators: The user or system moved the pointer before an Agent mouse action.
+#: addon\globalPlugins\visAware\agent\actions.py:525
+msgid "The pointer moved. Checking the screen again."
+msgstr "鼠标指针已移动，正在重新检查屏幕。"
+
+#. Translators: Input was interrupted because a different window became active.
+#: addon\globalPlugins\visAware\agent\actions.py:582
+msgid "The input window changed. Checking the screen again."
+msgstr "输入窗口已改变，正在重新检查屏幕。"
+
+#: addon\globalPlugins\visAware\agent\actions.py:781
+#: addon\globalPlugins\visAware\agent\actions.py:799
 msgid "Agent action is missing a key name."
 msgstr "Agent 动作缺少按键名称。"
 
-#: addon\globalPlugins\visAware\agent\actions.py:683
-#: addon\globalPlugins\visAware\agent\actions.py:693
+#. Translators: A model sent a sequence of keys in a single shortcut.
+#: addon\globalPlugins\visAware\agent\actions.py:784
+msgid "Use separate key presses for multiple non-modifier keys."
+msgstr "请分别按下各个非修饰键。"
+
+#: addon\globalPlugins\visAware\agent\actions.py:788
+#: addon\globalPlugins\visAware\agent\actions.py:793
+#: addon\globalPlugins\visAware\agent\actions.py:805
 #, python-brace-format
 msgid "Could not press key: {}"
 msgstr "无法按下按键：{}"
 
-#: addon\globalPlugins\visAware\agent\actions.py:689
+#: addon\globalPlugins\visAware\agent\actions.py:801
 msgid "Agent key down/up only supports a single key."
 msgstr "Agent 的按键按下或松开操作仅支持单个按键。"
 
-#: addon\globalPlugins\visAware\agent\actions.py:941
+#: addon\globalPlugins\visAware\agent\actions.py:1028
+#: addon\globalPlugins\visAware\agent\actions.py:1037
+#: addon\globalPlugins\visAware\agent\actions.py:1040
+#: addon\globalPlugins\visAware\agent\actions.py:1043
+msgid "OpenAI returned malformed drag action data."
+msgstr "OpenAI 返回的拖放操作数据格式错误。"
+
+#: addon\globalPlugins\visAware\agent\actions.py:1141
 msgid "Agent action is missing a URL."
 msgstr "Agent 动作缺少 URL。"
 
@@ -1401,94 +1438,94 @@ msgstr "希望 AI Agent 做什么？"
 
 #. Translators: Title for the AI agent command dialog.
 #: addon\globalPlugins\visAware\agent\controller.py:67
-#: addon\globalPlugins\visAware\agent\controller.py:137
+#: addon\globalPlugins\visAware\agent\controller.py:138
 msgid "Vis Aware Agent"
 msgstr "Vis Aware Agent"
 
 #. Translators: Reported when a pending Agent start is cancelled by the user.
-#: addon\globalPlugins\visAware\agent\controller.py:107
+#: addon\globalPlugins\visAware\agent\controller.py:108
 msgid "Agent start cancelled."
 msgstr "Agent 启动已取消。"
 
 #. Translators: Reported when the AI agent is being stopped by the user.
-#: addon\globalPlugins\visAware\agent\controller.py:117
+#: addon\globalPlugins\visAware\agent\controller.py:118
 msgid "Agent is stopping."
 msgstr "Agent 正在停止。"
 
-#: addon\globalPlugins\visAware\agent\decision.py:211
+#: addon\globalPlugins\visAware\agent\decision.py:213
 #, python-brace-format
 msgid "{} returned an unknown agent status."
 msgstr "{} 返回了未知的 Agent 状态。"
 
-#: addon\globalPlugins\visAware\agent\decision.py:217
+#: addon\globalPlugins\visAware\agent\decision.py:219
 #, python-brace-format
 msgid "{} did not return an agent action."
 msgstr "{} 未返回 Agent 动作。"
 
-#: addon\globalPlugins\visAware\agent\decision.py:220
+#: addon\globalPlugins\visAware\agent\decision.py:222
 #, python-brace-format
 msgid "{} returned an unsupported agent action: {}"
 msgstr "{} 返回了不支持的 Agent 动作：{}"
 
 #. Do not use Python truthiness for provider data: strings such as "false" are truthy.
-#: addon\globalPlugins\visAware\agent\decision.py:264
+#: addon\globalPlugins\visAware\agent\decision.py:268
 #, python-brace-format
 msgid "{} returned malformed agent action data."
 msgstr "{} 返回的 Agent 动作数据格式错误。"
 
-#: addon\globalPlugins\visAware\agent\deepseek.py:46
+#: addon\globalPlugins\visAware\agent\deepseek.py:47
 #: addon\globalPlugins\visAware\agent\gemini.py:51
 #: addon\globalPlugins\visAware\agent\kimi.py:86
-#: addon\globalPlugins\visAware\agent\openai.py:49
+#: addon\globalPlugins\visAware\agent\openai.py:52
 #: addon\globalPlugins\visAware\agent\openaiCompatible.py:59
 msgid "API key is missing. Please configure it in the AI Agent settings."
 msgstr "缺少 API 密钥。请在 AI Agent 设置中配置。"
 
-#: addon\globalPlugins\visAware\agent\deepseek.py:140
+#: addon\globalPlugins\visAware\agent\deepseek.py:155
 msgid "The current screenshot is too large for the DeepSeek request limit."
 msgstr "当前屏幕截图超过 DeepSeek 的请求大小限制。"
 
-#: addon\globalPlugins\visAware\agent\deepseek.py:146
+#: addon\globalPlugins\visAware\agent\deepseek.py:161
 msgid "DeepSeek did not return exactly one agent tool call."
 msgstr "DeepSeek 返回的 Agent 工具调用数量不是一个。"
 
-#: addon\globalPlugins\visAware\agent\deepseek.py:150
-#: addon\globalPlugins\visAware\agent\deepseek.py:163
+#: addon\globalPlugins\visAware\agent\deepseek.py:165
+#: addon\globalPlugins\visAware\agent\deepseek.py:178
 msgid "DeepSeek returned malformed agent action data."
 msgstr "DeepSeek 返回了格式错误的 Agent 动作数据。"
 
-#: addon\globalPlugins\visAware\agent\deepseek.py:155
+#: addon\globalPlugins\visAware\agent\deepseek.py:170
 msgid "DeepSeek returned a duplicate agent tool call ID."
 msgstr "DeepSeek 返回了重复的 Agent 工具调用 ID。"
 
-#: addon\globalPlugins\visAware\agent\deepseek.py:161
+#: addon\globalPlugins\visAware\agent\deepseek.py:176
 msgid "DeepSeek returned invalid agent action JSON."
 msgstr "DeepSeek 返回了无效的 Agent 动作 JSON。"
 
-#: addon\globalPlugins\visAware\agent\deepseek.py:180
+#: addon\globalPlugins\visAware\agent\deepseek.py:195
 #: addon\globalPlugins\visAware\imageDescribers\deepseek.py:249
 #, python-brace-format
 msgid "DeepSeek API error: {}"
 msgstr "DeepSeek API 错误：{}"
 
-#: addon\globalPlugins\visAware\agent\deepseek.py:183
+#: addon\globalPlugins\visAware\agent\deepseek.py:198
 msgid "DeepSeek agent response failed."
 msgstr "DeepSeek Agent 响应失败。"
 
-#: addon\globalPlugins\visAware\agent\deepseek.py:188
+#: addon\globalPlugins\visAware\agent\deepseek.py:203
 msgid "DeepSeek agent response was truncated at the token limit."
 msgstr "DeepSeek Agent 响应因达到 token 上限而被截断。"
 
-#: addon\globalPlugins\visAware\agent\deepseek.py:190
+#: addon\globalPlugins\visAware\agent\deepseek.py:205
 msgid "DeepSeek agent response was blocked by content filtering."
 msgstr "DeepSeek Agent 响应因内容过滤而被阻止。"
 
-#: addon\globalPlugins\visAware\agent\deepseek.py:191
+#: addon\globalPlugins\visAware\agent\deepseek.py:206
 msgid "DeepSeek agent response was incomplete."
 msgstr "DeepSeek Agent 响应不完整。"
 
-#: addon\globalPlugins\visAware\agent\deepseek.py:193
-#: addon\globalPlugins\visAware\agent\deepseek.py:199
+#: addon\globalPlugins\visAware\agent\deepseek.py:208
+#: addon\globalPlugins\visAware\agent\deepseek.py:214
 msgid "DeepSeek returned an invalid agent response."
 msgstr "DeepSeek 返回的 Agent 响应无效。"
 
@@ -1570,93 +1607,115 @@ msgstr "Kimi 返回了无效的 Agent 动作 JSON。"
 msgid "Kimi returned incomplete preserved thinking data."
 msgstr "Kimi 返回的保留思考数据不完整。"
 
-#: addon\globalPlugins\visAware\agent\openai.py:71
-#: addon\globalPlugins\visAware\agent\session.py:152
-msgid "Agent finished."
-msgstr "Agent 已完成。"
+#: addon\globalPlugins\visAware\agent\openai.py:75
+#: addon\globalPlugins\visAware\agent\openai.py:136
+#: addon\globalPlugins\visAware\agent\openai.py:310
+msgid "OpenAI returned an incomplete agent response."
+msgstr "OpenAI 返回的 Agent 响应不完整。"
 
-#: addon\globalPlugins\visAware\agent\openai.py:79
-msgid "OpenAI did not return a desktop action."
-msgstr "OpenAI 未返回桌面操作。"
-
-#: addon\globalPlugins\visAware\agent\openai.py:233
+#: addon\globalPlugins\visAware\agent\openai.py:86
+#: addon\globalPlugins\visAware\agent\openai.py:89
+#: addon\globalPlugins\visAware\agent\openai.py:102
+#: addon\globalPlugins\visAware\agent\openai.py:315
+#: addon\globalPlugins\visAware\agent\openai.py:326
+#: addon\globalPlugins\visAware\agent\openai.py:328
+#: addon\globalPlugins\visAware\agent\openai.py:335
+#: addon\globalPlugins\visAware\agent\openai.py:339
+#: addon\globalPlugins\visAware\agent\openai.py:343
+#: addon\globalPlugins\visAware\agent\openai.py:408
+#: addon\globalPlugins\visAware\agent\openai.py:418
+#: addon\globalPlugins\visAware\agent\openai.py:484
+#: addon\globalPlugins\visAware\agent\openai.py:486
 msgid "OpenAI returned malformed computer action data."
 msgstr "OpenAI 返回的计算机操作数据格式错误。"
 
-#: addon\globalPlugins\visAware\agent\openai.py:252
-msgid "OpenAI returned malformed user question data."
-msgstr "OpenAI 返回的用户问题数据格式错误。"
-
-#: addon\globalPlugins\visAware\agent\openai.py:255
+#: addon\globalPlugins\visAware\agent\openai.py:95
 msgid "OpenAI returned an empty user question."
 msgstr "OpenAI 返回了空的用户问题。"
 
+#. Translators: OpenAI flagged a computer action. {} lists the reasons supplied by OpenAI.
+#: addon\globalPlugins\visAware\agent\openai.py:108
+#, python-brace-format
+msgid ""
+"OpenAI requires confirmation before continuing.\n"
+"{}\n"
+"Continue?"
+msgstr ""
+"OpenAI 需要您确认后才能继续。\n"
+"{}\n"
+"是否继续？"
+
+#: addon\globalPlugins\visAware\agent\openai.py:139
+msgid "OpenAI did not return a desktop action."
+msgstr "OpenAI 未返回桌面操作。"
+
+#: addon\globalPlugins\visAware\agent\openai.py:177
+msgid "OpenAI requires confirmation before continuing."
+msgstr "OpenAI 需要您确认后才能继续。"
+
 #. Translators: Reported when the Agent waits.
-#: addon\globalPlugins\visAware\agent\openai.py:278
-#: addon\globalPlugins\visAware\agent\session.py:535
+#: addon\globalPlugins\visAware\agent\openai.py:362
+#: addon\globalPlugins\visAware\agent\session.py:561
 msgid "Waiting."
 msgstr "正在等待。"
 
 #. Translators: Reported before the Agent types text.
-#: addon\globalPlugins\visAware\agent\openai.py:286
-#: addon\globalPlugins\visAware\agent\session.py:523
+#: addon\globalPlugins\visAware\agent\openai.py:370
+#: addon\globalPlugins\visAware\agent\session.py:549
 msgid "Typing text."
 msgstr "正在输入文本。"
 
+#: addon\globalPlugins\visAware\agent\openai.py:377
+msgid "Dragging."
+msgstr "正在拖动。"
+
 #. Translators: Reported before the Agent scrolls.
-#: addon\globalPlugins\visAware\agent\openai.py:296
-#: addon\globalPlugins\visAware\agent\session.py:532
+#: addon\globalPlugins\visAware\agent\openai.py:383
+#: addon\globalPlugins\visAware\agent\session.py:558
 msgid "Scrolling."
 msgstr "正在滚动。"
 
-#: addon\globalPlugins\visAware\agent\openai.py:309
+#: addon\globalPlugins\visAware\agent\openai.py:388
 msgid "Moving mouse."
 msgstr "正在移动鼠标。"
 
 #. Translators: Reported before the Agent clicks the mouse.
-#: addon\globalPlugins\visAware\agent\openai.py:316
-#: addon\globalPlugins\visAware\agent\session.py:526
+#: addon\globalPlugins\visAware\agent\openai.py:394
+#: addon\globalPlugins\visAware\agent\session.py:552
 msgid "Clicking."
 msgstr "正在点击。"
 
-#: addon\globalPlugins\visAware\agent\openai.py:318
+#: addon\globalPlugins\visAware\agent\openai.py:396
 #, python-brace-format
 msgid "OpenAI returned an unsupported computer action: {}"
 msgstr "OpenAI 返回了不支持的计算机操作：{}"
 
-#: addon\globalPlugins\visAware\agent\openai.py:337
-msgid "OpenAI returned malformed drag action data."
-msgstr "OpenAI 返回的拖放操作数据格式错误。"
-
-#: addon\globalPlugins\visAware\agent\openai.py:349
-msgid "Dragging."
-msgstr "正在拖动。"
-
-#: addon\globalPlugins\visAware\agent\openai.py:419
-msgid "Holding key."
-msgstr "正在按住按键。"
-
-#: addon\globalPlugins\visAware\agent\openai.py:424
-msgid "Releasing key."
-msgstr "正在松开按键。"
-
-#: addon\globalPlugins\visAware\agent\openai.py:433
+#: addon\globalPlugins\visAware\agent\openai.py:438
+#: addon\globalPlugins\visAware\agent\openai.py:448
+#: addon\globalPlugins\visAware\agent\openai.py:465
 msgid "OpenAI returned malformed keypress action data."
 msgstr "OpenAI 返回的按键操作数据格式错误。"
 
+#: addon\globalPlugins\visAware\agent\openai.py:451
+msgid "Holding key."
+msgstr "正在按住按键。"
+
+#: addon\globalPlugins\visAware\agent\openai.py:456
+msgid "Releasing key."
+msgstr "正在松开按键。"
+
 #. Translators: Reported before the Agent presses keys.
-#: addon\globalPlugins\visAware\agent\openai.py:441
-#: addon\globalPlugins\visAware\agent\openai.py:445
-#: addon\globalPlugins\visAware\agent\session.py:529
+#: addon\globalPlugins\visAware\agent\openai.py:470
+#: addon\globalPlugins\visAware\agent\session.py:555
 msgid "Pressing keys."
 msgstr "正在按键。"
 
-#: addon\globalPlugins\visAware\agent\openai.py:515
+#: addon\globalPlugins\visAware\agent\openai.py:501
 #, python-brace-format
 msgid "Executing {count} computer actions."
 msgstr "正在执行 {count} 项计算机操作。"
 
-#: addon\globalPlugins\visAware\agent\openai.py:521
+#: addon\globalPlugins\visAware\agent\openai.py:507
 #, python-brace-format
 msgid "OpenAI API error: {}"
 msgstr "OpenAI API 错误：{}"
@@ -1671,75 +1730,79 @@ msgid ""
 "The current screenshot is too large for the OpenAI-compatible request limit."
 msgstr "当前屏幕截图超过 OpenAI 兼容服务的请求大小限制。"
 
-#: addon\globalPlugins\visAware\agent\openaiCompatible.py:179
-#: addon\globalPlugins\visAware\agent\openaiCompatible.py:185
-#: addon\globalPlugins\visAware\agent\openaiCompatible.py:191
-#: addon\globalPlugins\visAware\agent\openaiCompatible.py:205
-msgid "OpenAI-compatible service returned malformed agent action data."
-msgstr "OpenAI 兼容服务返回的 Agent 动作数据格式错误。"
-
-#: addon\globalPlugins\visAware\agent\openaiCompatible.py:182
+#: addon\globalPlugins\visAware\agent\openaiCompatible.py:183
 msgid "OpenAI-compatible service did not return exactly one agent tool call."
 msgstr "OpenAI 兼容服务未返回恰好一个 Agent 工具调用。"
 
-#: addon\globalPlugins\visAware\agent\openaiCompatible.py:188
+#: addon\globalPlugins\visAware\agent\openaiCompatible.py:186
+#: addon\globalPlugins\visAware\agent\openaiCompatible.py:192
+#: addon\globalPlugins\visAware\agent\openaiCompatible.py:206
+msgid "OpenAI-compatible service returned malformed agent action data."
+msgstr "OpenAI 兼容服务返回的 Agent 动作数据格式错误。"
+
+#: addon\globalPlugins\visAware\agent\openaiCompatible.py:189
 msgid "OpenAI-compatible service returned an unsupported agent tool call."
 msgstr "OpenAI 兼容服务返回了不支持的 Agent 工具调用。"
 
-#: addon\globalPlugins\visAware\agent\openaiCompatible.py:197
+#: addon\globalPlugins\visAware\agent\openaiCompatible.py:198
 msgid "OpenAI-compatible service returned a duplicate agent tool call ID."
 msgstr "OpenAI 兼容服务返回了重复的 Agent 工具调用 ID。"
 
-#: addon\globalPlugins\visAware\agent\openaiCompatible.py:203
+#: addon\globalPlugins\visAware\agent\openaiCompatible.py:204
 msgid "OpenAI-compatible service returned invalid agent action JSON."
 msgstr "OpenAI 兼容服务返回了无效的 Agent 动作 JSON。"
 
-#: addon\globalPlugins\visAware\agent\session.py:84
+#: addon\globalPlugins\visAware\agent\session.py:99
 msgid "Agent started."
 msgstr "Agent 已启动。"
 
-#: addon\globalPlugins\visAware\agent\session.py:138
+#: addon\globalPlugins\visAware\agent\session.py:155
 msgid "Agent stopped because the screen did not change."
 msgstr "由于屏幕没有变化，Agent 已停止。"
 
-#: addon\globalPlugins\visAware\agent\session.py:140
+#: addon\globalPlugins\visAware\agent\session.py:157
 msgid "Analyzing screen."
 msgstr "正在分析屏幕。"
 
-#: addon\globalPlugins\visAware\agent\session.py:156
+#: addon\globalPlugins\visAware\agent\session.py:177
+msgid "Agent finished."
+msgstr "Agent 已完成。"
+
+#: addon\globalPlugins\visAware\agent\session.py:185
 msgid "Agent needs more information."
 msgstr "Agent 需要更多信息。"
 
-#: addon\globalPlugins\visAware\agent\session.py:166
-#: addon\globalPlugins\visAware\agent\session.py:258
+#: addon\globalPlugins\visAware\agent\session.py:196
+#: addon\globalPlugins\visAware\agent\session.py:319
 msgid "Agent did not return an action."
 msgstr "Agent 未返回动作。"
 
-#: addon\globalPlugins\visAware\agent\session.py:196
+#: addon\globalPlugins\visAware\agent\session.py:248
+#: addon\globalPlugins\visAware\agent\session.py:257
 msgid "Checking result."
 msgstr "正在检查结果。"
 
-#: addon\globalPlugins\visAware\agent\session.py:200
+#: addon\globalPlugins\visAware\agent\session.py:261
 msgid "Agent stopped after reaching the maximum number of steps."
 msgstr "Agent 已达到最大步骤数并停止。"
 
-#: addon\globalPlugins\visAware\agent\session.py:204
-#: addon\globalPlugins\visAware\agent\session.py:284
+#: addon\globalPlugins\visAware\agent\session.py:265
+#: addon\globalPlugins\visAware\agent\session.py:345
 msgid "Agent stopped."
 msgstr "Agent 已停止。"
 
-#: addon\globalPlugins\visAware\agent\session.py:212
+#: addon\globalPlugins\visAware\agent\session.py:273
 msgid "Agent failed."
 msgstr "Agent 失败。"
 
 #. Translators: Reported before the Agent performs an action. {} is the action description.
-#: addon\globalPlugins\visAware\agent\session.py:520
+#: addon\globalPlugins\visAware\agent\session.py:546
 #, python-brace-format
 msgid "Executing: {}"
 msgstr "正在执行：{}"
 
 #. Translators: Reported before the Agent performs an unspecified action.
-#: addon\globalPlugins\visAware\agent\session.py:537
+#: addon\globalPlugins\visAware\agent\session.py:563
 msgid "Executing action."
 msgstr "正在执行动作。"
 
@@ -3429,34 +3492,21 @@ msgstr "为 NVDA 提供 OCR、AI 图像描述、自动识别和 AI 辅助计算�
 
 #: buildVars.py:38
 msgid ""
-"### 1.2.0\n"
+"### 1.2.2\n"
 "\n"
-"* Added AI-powered subtitle recognition across video platforms, with support "
-"for fullscreen and windowed playback and a choice of Chinese, English, or "
-"all subtitles.\n"
-"* Added a plain text recognition mode for Ollama to address recognition "
-"hangs with some models.\n"
-"* Fixed missing line breaks in image descriptions displayed in the virtual "
-"recognition results document.\n"
-"* Fixed incorrect click positions in some recognition results and prevented "
-"results without coordinates from triggering clicks.\n"
-"* Fixed screen capture issues when using multiple monitors.\n"
-"* Improved cancellation responsiveness and prevented cancelled tasks from "
-"retrying.\n"
-"* Fixed incorrect display of the add-on settings panels in newer NVDA "
-"versions.\n"
-"* Updated the local RapidOCR engine."
+"* Reduced repeated announcements of the same subtitle and removed automatic "
+"subtitle relocation.\n"
+"* Improved AI Agent action accuracy and feedback, and fixed issues with "
+"mouse and keyboard input and multi-monitor setups."
 msgstr ""
-"### 1.2.0\n"
+"### 1.2.2\n"
 "\n"
-"* 新增基于 AI 的字幕识别，全屏/非全屏播放均可识别，可选择朗读中文、英文或全部字幕，不区分平台。\n"
-"* 新增 Ollama 纯文本识别模式，改善部分模型识别卡住的问题。\n"
-"* 修复图像描述结果在虚拟文档中未正确分行的问题。\n"
-"* 修复部分识别结果点击位置异常，以及无坐标结果触发错误点击的问题。\n"
-"* 修复多显示器环境下的截图问题。\n"
-"* 改善任务取消响应，避免取消后仍继续重试。\n"
-"* 修复新版 NVDA 中插件设置面板显示异常的问题。\n"
-"* 更新本地 RapidOCR 引擎。"
+"* 改善字幕识别，减少同一句字幕重复朗读的情况，并移除自动重新定位机制。\n"
+"* 改善 AI Agent 的操作准确性和执行反馈，修复部分鼠标、键盘操作及多显示器环境"
+"下的问题。"
+
+#~ msgid "OpenAI returned malformed user question data."
+#~ msgstr "OpenAI 返回的用户问题数据格式错误。"
 
 #~ msgid ""
 #~ "### 1.1.1\n"

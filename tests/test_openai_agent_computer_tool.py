@@ -279,7 +279,7 @@ class OpenAIAgentComputerToolTestCase(unittest.TestCase):
 			[
 				{"type": "drag", "path": path, "keys": ["ctrl"]},
 				{"type": "keypress", "keys": ["enter"]},
-			]
+			],
 		)
 		self.assertEqual([a.name for a in actions], ["key_down", "drag_path", "key_up", "key_combination"])
 		self.assertEqual(actions[1].arguments["path"], path)
@@ -294,17 +294,17 @@ class OpenAIAgentComputerToolTestCase(unittest.TestCase):
 	def test_scroll_allows_null_unused_axis_and_rejects_invalid_deltas(self):
 		module = load_openai_module()
 		(downAction,) = module._computerActionToAgentActions(
-			{"type": "scroll", "x": 100, "y": 200, "scroll_x": None, "scroll_y": 240}
+			{"type": "scroll", "x": 100, "y": 200, "scroll_x": None, "scroll_y": 240},
 		)
 		self.assertEqual(downAction.arguments["direction"], "down")
 		self.assertEqual(downAction.arguments["magnitude"], 240)
 		(leftAction,) = module._computerActionToAgentActions(
-			{"type": "scroll", "x": 100, "y": 200, "scroll_x": -150, "scroll_y": None}
+			{"type": "scroll", "x": 100, "y": 200, "scroll_x": -150, "scroll_y": None},
 		)
 		self.assertEqual(leftAction.arguments["direction"], "left")
 		self.assertEqual(leftAction.arguments["magnitude"], 150)
 		diagonal = module._computerActionToAgentActions(
-			{"type": "scroll", "x": 10, "y": 20, "scroll_x": 20, "scroll_y": -30, "keys": ["shift"]}
+			{"type": "scroll", "x": 10, "y": 20, "scroll_x": 20, "scroll_y": -30, "keys": ["shift"]},
 		)
 		self.assertEqual([a.name for a in diagonal], ["key_down", "scroll_at", "scroll_at", "key_up"])
 		self.assertEqual([a.arguments["direction"] for a in diagonal[1:3]], ["up", "right"])
@@ -320,21 +320,21 @@ class OpenAIAgentComputerToolTestCase(unittest.TestCase):
 	def test_click_buttons_and_keypress_sequences_map_accurately(self):
 		module = load_openai_module()
 		(wheelAction,) = module._computerActionToAgentActions(
-			{"type": "click", "x": 100, "y": 200, "button": "wheel"}
+			{"type": "click", "x": 100, "y": 200, "button": "wheel"},
 		)
 		self.assertEqual(wheelAction.name, "middle_click_at")
 		(backAction,) = module._computerActionToAgentActions(
-			{"type": "click", "x": 100, "y": 200, "button": "back"}
+			{"type": "click", "x": 100, "y": 200, "button": "back"},
 		)
 		self.assertEqual(backAction.name, "back_click_at")
 		self.assertEqual(backAction.arguments["x"], 100)
 		(forwardAction,) = module._computerActionToAgentActions(
-			{"type": "click", "x": 100, "y": 200, "button": "forward"}
+			{"type": "click", "x": 100, "y": 200, "button": "forward"},
 		)
 		self.assertEqual(forwardAction.name, "forward_click_at")
 
 		multiKeys = module._computerActionToAgentActions(
-			{"type": "keypress", "keys": ["CTRL", "a", "BACKSPACE"]}
+			{"type": "keypress", "keys": ["CTRL", "a", "BACKSPACE"]},
 		)
 		self.assertEqual(
 			[a.arguments["keys"] for a in multiKeys],

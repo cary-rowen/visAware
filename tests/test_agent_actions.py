@@ -89,7 +89,8 @@ class AgentActionsTestCase(unittest.TestCase):
 		self.assertIn("1536x864", context)
 		self.assertIn("Settings - Example App", context)
 		self.assertIn(
-			"Foreground screenshot bounds (image pixels): left=80, top=40, right=720, bottom=520.", context
+			"Foreground screenshot bounds (image pixels): left=80, top=40, right=720, bottom=520.",
+			context,
 		)
 		self.assertNotIn("normalized", context)
 
@@ -120,7 +121,8 @@ class AgentActionsTestCase(unittest.TestCase):
 		context = module.formatScreenshotPromptContext(screenshot, imagePixels=True)
 
 		self.assertIn(
-			"Foreground screenshot bounds (image pixels): left=2020, top=50, right=2820, bottom=650.", context
+			"Foreground screenshot bounds (image pixels): left=2020, top=50, right=2820, bottom=650.",
+			context,
 		)
 		self.assertIn("Foreground desktop bounds: left=100, top=50, right=900, bottom=650.", context)
 
@@ -149,7 +151,8 @@ class AgentPointerTestCase(unittest.TestCase):
 		self.shot.screenLeft = -3840
 		for x in (0, 1, 1235, 3839, 7679):
 			self.assertEqual(
-				self.execute("hover_at", x=x, y=400, coordinate_space="image").end, (x - 3840, 400)
+				self.execute("hover_at", x=x, y=400, coordinate_space="image").end,
+				(x - 3840, 400),
 			)
 		self.shot.width = 3840
 		self.assertEqual(self.execute("hover_at", x=10, y=10, coordinate_space="image").end, (-3820, 10))
@@ -158,7 +161,14 @@ class AgentPointerTestCase(unittest.TestCase):
 
 	def test_stale_checks_ignore_title_but_detect_move_and_monitor_changes(self):
 		self.module.getForegroundWindowInfo = lambda: self.module.BoundWindow(
-			1, 2, "app", "new", 100, 50, 900, 500
+			1,
+			2,
+			"app",
+			"new",
+			100,
+			50,
+			900,
+			500,
 		)
 		self.module._getDesktopBounds = lambda: (0, 0, 1920, 1080)
 		self.assertTrue(self.module.isScreenshotCurrent(self.shot))
@@ -206,7 +216,8 @@ class AgentPointerTestCase(unittest.TestCase):
 		self.assertIn((105, 150), self.moves)
 		self.assertEqual(result.end, (250, 50))
 		self.assertEqual(
-			[c.args[0] for c in self.module.mouseHandler.executeMouseEvent.call_args_list], [2, 4]
+			[c.args[0] for c in self.module.mouseHandler.executeMouseEvent.call_args_list],
+			[2, 4],
 		)
 
 	def test_dense_drag_keeps_points_without_a_full_delay_per_point(self):
@@ -290,7 +301,7 @@ class AgentPointerTestCase(unittest.TestCase):
 
 		self.module.keyboardHandler.ignoreInjection = ignoreInjection
 		self.module.winUser.keybd_event = lambda vk, scan, flags, extra: observedEvents.append(
-			(inIgnore, vk, scan, flags)
+			(inIgnore, vk, scan, flags),
 		)
 		self.module._sleep = lambda seconds, check: sleepStates.append(inIgnore)
 
@@ -336,7 +347,9 @@ class AgentPointerTestCase(unittest.TestCase):
 
 		with self.assertRaises(InterruptedError):
 			module._typeTextAt(
-				self.shot, {"text": "", "clear_before_typing": False, "press_enter": True}, check
+				self.shot,
+				{"text": "", "clear_before_typing": False, "press_enter": True},
+				check,
 			)
 		module._sendKeyCombination.assert_not_called()
 

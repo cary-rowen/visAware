@@ -265,7 +265,7 @@ class AgentSessionRequestThreadTestCase(unittest.TestCase):
 			side_effect=[
 				types.SimpleNamespace(digest=str(i), window=w)
 				for i, w in enumerate((windows[0], windows[1], windows[1]))
-			]
+			],
 		)
 		module.isScreenshotCurrent = Mock(side_effect=[True, False, True])
 		module.releaseHeldInputs = Mock()
@@ -298,7 +298,7 @@ class AgentSessionRequestThreadTestCase(unittest.TestCase):
 		window = types.SimpleNamespace(hwnd=1, processID=1, appName="app", title="1")
 		module.getForegroundWindowInfo = lambda: window
 		module.captureScreen = Mock(
-			side_effect=[types.SimpleNamespace(digest=str(i), window=window) for i in range(3)]
+			side_effect=[types.SimpleNamespace(digest=str(i), window=window) for i in range(3)],
 		)
 		module.isScreenshotCurrent = Mock(side_effect=[False, True])
 		action = types.SimpleNamespace(name="click_at", arguments={}, message="click")
@@ -308,7 +308,8 @@ class AgentSessionRequestThreadTestCase(unittest.TestCase):
 			module.AgentDecision(status="finish"),
 		]
 		module.createAgentClient = lambda: types.SimpleNamespace(
-			imageQuality=80, nextAction=Mock(side_effect=decisions)
+			imageQuality=80,
+			nextAction=Mock(side_effect=decisions),
 		)
 		session = module.AgentSession("goal", self.cues)
 		session._sleepAfterAction = Mock()
@@ -379,13 +380,15 @@ class AgentSessionRequestThreadTestCase(unittest.TestCase):
 		module.captureScreen = lambda *a, **k: types.SimpleNamespace(digest="same", window=window)
 		decisions = [
 			module.AgentDecision(
-				status="action", action=types.SimpleNamespace(name=name, arguments={}, message="")
+				status="action",
+				action=types.SimpleNamespace(name=name, arguments={}, message=""),
 			)
 			for name in ("key_down", "mouse_down", "mouse_up", "key_up")
 		]
 		decisions.append(module.AgentDecision(status="finish"))
 		module.createAgentClient = lambda: types.SimpleNamespace(
-			imageQuality=80, nextAction=Mock(side_effect=decisions)
+			imageQuality=80,
+			nextAction=Mock(side_effect=decisions),
 		)
 		session = module.AgentSession("goal", self.cues)
 		session._sleepAfterAction = Mock()
@@ -405,7 +408,8 @@ class AgentSessionRequestThreadTestCase(unittest.TestCase):
 			for actions in ([click], [wait], [click, wait], [click], [wait])
 		]
 		m.createAgentClient = lambda: types.SimpleNamespace(
-			imageQuality=80, nextAction=Mock(side_effect=decisions)
+			imageQuality=80,
+			nextAction=Mock(side_effect=decisions),
 		)
 		session = m.AgentSession("task", self.cues)
 		session._executeAction = Mock(return_value=None)

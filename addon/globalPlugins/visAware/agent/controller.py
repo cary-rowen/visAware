@@ -138,7 +138,10 @@ class AgentController:
 				title = _("Vis Aware Agent")
 				if confirmation:
 					dialog = wx.MessageDialog(
-						gui.mainFrame, question, title, wx.YES_NO | wx.NO_DEFAULT | wx.ICON_WARNING
+						gui.mainFrame,
+						question,
+						title,
+						wx.YES_NO | wx.NO_DEFAULT | wx.ICON_WARNING,
 					)
 				else:
 					dialog = wx.TextEntryDialog(gui.mainFrame, question, title)
