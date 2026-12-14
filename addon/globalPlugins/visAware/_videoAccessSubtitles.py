@@ -50,6 +50,41 @@ class SubtitleLine:
 		)
 
 
+def _matchReblockedLines(current: list[SubtitleLine], previous: list[SubtitleLine]) -> None:
+	if not current or not previous or len(current) == len(previous) == 1:
+		return
+
+	def overlapping(lines: list[SubtitleLine], row: list[SubtitleLine]) -> list[SubtitleLine]:
+		return [line for line in lines if line.box and any(line.overlaps(part) for part in row)]
+
+	def rowKey(row: list[SubtitleLine]) -> str:
+		ordered = sorted(row, key=lambda line: line.box or ())
+		return _subtitleComparisonKey(" ".join(line.text for line in ordered))
+
+	# 从一个旧框出发，交替查找两帧中相交的字框，直到覆盖整段重新分块的文字。
+	remaining = [line for line in previous if line.box]
+	while remaining:
+		before = [remaining.pop()]
+		after = overlapping(current, before)
+		while more := overlapping(remaining, after):
+			before.extend(more)
+			for line in more:
+				remaining.remove(line)
+			after = overlapping(current, before)
+		if not after or len(before) == len(after) == 1:
+			continue
+		# 偏高的框可能横跨两行，整组必须有共同的纵向覆盖。
+		boxes = [line.box for line in before + after if line.box]
+		if max(box[1] for box in boxes) >= min(box[3] for box in boxes):
+			continue
+		if rowKey(before) != rowKey(after):
+			continue
+		for line in before:
+			previous.remove(line)
+		for line in after:
+			current.remove(line)
+
+
 class SubtitleDeduplicator:
 	def __init__(self) -> None:
 		self._previous: list[tuple[SubtitleLine, int]] = []
@@ -66,7 +101,7 @@ class SubtitleDeduplicator:
 		currentCounts = Counter(line.key for line in unique)
 		previousCounts = Counter(line.key for line, _ in self._previous)
 		current: list[tuple[SubtitleLine, int]] = []
-		spoken: list[str] = []
+		spoken: list[SubtitleLine] = []
 		for line in unique:
 			key = line.key
 			match = next(
@@ -88,16 +123,17 @@ class SubtitleDeduplicator:
 					None,
 				)
 			if match is None:
-				spoken.append(line.text)
+				spoken.append(line)
 			else:
 				del unmatched[match]
 			current.append((line, 0))
-		for previous, missing in unmatched:
-			# ponytail: 单帧漏行或异文不结束原句；真正只间隔一帧的重现也会去重，后续据观测调整。
-			if missing < 1:
-				current.append((previous, missing + 1))
+		# 只保留一次漏识别，不能把不同时刻出现的片段拼成一句。
+		missingOnce = [line for line, missing in unmatched if not missing]
+		_matchReblockedLines(spoken, missingOnce)
+		_matchReblockedLines(spoken, [line for line, missing in unmatched if missing])
+		current.extend((line, 1) for line in missingOnce)
 		self._previous = current
-		return "\n".join(spoken)
+		return "\n".join(line.text for line in spoken)
 
 
 def _chineseEnglishLanguage(text: str) -> str | None:

@@ -552,6 +552,29 @@ class VideoAccessTestCase(unittest.TestCase):
 		self.deduplicator = self.subtitles.SubtitleDeduplicator()
 		self.assertEqual("Yes", self.speak([upper, self.line("Yes", 2)]))
 
+	def test_ocr_reblocking_does_not_repeat_a_subtitle_or_hide_new_dialogue(self):
+		line = self.subtitles.SubtitleLine
+		left = line("今天的天气真不错", (481, 37, 670, 73))
+		right = line("我们出发吧", (672, 37, 798, 73))
+		whole = line("今天的天气真不错 我们出发吧", (479, 35, 800, 74))
+		self.assertEqual("今天的天气真不错\n我们出发吧", self.speak([left, right]))
+		self.assertEqual("", self.speak([whole]))
+		self.assertEqual("", self.speak([whole]))
+		self.assertEqual("好", self.speak([right, left, self.line("好", 100)]))
+		self.assertEqual("我们出发了", self.speak([left, line("我们出发了", right.box)]))
+
+	def test_reblocking_preserves_word_boundaries_and_separate_rows(self):
+		whole = self.subtitles.SubtitleLine("every day", (0, 0, 600, 50))
+		left = self.line("every")
+		right = self.line("day", left=300)
+		self.assertEqual("every day", self.speak([whole]))
+		self.assertEqual("", self.speak([left, right]))
+		self.assertEqual("everyday", self.speak([self.subtitles.SubtitleLine("everyday", whole.box)]))
+
+		# 偏高的文字框可能同时覆盖两行独立字幕。
+		self.assertEqual("See you", self.speak([self.subtitles.SubtitleLine("See you", (0, 0, 600, 130))]))
+		self.assertEqual("See\nyou", self.speak([self.line("See"), self.line("you", 80)]))
+
 	def test_scrolling_dialogue_reads_only_the_new_line(self):
 		a = "乔尔：大概知道。"
 		b = "汤米：天啊，你全身都是血。"
