@@ -195,9 +195,10 @@ class SpecificEnginePanel(SettingsPanel):
 			if setting.name.startswith("autoRecognition"):
 				continue
 			isSupported = engine.isSupported(setting.name)
+			# Buttons that only some states show are created hidden, so they keep their place.
 			createBeforeSupported = (
 				isinstance(setting, TextInputEngineSetting) and setting.refreshSettingsOnChange
-			)
+			) or isinstance(setting, ButtonEngineSetting)
 			if not isSupported and not createBeforeSupported:
 				continue
 			if setting.name == changedSetting:
